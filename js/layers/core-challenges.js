@@ -179,3 +179,79 @@ function ADI_ccReset() {
 	ADI_resetInfTimer()
 	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)
 }
+
+// —— 永恒挑战 EC1–EC13（ec 层）——
+// 编号绑定 ER 表1 内容、不随表2 转置改变（YG 2026-12-05）：
+// AM=EC1, DS=EC2, Ctn=EC3, DB=EC4, Inf=EC5, TB=EC6, E=EC7, G=EC8, 直接列=EC9, Rep=EC10, 直接行=EC11。
+// EC12/EC13 为占位（编号预留，内容待 YG）。
+// 保留级别 = E(7)：与永恒层级相同，E 重置同级保留（不清），只有 NG 清；进出挑战按 E 级重置 I 及以下。
+const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
+const ADI_EC_INFO = {
+	11: { name: "EC1", desc: "ADMultpP^0.1、Tickspeed 倍率^0.1", reward: "最终 ADMult ×(挑战内最高A1D倍率)^0.003" },
+	12: { name: "EC2", desc: "DS 相关限制（待 YG）", reward: "待 YG" },
+	13: { name: "EC3", desc: "Ctn 相关限制（待 YG）", reward: "待 YG" },
+	21: { name: "EC4", desc: "DB 相关限制（待 YG）", reward: "待 YG" },
+	22: { name: "EC5", desc: "Inf 相关限制（待 YG）", reward: "待 YG" },
+	23: { name: "EC6", desc: "TB 相关限制（待 YG）", reward: "待 YG" },
+	31: { name: "EC7", desc: "E 相关限制（待 YG）", reward: "待 YG" },
+	32: { name: "EC8", desc: "G 相关限制（待 YG）", reward: "待 YG" },
+	33: { name: "EC9", desc: "直接列相关限制（待 YG）", reward: "待 YG" },
+	41: { name: "EC10", desc: "Rep 相关限制（待 YG）", reward: "待 YG" },
+	42: { name: "EC11", desc: "直接行相关限制（待 YG）", reward: "待 YG" },
+	43: { name: "EC12", desc: "内容待 YG", reward: "待 YG" },
+	51: { name: "EC13", desc: "内容待 YG", reward: "待 YG" },
+}
+function ADI_ecId(n) { return ADI_EC_IDS[n - 1] }
+function ADI_ecNum(id) { return ADI_EC_IDS.indexOf(Number(id)) + 1 }
+function ADI_ec(n) { return inChallenge("ec", ADI_ecId(n)) }
+function ADI_ecDone(n) { return hasChallenge("ec", ADI_ecId(n)) }
+// 已完成 EC 数（展示用）
+function ADI_ecDoneCount() {
+	let n = 0
+	for (const id of ADI_EC_IDS) if (hasChallenge("ec", id)) n++
+	return n
+}
+// EC 挑战内 A1D 倍率峰值（EC1B 用）：只在 EC1 内进行中更新，存 player.ec.peakA1D。
+// 保留级别 = E(7)：E 重置同级保留、只有 NG 清（player.ec 由 NG 的 layerDataReset 清）。
+function ADI_ecTrackPeak() {
+	if (!ADI_ec(1) || !player.ec) return
+	const cur = ADI_A1Dmult()
+	if (!player.ec.peakA1D || cur.gt(player.ec.peakA1D)) player.ec.peakA1D = cur
+}
+function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
+// EC1B 完成奖励：最终 ADMult ×(峰值)^0.003（乘在最终倍率上，不进 MultpP^effPcs 的底数）
+function ADI_ec1Reward() {
+	if (!ADI_ecDone(1)) return new Decimal(1)
+	return ADI_ec1Peak().pow(0.003)
+}
+// EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
+function ADI_ecReset() {
+	ADI_resetInfTimer()
+	const ids = (typeof ADI_eResetLayers === "function") ? ADI_eResetLayers() : []
+	for (const id of ids) {
+		layerDataReset(id)
+		if (player[id] && player[id].activeChallenge !== undefined) player[id].activeChallenge = null
+	}
+	player.adiAmFree = false
+	player.adiIdFree = false
+	player.adiDbKeepG = false
+	player.points = new Decimal(0)
+	updateBuyableTemp("a")
+}
+// EC 目标：暂用 1.79e308（YG 未给 EC 专属目标，沿用普通挑战目标）
+function ADI_ecGoal() { return ADI_CH_GOAL }
+function ADI_ecChallenge(n) {
+	const id = ADI_EC_IDS[n - 1]
+	const info = ADI_EC_INFO[id]
+	return {
+		name: info.name,
+		challengeDescription: info.desc,
+		goalDescription: "达到1.79e308反物质",
+		rewardDescription: info.reward,
+		goal: ADI_ecGoal(),
+		onEnter() { ADI_ecReset() },
+		onExit() { ADI_ecReset() },
+	}
+}
+const ADI_EC_CHALLENGES = {}
+for (let n = 1; n <= ADI_EC_IDS.length; n++) ADI_EC_CHALLENGES[ADI_ecId(n)] = ADI_ecChallenge(n)

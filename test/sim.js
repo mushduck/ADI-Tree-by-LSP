@@ -1838,6 +1838,30 @@ if (gameLayers.length === 0) {
   if (Math.abs(sandbox.ADI_A1Dmult().toNumber() / ic4Base - Math.pow(ic4Base, 0.05)) > 1e-6) fails.push("IC4B：ADMult 应 ^1.05");
   p.ic.challenges[21] = 0;
 
+  // EC1C：ADMultpP 底数 ^0.1（ch4Base）、Tickspeed 每级倍率底数 ^0.1（tsUpgEffect）
+  // EC1B：最终 ADMult ×(挑战内最高A1D倍率)^0.003
+  {
+    const ec1Base = sandbox.ADI_dimMult(1).toNumber();   // 最终 ADMult（EC1B 接在这一层）
+    const ch4Normal = sandbox.ADI_ch4Base(1).toNumber();
+    const tsNormal = sandbox.ADI_tsUpgEffect().toNumber();
+    p.ec.activeChallenge = 11;
+    if (Math.abs(sandbox.ADI_ch4Base(1).toNumber() - Math.pow(ch4Normal, 0.1)) > 1e-9) fails.push("EC1C：ADMultpP 底数应 ^0.1");
+    if (Math.abs(sandbox.ADI_tsUpgEffect().toNumber() - Math.pow(tsNormal, 0.1)) > 1e-9) fails.push("EC1C：Tickspeed 每级倍率底数应 ^0.1");
+    // 峰值追踪：进挑战后由 update 记录，再退出
+    sandbox.ADI_ecTrackPeak();
+    const peak = sandbox.ADI_ec1Peak().toNumber();
+    if (peak < 1) fails.push("EC1B：峰值应 ≥1");
+    p.ec.activeChallenge = null;
+    if (!sandbox.ADI_ec1Reward().eq(1)) fails.push("EC1B：未完成时奖励应为 1");
+    p.ec.challenges[11] = 1;
+    p.ec.peakA1D = new Decimal(peak);
+    const want = ec1Base * Math.pow(peak, 0.003);
+    // 退出 EC1C 后基准恢复 ec1Base，最终 ADMult 应 = ec1Base ×(峰值)^0.003
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - want) > 1e-6) fails.push("EC1B：最终 ADMult 应 ×(峰值)^0.003");
+    p.ec.challenges[11] = 0;
+    p.ec.peakA1D = new Decimal(1);
+  }
+
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
   const ic5PcsBase = { 11: sandbox.ADI_costPcs("a", 11).toNumber(), 31: sandbox.ADI_costPcs("a", 31).toNumber(),
     32: sandbox.ADI_costPcs("a", 32).toNumber(), 33: sandbox.ADI_costPcs("a", 33).toNumber(), 34: sandbox.ADI_costPcs("a", 34).toNumber() };

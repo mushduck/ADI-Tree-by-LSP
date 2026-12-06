@@ -180,7 +180,16 @@ function ADI_ui_text_er() {
 
 function ADI_ui_text_ec() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
-		["永恒挑战（EC）：待定"].join("\n") + '</pre></div>'
+		[
+			"永恒挑战（EC）：EC1–EC13；编号绑定 ER 表1 内容、不随表2 转置改变",
+			"　AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11",
+			"　保留级别 = E（永恒）：E 重置同级保留，只有 NG 清；进出 EC 按 E 级重置 I 及以下",
+			"",
+			"EC1C：ADMultpP 底数 ^0.1；每个 Tickspeed 每级倍率（底数）^0.1",
+			"EC1B：最终 ADMult ×（挑战内最高 A1D 倍率）^0.003（永久）",
+			"　峰值只在 EC1 内进行中记录，存 player.ec.peakA1D",
+			"EC2–EC13：内容待 YG 给定",
+		].join("\n") + '</pre></div>'
 }
 
 function ADI_ui_text_dlt() {

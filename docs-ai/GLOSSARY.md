@@ -27,14 +27,14 @@
 | 无限挑战 | Infinity Challenge | IC / `ic` | 2 / 2 | IC1–IC8，目标 `1e(308×n²)` |
 | 永恒 | Eternity | E / `e` | 3 / 0 | 重置层：清 I 及以下所有游戏层，换 EP；重置/保留级别 7；门槛 IP≥1e308；NG2 后显示 |
 | 永恒研究 | Eternity Research | ER / `er` | 3 / 1 | 两张研究表（子页面 ert1/ert2）+ 4 种 ET 购买项；研究效果 = 行增强列，价格/效果待 YG；NG2 显示 |
-| 永恒挑战 | Eternity Challenge | EC / `ec` | 3 / 2 | E 右侧骨架占位层（内容待 YG）；NG2 显示 |
+| 永恒挑战 | Eternity Challenge | EC / `ec` | 3 / 2 | E 右侧挑战层；EC1–EC13 共 13 张卡（编号绑定 ER 表1），保留级别 = E(7)；NG2 显示 |
 | 时间膨胀 | Dilation | Dlt / `dlt` | 3 / 3 | E 右侧骨架占位层（内容待 YG）；NG2 显示 |
 
 层写「标准名 + id」（如「反物质层（`a`）」）；顺序由 `position` 决定，连线由 `branches` 决定（纯视觉）。`a.branches` 动态：NG1 `["ch","inf"]`，NG2 后 `["ch","ctn"]`；另有 `ctn → I/CC`、`inf → Rep/E`、`rep → IC`、`e → ER/EC/Dlt`。`inf`/`rep`/`ic` 在 NG1 前、`ctn`/`cc`/`e`/`er`/`ec`/`dlt` 在 NG2 前 `layerShown()` 返回 false。
 
 命名术语：
 - **NG 术语**：NG0=0 NG 点；NG1=1 NG 点且里程碑1达成；NG2=2 NG 点且里程碑2达成。
-- **挑战**：写 `C<n>`（普通）/`IC<n>`（无限），禁写 `c13`、`13挑战`。标注不可互换：`C[n]B`（完成奖励，永久）/`C[n]C`（进行中限制）/`IC[n]B`/`IC[n]C`。
+- **挑战**：写 `C<n>`（普通）/`IC<n>`（无限）/`EC<n>`（永恒），禁写 `c13`、`13挑战`。标注不可互换：`C[n]B`（完成奖励，永久）/`C[n]C`（进行中限制）/`IC[n]B`/`IC[n]C`/`EC[n]B`/`EC[n]C`。
 - **NG 里程碑**：1 NG 点与 2 NG 点两项，文本均「解锁很多新的内容」。
 - **重置级别 / 保留级别**（Reset Level / Keep Level）：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏四层 `ng`/`pu`/`auto`(QoL)/`stat` 均为 99（不参与层级链）。判定 `ADI_isResetBy(id,resetLevel)=resetLevel>ADI_keepLevel(id)`（**同级保留**）；表 `ADI_RESET_LEVELS`，读 `ADI_baseKeepLevel`/`ADI_keepLevel`（core-ng.js）。机制与实时提升见 `GAME-MECHANICS.md §3.1`。
 - **连续点数 CP**（Continuous Point）：ctn 层资源 `player.ctn.points`；**连续维度 CD1–CD4**（Continuous Dimension）= 虚数 `i`（Continum）/ 根号 2（Square）/ 自然对数 `e`（exponent）/ 圆周率 `π`（circle），都花 CP 买。

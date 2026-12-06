@@ -471,6 +471,7 @@ const ADI_E_SIDE_LAYERS = [
 ]
 for (const def of ADI_E_SIDE_LAYERS) {
 	const isER = def.id === "er"
+	const isEC = def.id === "ec"
 	addLayer(def.id, {
 		name: def.name,
 		symbol: def.symbol,
@@ -481,9 +482,16 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		type: "none",
 		tooltip: def.name,
 		layerShown() { return ADI_ngMilestone2() },
-		startData() { return isER ? { unlocked: true, points: new Decimal(0) } : { unlocked: true } },
+		startData() {
+			if (isER) return { unlocked: true, points: new Decimal(0) }
+			if (isEC) return { unlocked: true, peakA1D: new Decimal(1) }   // EC1B：挑战内最高 A1D 倍率
+			return { unlocked: true }
+		},
+		// EC 峰值追踪：每 tick 在 EC1 内取 A1D 倍率最大值；副作用函数列入 doNotCallThose 防每 tick 误调
+		update(diff) { if (isEC) ADI_ecTrackPeak() },
 		upgrades: undefined,
 		buyables: isER ? ADI_erEtBuyables() : undefined,
+		challenges: isEC ? ADI_EC_CHALLENGES : undefined,
 		tabFormat: isER ? {
 			"主页": {
 				style: {
@@ -507,6 +515,21 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			},
 			"永恒研究表1": { embedLayer: "ert1" },
 			"永恒研究表2": { embedLayer: "ert2" },
+			"说明": {
+				content: [["display-text", function () { return def.text() }]],
+			},
+		} : isEC ? {
+			"主页": {
+				content: [
+					["display-text", function () {
+						return '<div class="side-note">永恒挑战（EC）：已完成 <b>' + ADI_ecDoneCount() + ' / 13</b>' +
+							(player.ec && player.ec.activeChallenge ? '　当前：EC' + ADI_ecNum(player.ec.activeChallenge) : '') +
+							'<br>挑战内最高 A1D 倍率：' + format(ADI_ec1Peak()) + '</div>'
+					}],
+					"blank",
+					"challenges",
+				],
+			},
 			"说明": {
 				content: [["display-text", function () { return def.text() }]],
 			},

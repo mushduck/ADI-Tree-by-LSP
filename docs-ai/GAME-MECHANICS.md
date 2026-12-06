@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.19）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.20）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -125,7 +125,7 @@
 
 - **重置级别/保留级别**：`E=7`，高于 `I=6`。E 重置按 `ADI_isResetBy(id,7)` 清保留级别 <7 的层（a/ctn/cc/inf/rep/ic/ch），保留侧栏 `stat`/`pu`/`ng`/`auto`、`e` 自身与同级支线 `er`/`ec`/`dlt`（NG 点不清）。
 - **树链**：`…→I→E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3`/position 0，是层级链顶；`e.branches=["er","ec","dlt"]`（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
-- **E 右侧三层**：`displayRow 3` 的 position 1/2/3 依次 `er`(ER)/`ec`(EC)/`dlt`(Dlt)，均 `type:"none"`、NG2 显示；ER 已实装 6×6 研究表与 4 种 ET 购买项（研究效果待 YG），EC/Dlt 仍为骨架占位。
+- **E 右侧三层**：`displayRow 3` 的 position 1/2/3 依次 `er`(ER)/`ec`(EC)/`dlt`(Dlt)，均 `type:"none"`、NG2 显示；ER 已实装 6×6 研究表与 4 种 ET 购买项，EC 已实装 13 张挑战卡（内容见 §7），Dlt 仍为骨架占位。
 - **资源**：EP `player.e.points`；时间碎片 TS `player.e.shards`；永恒定理 ET `player.er.points`（ER 主页 4 种购买项获得）。
 - **EP gain** = `9^(lg(IP)/300) × EU1.2(1+永恒次数)^2 × EB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
@@ -344,3 +344,16 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | IC8 | Power 指数 ÷5（2.5→0.5）；ADMult ×`Rep^0.5` | 自动 I8D；复制品不被无限重置 |
 
 **QoL**（Quality of Life，原自动化）：A1D–A8D/Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。CC2B/CC3B/CC4B 完成后分别永久解锁「DB/TB/G 不重置」开关；CC5B 解锁「自动 IPB」。开关状态存 `player.auto`，不参与任何重置。
+
+### 7.1 永恒挑战 EC1–EC13
+
+`ec` 层（`type:"none"`、NG2 显示）含 13 张挑战卡，id `11/12/13/21/22/23/31/32/33/41/42/43/51`（`ADI_EC_IDS`），判定 `ADI_ec(n)`/`ADI_ecDone(n)`（inChallenge/hasChallenge("ec")）。**编号绑定 ER 表1 内容、不随表2 转置改变**：AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11、EC12/EC13 占位。
+
+- **目标**：暂用 1.79e308 反物质（`ADI_ecGoal()` = `ADI_CH_GOAL`，YG 未给 EC 专属目标）。
+- **保留/重置**：EC 保留级别 = E(7)，与永恒层级相同——E 重置同级保留，只有 NG(99) 清；进出挑战走 `ADI_ecReset()`，按 E 级清 I 及以下（`a/ctn/cc/inf/rep/ic/ch`），保留 `e/er/ec/dlt` 与侧栏。
+- **峰值追踪**：`player.ec.peakA1D`（初值 1），只在 EC1 挑战进行中每 tick 由 `ADI_ecTrackPeak()` 取 `ADI_A1Dmult()` 最大值；保留级别 = E（E 重置不清，NG 清）。
+
+| 挑战 | 挑战效果 (C) | 完成奖励 (B) |
+|---|---|---|
+| EC1 | ADMultpP **底数** `^0.1`（接在 `ADI_ch4Base`，与 C4C 同位置）；每个 Tickspeed 每级倍率**底数** `^0.1`（接在 `ADI_tsUpgEffect` 第三步） | 最终 ADMult ×（挑战内最高 A1D 倍率）`^0.003`（`ADI_ec1Reward()`，乘在 `ADI_dimMult` 与 `ADI_a0Mult` 的最终返回值，不进 `effPcs` 底数） |
+| EC2–EC13 | 待 YG 给定 | 待 YG 给定 |

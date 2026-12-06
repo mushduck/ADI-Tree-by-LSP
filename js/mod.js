@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.19",
+	num: "0.3.20",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.20</h3><br>
+	EC 永恒挑战实装：13 张挑战卡（EC1–EC13，编号绑定 ER 表1 内容，保留级别 = E）；EC1C = ADMultpP 底数 ^0.1 与每个 Tickspeed 每级倍率底数 ^0.1；EC1B = 最终 ADMult ×(挑战内最高 A1D 倍率)^0.003（峰值只在 EC1 内记录）。EC2–EC13 内容待 YG。<br>
 	<h3>v0.3.0</h3><br>
 	ER 表2 第1行 6 项实装：1.1 IU2.1 无限次数^3（价2）；1.2 DSMult^1.15（5）；1.3 DBMult^1.1（8）；1.4 TB 系数+0.5/+1（11）；1.5 G Basecost−0.5（14）；1.6 复制速度×8（16）。价格拆分：标价=基础价，递增项单独从 ET 扣；按钮上同步显示效果与价格。<br>
 	<br>
