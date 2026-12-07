@@ -130,9 +130,10 @@
     layers.ic.challenges[23].onEnter();
     if (!sandbox.ADI_repAmt().eq(1)) fails.push("IC6C：进入时复制品数量应回到 1，实为 " + sandbox.ADI_repAmt().toString());
   } else fails.push("IC6 challenge 缺 onEnter");
-  // onEnter 的 fullReset 清了 a 层，重建 IC8C 所需夹具
+  // onEnter 的 fullReset 清了 a 层与 InfPWR（YG 2026-12-07），重建 IC8C 所需夹具
   p.ic.activeChallenge = null;
   p.a.buyables[32] = new Decimal(2); p.a.buyables[33] = new Decimal(2);
+  p.inf.power = new Decimal(16);
 
   // IC8C：Power 指数 ÷5（2.5→0.5）、ADMult ×Rep^0.5；IC8B：无限重置保留 Rep（自动 I8D）
   var ic8PowerBase = sandbox.ADI_powerMult().toNumber();

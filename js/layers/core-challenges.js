@@ -172,6 +172,8 @@ function ADI_fullReset() {
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 	ADI_resetCtnContent(ADI_RESET_LEVELS.i)   // 挑战重置级别 = I(6)：高于 Ctn 星系级保留(5) 时连带清 Ctn
+	// YG 2026-12-07：进入 C / IC 重置 InfPWR（保留级别 G=5 < I=6，按级别框架判定该清）
+	if (player.inf && ADI_isResetBy("infPower", ADI_RESET_LEVELS.i)) player.inf.power = new Decimal(0)
 }
 
 // CC 进出：重置级别与星系相同（G=5），同级保留 Ctn（保留级别 G(5) 时不清）。

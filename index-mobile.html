@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.53",
+	num: "0.3.54",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.54</h3><br>
+	进入 C / IC 挑战重置 Infinity Power（InfPWR 保留级别 G5 < 挑战重置 I6，ADI_fullReset 按级别框架清）；CC 进出(G5)不清，ID 数量不重置。<br>
 	<h3>v0.3.53</h3><br>
 	主界面反物质数量下方加上「QQ: 226885014」。<br>
 	<h3>v0.3.52</h3><br>
@@ -5958,6 +5960,8 @@ function ADI_fullReset() {
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 	ADI_resetCtnContent(ADI_RESET_LEVELS.i)   // 挑战重置级别 = I(6)：高于 Ctn 星系级保留(5) 时连带清 Ctn
+	// YG 2026-12-07：进入 C / IC 重置 InfPWR（保留级别 G=5 < I=6，按级别框架判定该清）
+	if (player.inf && ADI_isResetBy("infPower", ADI_RESET_LEVELS.i)) player.inf.power = new Decimal(0)
 }
 
 // CC 进出：重置级别与星系相同（G=5），同级保留 Ctn（保留级别 G(5) 时不清）。
@@ -10028,6 +10032,7 @@ function ADI_ui_text_inf() {
 			"当前反物质 ≥ 1.79e308可重置",
 			"重置 AM 层、ID 数量、Infinity Power、复制品",
 			"ID 数量 / Infinity Power 保留级别=星系(G5)：星系重置不清；复制品保留级别=G5、IC8B 后 I6",
+			"进入 C / IC 挑战会重置 Infinity Power（ID 数量不重置）",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",

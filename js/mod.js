@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.53",
+	num: "0.3.54",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.54</h3><br>
+	进入 C / IC 挑战重置 Infinity Power（InfPWR 保留级别 G5 < 挑战重置 I6，ADI_fullReset 按级别框架清）；CC 进出(G5)不清，ID 数量不重置。<br>
 	<h3>v0.3.53</h3><br>
 	主界面反物质数量下方加上「QQ: 226885014」。<br>
 	<h3>v0.3.52</h3><br>

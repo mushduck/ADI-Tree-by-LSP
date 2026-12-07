@@ -414,6 +414,7 @@ function ADI_ui_text_inf() {
 			"当前反物质 ≥ 1.79e308可重置",
 			"重置 AM 层、ID 数量、Infinity Power、复制品",
 			"ID 数量 / Infinity Power 保留级别=星系(G5)：星系重置不清；复制品保留级别=G5、IC8B 后 I6",
+			"进入 C / IC 挑战会重置 Infinity Power（ID 数量不重置）",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",

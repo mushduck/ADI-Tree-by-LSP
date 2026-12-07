@@ -302,3 +302,16 @@
   p.inf.upgrades = [];
   p.ic.challenges = {};
   p.ch.challenges[11] = 0;
+
+  // YG 2026-12-07：进入 C / IC 重置 InfPWR（保留级别 G5 < 挑战重置级别 I6）
+  p.inf.power = new Decimal(16);
+  if (typeof sandbox.layers.ch.challenges[11].onEnter === "function") {
+    sandbox.layers.ch.challenges[11].onEnter();
+    if (!p.inf.power.eq(0)) fails.push("进入 C 应重置 InfPWR，实为 " + p.inf.power.toString());
+  } else fails.push("C1 挑战卡缺 onEnter");
+  p.inf.power = new Decimal(16);
+  if (typeof sandbox.layers.ic.challenges[11].onEnter === "function") {
+    sandbox.layers.ic.challenges[11].onEnter();
+    if (!p.inf.power.eq(0)) fails.push("进入 IC 应重置 InfPWR，实为 " + p.inf.power.toString());
+  } else fails.push("IC1 挑战卡缺 onEnter");
+  p.inf.power = new Decimal(0);
