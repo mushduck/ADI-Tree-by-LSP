@@ -39,11 +39,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.34",
+	num: "0.3.35",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.35</h3><br>
+	EC/Dlt 按 YG 2026-12-07 定稿：① EC 峰值一律取历史最高（进出/重开都不清零），说明页补「当前峰值」清单；② 膨胀峰值 dt 不再随进出清零（U1.2 的 ET 加值、B1.3 的星系加值因此永久生效）；③ EC4/6/8B 文案统一为「挑战内来源于玩家购买的最高有效购买数（=购买数 pcs）」；④ EC 不需要专属目标，目标沿用普通挑战 1.79e308。EC/Dlt 内仍可正常获得 IP（不刷 IP 就没法堆加成）。sim 补 3 条断言锁住峰值 dt 保留。<br>
+	<br>
+	<h3>v0.3.34</h3><br>
 	<h3>v0.3.34</h3><br>
 	DltB 效果改读 effPcs（原 getBuyableAmount=pcs，数值不变，符合四类数量口径）；sim 补 3 条 Dlt 断言（dt=0 时 U1.1/U2.2 必须 ×1、ADI_dltEff 读 effPcs）+ 自测清单补 EC/Dlt；GAME-MECHANICS §7.2 的 DP 存档字段改正（points→dp，points 现已改存 dt）。<br>
 	<br>

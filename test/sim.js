@@ -2163,6 +2163,19 @@ if (gameLayers.length === 0) {
     p.dlt.buyables[11] = new Decimal(0);
     p.dlt.activeChallenge = null;
     p.dlt.buyables[11] = new Decimal(0); p.dlt.buyables[12] = new Decimal(0); p.dlt.buyables[13] = new Decimal(0);
+    // 峰值 dt 不随进出清零（YG 2026-12-07）：只清 dt，peakDt 保留 → B1.3 / U1.2 退出后仍生效
+    p.dlt.peakDt = new Decimal(1234);
+    p.dlt.points = new Decimal(99);
+    p.dlt.activeChallenge = null;
+    sandbox.ADI_dltResetTimer();
+    if (!p.dlt.points.eq(0)) fails.push("Dlt：进出膨胀应清 dt");
+    if (!p.dlt.peakDt.eq(1234)) fails.push("Dlt：进出膨胀不应清 peakDt（历史最高）");
+    p.dlt.upgrades.push(12);
+    if (!sandbox.ADI_dltU12Add().eq(new Decimal(1234).log10())) fails.push("DltU1.2：退出膨胀后 ET 加值应仍为 lg(峰值dt)");
+    p.dlt.upgrades.length = 0;
+    p.dlt.buyables[13] = new Decimal(4);
+    if (!sandbox.ADI_dltGalaxyPcsAdd().gt(0)) fails.push("DltB1.3：退出膨胀后仍应按历史峰值给星系加值");
+    p.dlt.buyables[13] = new Decimal(0);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.dp = new Decimal(0);
   }
 

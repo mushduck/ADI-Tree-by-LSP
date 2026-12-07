@@ -351,16 +351,16 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 - **目标**：暂用 1.79e308 反物质（`ADI_ecGoal()` = `ADI_CH_GOAL`，YG 未给 EC 专属目标）。
 - **保留/重置**：EC 保留级别 = E(7)，与永恒层级相同——E 重置同级保留，只有 NG(99) 清；进出挑战走 `ADI_ecReset()`，按 E 级清 I 及以下（`a/ctn/cc/inf/rep/ic/ch`），保留 `e/er/ec/dlt` 与侧栏。
-- **峰值追踪**（均存 `player.ec`，只在对应挑战进行中每 tick 由 `ADI_ecTrackPeak()` 取最大值；保留级别 = E，E 重置不清、NG 清）：`peakA1D`（初值 1，EC1 用 A1D 倍率）、`peakA8D`（初值 0，EC2 用 A8D 数量）、`peakCP`（初值 0，EC3 用连续点）、`peakDbPcs`/`peakTbPcs`/`peakGPcs`（初值 0，EC4/6/8 用主动购买 DB/TB/G 数）、`peakIP`（初值 0，EC5 用 IP）、`peakTsMult`（初值 1，EC7 用 Tickspeed 最终倍率 `ADI_tsMult()`）、`peakEffPcs`/`peakRepEff`/`peakDimMult`（空对象，EC9/10/11 用「每维各自」峰值，key = `layer_id`，如 `a_11`/`rep_11`）。
+- **峰值追踪**（均存 `player.ec`，只在对应挑战进行中每 tick 由 `ADI_ecTrackPeak()` 取最大值；保留级别 = E，E 重置不清、NG 清）。**口径（YG 2026-12-07）：峰值一律取「历史最高」——进出挑战、重开一轮都不清零**，所以第二次进同一张 EC 会直接兑现上一轮的成绩；玩家可见的当前峰值列在 EC 说明页。字段：`peakA1D`（初值 1，EC1 用 A1D 倍率）、`peakA8D`（初值 0，EC2 用 A8D 数量）、`peakCP`（初值 0，EC3 用连续点）、`peakDbPcs`/`peakTbPcs`/`peakGPcs`（初值 0，EC4/6/8 用主动购买 DB/TB/G 数）、`peakIP`（初值 0，EC5 用 IP）、`peakTsMult`（初值 1，EC7 用 Tickspeed 最终倍率 `ADI_tsMult()`）、`peakEffPcs`/`peakRepEff`/`peakDimMult`（空对象，EC9/10/11 用「每维各自」峰值，key = `layer_id`，如 `a_11`/`rep_11`）。
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
 | EC1 | ADMultpP **底数** `^0.1`（接在 `ADI_ch4Base`，与 C4C 同位置）；每个 Tickspeed 每级倍率**底数** `^0.1`（接在 `ADI_tsUpgEffect` 第三步） | 所有 AD 的 MultpP **底数** ×`(lg(挑战内最高 A1D 倍率))^0.2`（`ADI_ec1Reward()` 乘在 `ADI_ch4Base`，与 EC1C 同位置，随后进 `^effPcs`；A0D 无 MultpP 不参与） |
 | EC2 | **强制每 tick 献祭 DS**（`ADI_ec2ForceSacrifice()`，可献祭就献祭，无视 IC2C 间隔）；`DSMult^0.25`（接在 `ADI_dsMult()` 出口）；**所有来源于 DSMult 的效果反转**（不含对 DSMult 自身的加强）：乘→除、加→减、`^x`→`^(1/x)`——作用点含 A8D 自身倍率（`×DSMult`→`÷DSMult`）、`ADI_er22AdBoost`（DSMult^0.1）、ER2.3（DS→Ctn）、ER2.4（DS→Inf）、ER2.5（DS→E）、ER1.1（T1D effPcs，加→减）；不反转 `ADI_dsMult()` 内的 ER2.1.2（^1.15）与表2第2行（×各因子） | `DSMult^(1+0.003×挑战内最高A8D数量^0.5)`（`ADI_ec2RewardExp()`，乘在 `ADI_dsMult()` 出口的指数上） |
 | EC3 | 连续层 5 种资源（CP + res1–4）在**计算加成时** `^0.05`（`ADI_cResBonus(i)`，只用于加成公式、不改价格/门槛/扣费）；连续点 gain 的 `root=(A8DeffPcs^e)`，CP 改为 `root^(root×0.75)` | 连续维度 Mult ×(挑战中最高连续点)`^0.1`（`ADI_ec3Reward()`，峰值 `player.ec.peakCP`） |
-| EC4 | DB Basescale `×20` 且价格 `×3`（价格 = 线性部分×3 + `(Scalebase×20×pcs)^2×3`，scale 项被平方放大） | DB 有效购买数 +**挑战中来源于主动购买的最高有效购买数** `×0.1`（峰值 `player.ec.peakDbPcs`，只取主动购买 pcs 本身，不含 IU3.2/ER5.4/IC7C 星系等外部加成） |
-| EC6 | TB Basescale `×10` 且价格 `×3` | TB 有效购买数 +**挑战中来源于主动购买的最高有效购买数** `×0.1`（峰值 `player.ec.peakTbPcs`，同上口径） |
-| EC8 | G Basescale `×5` 且价格 `×3` | G 有效购买数 +**挑战中来源于主动购买的最高有效购买数** `×0.1`（峰值 `player.ec.peakGPcs`，同上口径） |
+| EC4 | DB Basescale `×20` 且价格 `×3`（价格 = 线性部分×3 + `(Scalebase×20×pcs)^2×3`，scale 项被平方放大） | DB 有效购买数 +**挑战内来源于玩家购买的最高有效购买数（=购买数 pcs）** `×0.1`（峰值 `player.ec.peakDbPcs`，只取主动购买 pcs 本身，不含 IU3.2/ER5.4/IC7C 星系等外部加成） |
+| EC6 | TB Basescale `×10` 且价格 `×3` | TB 有效购买数 +**挑战内来源于玩家购买的最高有效购买数（=购买数 pcs）** `×0.1`（峰值 `player.ec.peakTbPcs`，同上口径） |
+| EC8 | G Basescale `×5` 且价格 `×3` | G 有效购买数 +**挑战内来源于玩家购买的最高有效购买数（=购买数 pcs）** `×0.1`（峰值 `player.ec.peakGPcs`，同上口径） |
 | EC5 | 最终 IDMult `^0.25`（接在 `ADI_idMult()` 返回值）；IPB1.1–1.4 的 effPcs `×0.25`（EFF_MULS 规则） | ID 与 IPB（1.1–1.4）的 effPcs `+0.15×(lg(挑战内最高IP))^0.5`（`ADI_ec5EffAdd()`，峰值 `player.ec.peakIP`） |
 | EC7 | TDMult `^0.1`（接在 `ADI_tdMult()` 最终） | TDMult `×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)`（`ADI_ec7Reward()`，峰值 `player.ec.peakTsMult`） |
 | EC9 | A1D–A8D / ID1–ID8 / TD1–TD8 各第 **6–8** 维倍率 `=1`（CD 仅 4 维不参与，A0D 无 buyable 不参与） | 四类维度**每维各自**：effPcs `+该维挑战内最高effPcs×0.01`（`ADI_ec9EffAdd()`，峰值 `peakEffPcs[layer_id]`） |
@@ -377,7 +377,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 - **指数削弱**（YG 2026-12-07）：膨胀中，所有维度倍率（A1D–A8D、ID1–ID8、TD1–TD8、CD1–CD4、A0D）、Tickspeed（`ADI_tsMult()`）、IP gain（`ADI_infIPGain()`）、CP gain（`ADI_ctnGain()`）、EP gain（`ADI_eternityGain()`）统一由 `10^x` 变 `10^(x^0.8)`，即 `v → 10^((lg v)^0.8)`（`ADI_dltExp()`，接在各统一出口；v≤1 时原样，因 lg(1)=0→10^0=1）。退出 Dlt 即恢复。
 - **DP**（膨胀点数）：`DP = 5^((lg EPgain)/20)`，`log` 按项目惯例取 log10。**不累积**——在 Dlt 内的永恒重置时由 `ADI_dltSettle()` 基于当次（削弱后）EPgain 覆盖写 `player.dlt.dp`（不 +=；`player.dlt.points` 自 2026-12-07 起改存 dt）；退出 Dlt 后 DP 保留。EPgain≤1 时 lg≤0 → DP<1，按公式字面不设保底。
-- **dt（dilated time）**：**Dlt 层原生资源 = `player.dlt.points`**（DltU 升级花它）；DP 另存 `player.dlt.dp`。Dlt 内每秒累积 `dt += DP × 2^(B1.2 effPcs) × diff`（`ADI_dltTick()`）；峰值 `player.dlt.peakDt`。**重置/保留级别同 E**：进出 Dlt 按 E 级重置 I 及以下并把 dt/peakDt 清零（每轮膨胀独立），DP 与三个 DltB/DltU 保留（E 重置不清）；只有 NG 全清。
+- **dt（dilated time）**：**Dlt 层原生资源 = `player.dlt.points`**（DltU 升级花它）；DP 另存 `player.dlt.dp`。**峰值 dt 不随进出清零（YG 2026-12-07）**：每轮膨胀只清手上的 dt，`peakDt` 保留历史最高 → `DltB1.3` 的星系加值与 `DltU1.2` 的 ET 加值在退出膨胀后依然生效（永久）。Dlt 内每秒累积 `dt += DP × 2^(B1.2 effPcs) × diff`（`ADI_dltTick()`）；峰值 `player.dlt.peakDt`。**重置/保留级别同 E**：进出 Dlt 按 E 级重置 I 及以下并把 dt/peakDt 清零（每轮膨胀独立），DP 与三个 DltB/DltU 保留（E 重置不清）；只有 NG 全清。
 
 **DltB 购买项**（id 11/12/13，花 dt，`ADI_dltBuyables()`；cost 里的 pcs = `ADI_costPcs("dlt", id)`）：
 

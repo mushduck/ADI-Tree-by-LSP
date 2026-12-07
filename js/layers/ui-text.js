@@ -194,10 +194,10 @@ function ADI_ui_text_ec() {
 			"EC2B：DSMult^(1+0.003×挑战内最高 A8D 数量^0.5)（永久；存 player.ec.peakA8D）",
 			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 = root^(root×0.75)",
 			"EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1",
-			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1",
-			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1",
-			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1",
-			"　（EC4/6/8B 峰值只取主动购买 pcs 本身，不含 IU/ER/星系等外部加成）",
+			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效购买数 +挑战内来源于玩家购买的最高有效购买数×0.1",
+			"　（EC4/6/8B 的峰值 = 挑战内来源于玩家购买的有效购买数，即购买数 pcs；不含 IU/ER/星系等外部加成）",
 			"EC5C：最终 IDMult^0.25；IPB1.1–1.4 的 effPcs ×0.25",
 			"EC5B：ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5",
 			"EC7C：TDMult^0.1",
@@ -208,7 +208,41 @@ function ADI_ui_text_ec() {
 			"EC10B：RepU 每维 effPcs + 该维挑战内最高 effPcs×0.1",
 			"EC11C：所有维度倍率 = min(原倍率, (lg原倍率)^5 × 原倍率^0.05)",
 			"EC11B：每维倍率 ×(该维挑战内最高倍率)^0.2（削弱后实际值）",
-		].join("\n") + '</pre></div>'
+			"",
+			"—— 峰值（历史最高，进出挑战 / 重开一轮都不清零）——",
+		].concat(ADI_ecPeakLines()).join("\n") + '</pre></div>'
+}
+
+// EC 说明页的峰值清单：EC1–EC8 是单个数字；EC9/10/11 是「每维各自」，这里只报记录条数与最大的一条。
+function ADI_ecPeakLines() {
+	const pick = function (k, d) {
+		return (typeof player !== "undefined" && player.ec && player.ec[k] !== undefined)
+			? new Decimal(player.ec[k]) : new Decimal(d)
+	}
+	const rows = [
+		"EC1 A1D 倍率峰值：" + format(pick("peakA1D", 1)),
+		"EC2 A8D 数量峰值：" + format(pick("peakA8D", 0)),
+		"EC3 连续点峰值：" + format(pick("peakCP", 0)),
+		"EC4 DB 购买数峰值：" + format(pick("peakDbPcs", 0)),
+		"EC5 IP 峰值：" + format(pick("peakIP", 0)),
+		"EC6 TB 购买数峰值：" + format(pick("peakTbPcs", 0)),
+		"EC7 Tickspeed 最终倍率峰值：" + format(pick("peakTsMult", 1)),
+		"EC8 G 购买数峰值：" + format(pick("peakGPcs", 0)),
+	]
+	const dump = function (store, label) {
+		const o = (typeof player !== "undefined" && player.ec && player.ec[store]) ? player.ec[store] : {}
+		const keys = Object.keys(o)
+		let best = null
+		for (const k of keys) {
+			const v = new Decimal(o[k])
+			if (best === null || v.gt(best.v)) best = { k: k, v: v }
+		}
+		return label + "：" + keys.length + " 项已记录" + (best ? "（最高 " + best.k + " = " + format(best.v) + "）" : "")
+	}
+	rows.push(dump("peakEffPcs", "EC9B 每维 effPcs 峰值"))
+	rows.push(dump("peakRepEff", "EC10B RepU effPcs 峰值"))
+	rows.push(dump("peakDimMult", "EC11B 每维倍率峰值"))
+	return rows
 }
 
 function ADI_ui_text_dlt() {
@@ -220,11 +254,11 @@ function ADI_ui_text_dlt() {
 			"　由 10^x 变 10^(x^0.8)，即 v → 10^((lg v)^0.8)",
 			"DP = 5^((lg EPgain)/20)；不累积——在 Dlt 内每次永恒重置覆盖 player.dlt.dp",
 			"　退出 Dlt 后 DP 保留；指数削弱只在进行中生效",
-			"dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 effPcs)，dt 为 Dlt 层资源 player.dlt.points，峰值 dt 存 player.dlt.peakDt",
+			"dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 effPcs)×U1.3；dt 为 player.dlt.points，峰值存 player.dlt.peakDt",
 			"DltB1.1：DPgain ×3^effPcs，cost=(25+costPcs)^pcs",
 			"DltB1.2：dt 生产 ×2^effPcs，cost=(10+costPcs)^pcs",
 			"DltB1.3：星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85，cost=10^(costPcs^1.5)",
-			"Dlt 重置/保留级别同 E；进出 Dlt 清 dt/峰值（每轮独立），DP/DltB/DltU 保留",
+			"Dlt 重置/保留级别同 E；进出 Dlt 只清 dt，峰值 dt 保留（历史最高）→ B1.3 与 U1.2 永久生效；DP/DltB/DltU 保留",
 			"DltU1.1：ADMult ×dt^600（Dlt 内 dt^4000），1000dt",
 			"DltU1.2：ET（ER 永恒定理）总数 +lg(峰值dt)，1e6dt",
 			"DltU1.3：dt 生产 ×TD 总有效购买数，1e8dt",
