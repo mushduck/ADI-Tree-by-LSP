@@ -1,10 +1,73 @@
-/* 层测试：永久升级 PU —— 从 test/sim.js 按行原样拆出（断言与数值未改）。
- * part 按原文件顺序执行；顶层 const/let 已改写为 var，以便与其他层共享同一个 vm 上下文。 */
-module.exports = {
-  layer: "pu",
-  name: "\u6c38\u4e45\u5347\u7ea7 PU",
-  gameLayer: "pu",
-  parts: [
-    "  // \u246b \u6c38\u4e45\u5347\u7ea7 PU\uff1aPU0.1 = (1 + 0.25 \u00d7 \u81ea\u5df1\u7684 effpcs)^2 \u00d7 (1 + 0.1 \u00d7 \u603b\u6709\u6548\u6570)\uff1bPU0.2 = (log10(\u5386\u53f2\u6700\u9ad8\u53cd\u7269\u8d28))^0.75\n  resetDims();\n  p.pu.upgrades = [];\n  p.maxPoints = new Decimal(0);\n  p.points = new Decimal(\"1e5\");\n  sandbox.ADI_trackMaxPoints();\n  if (!sandbox.ADI_maxPoints().eq(\"1e5\")) fails.push(\"\u5386\u53f2\u6700\u9ad8\u53cd\u7269\u8d28\u5e94\u8bb0\u4e3a 1e5\uff0c\u5b9e\u4e3a \" + sandbox.ADI_maxPoints().toString());\n  p.points = new Decimal(5);\n  sandbox.ADI_trackMaxPoints();\n  if (!sandbox.ADI_maxPoints().eq(\"1e5\")) fails.push(\"\u5386\u53f2\u6700\u9ad8\u53cd\u7269\u8d28\u4e0d\u8be5\u8dcc\u5230 5\uff0c\u5b9e\u4e3a \" + sandbox.ADI_maxPoints().toString());\n\n  // \u6ca1\u4e70\u65f6\u4e24\u4e2a PU \u90fd\u662f \u00d71\n  if (!sandbox.ADI_pu11Mult(1).eq(1)) fails.push(\"\u6ca1\u4e70 PU0.1 \u65f6\u5e94 \u00d71\uff0c\u5b9e\u4e3a \" + sandbox.ADI_pu11Mult(1).toString());\n  if (!sandbox.ADI_pu12Mult().eq(1)) fails.push(\"\u6ca1\u4e70 PU0.2 \u65f6\u5e94 \u00d71\uff0c\u5b9e\u4e3a \" + sandbox.ADI_pu12Mult().toString());\n  // ADI_puHas \u6539\u8d70\u539f\u751f hasUpgrade \u540e\uff0c\u6570\u5b57 / \u5b57\u7b26\u4e32 id \u90fd\u8981\u8bc6\u522b\n  p.pu.upgrades = [\"11\"];\n  if (!sandbox.ADI_puHas(11)) fails.push(\"ADI_puHas \u5e94\u8bc6\u522b\u5b57\u7b26\u4e32\u5f62\u5f0f\u7684 id\");\n  p.pu.upgrades = [11];\n  if (!sandbox.ADI_puHas(\"11\")) fails.push(\"ADI_puHas \u5e94\u8bc6\u522b\u6570\u5b57\u5f62\u5f0f\u7684\u5b58\u6863 id\");\n  p.pu.upgrades = [];\n\n  // PU0.1 = (1 + 0.25 \u00d7 \u81ea\u5df1\u7684 effpcs)^2 \u00d7 (1 + 0.1 \u00d7 \u540c\u79cd\u7ef4\u5ea6\u603b\u6709\u6548\u6570)\n  // A1D effpcs = 3\u3001\u5176\u4f59\u7ef4\u5ea6 0 \u2192 \u81ea\u5df1\u90a3\u9879 1.75^2 = 3.0625\uff0c\u5168\u4f53\u90a3\u9879 1 + 0.1\u00d73 = 1.3 \u2192 3.98125\n  p.pu.upgrades = [11];\n  p.a.buyables[11] = new Decimal(3);\n  p.a.buyables[12] = new Decimal(0);\n  if (!sandbox.ADI_dimTotalEffPcs().eq(3)) fails.push(\"\u540c\u79cd\u7ef4\u5ea6\u603b\u6709\u6548\u6570\u5e94\u4e3a 3\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimTotalEffPcs().toString());\n  var pu11a = new Decimal(1.75).pow(2).times(new Decimal(1.3));   // 3.98125\n  if (!sandbox.ADI_pu11Mult(1).eq(pu11a)) fails.push(\"PU0.1 A1D \u500d\u7387\u5e94\u4e3a \" + pu11a.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_pu11Mult(1).toString());\n  // A2D \u81ea\u5df1\u6ca1\u4e70\u8fc7 \u2192 \u53ea\u6709\u5168\u4f53\u90a3\u9879 1.3\uff08\u4e0d\u662f 1\uff09\n  if (!sandbox.ADI_pu11Mult(2).eq(new Decimal(1.3))) fails.push(\"PU0.1 A2D \u5e94\u53ea\u5403\u5168\u4f53\u90a3\u9879 \u00d71.3\uff0c\u5b9e\u4e3a \" + sandbox.ADI_pu11Mult(2).toString());\n\n  // \u603b\u6709\u6548\u6570\u786e\u5b9e\u662f\u300c\u5168\u90e8\u53cd\u7269\u8d28\u7ef4\u5ea6\u76f8\u52a0\u300d\uff1a\u518d\u7ed9 A2D \u4e70 5 \u6b21 \u2192 \u603b 8 \u2192 \u5168\u4f53\u90a3\u9879 1.8\n  // A2D \u81ea\u5df1 effpcs \u4e5f\u53d8\u6210 5 \u2192 \u81ea\u5df1\u90a3\u9879 (1 + 1.25)^2 = 5.0625 \u2192 \u5408\u8ba1 9.1125\n  p.a.buyables[12] = new Decimal(5);\n  if (!sandbox.ADI_dimTotalEffPcs().eq(8)) fails.push(\"\u540c\u79cd\u7ef4\u5ea6\u603b\u6709\u6548\u6570\u5e94\u4e3a 8\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimTotalEffPcs().toString());\n  var pu11b = new Decimal(2.25).pow(2).times(new Decimal(1.8));   // 9.1125\n  if (!sandbox.ADI_pu11Mult(2).sub(pu11b).abs().lt(1e-9)) fails.push(\"A2D \u500d\u7387\u5e94\u4e3a 9.1125\uff0c\u5b9e\u4e3a \" + sandbox.ADI_pu11Mult(2).toString());\n  p.a.buyables[12] = new Decimal(0);\n\n  var m1 = new Decimal(2.125).pow(3).times(pu11a);       // MultpP^3 \u00d7 PU0.1\uff08DB=1\u3001PU0.2=1\uff09\n  if (!sandbox.ADI_dimMult(1).eq(m1)) fails.push(\"A1D \u500d\u7387\u5e94\u542b PU0.1\uff08\" + m1.toString() + \"\uff09\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimMult(1).toString());\n\n  // PU0.2\uff1a\u5386\u53f2\u6700\u9ad8 1e100 \u2192 log10 = 100 \u2192 ^0.75\uff0c\u4e58\u5230\u6240\u6709\u7ef4\u5ea6\n  p.pu.upgrades = [11, 12];\n  p.maxPoints = new Decimal(\"1e100\");\n  var pu12At1e100 = new Decimal(100).pow(0.75);\n  if (!sandbox.ADI_pu12Mult().sub(pu12At1e100).abs().lt(1e-9)) fails.push(\"PU0.2 \u500d\u7387\u5e94\u4e3a \" + pu12At1e100.toString() + \"\uff08log10(1e100)^0.75\uff09\uff0c\u5b9e\u4e3a \" + sandbox.ADI_pu12Mult().toString());\n  // \u975e\u5b8c\u5168\u5e42\uff1a1e9 \u2192 log10 = 9 \u2192 ^0.75\uff08\u8bc1\u660e\u771f\u7684\u5f00\u4e86 0.75 \u6b21\u65b9\uff09\n  p.maxPoints = new Decimal(\"1e9\");\n  var pu12At1e9 = new Decimal(9).pow(0.75);\n  if (!sandbox.ADI_pu12Effect().sub(pu12At1e9).abs().lt(1e-9)) fails.push(\"PU0.2 \u6548\u679c\u5e94\u4e3a \" + pu12At1e9.toString() + \"\uff08log10(1e9)^0.75\uff09\uff0c\u5b9e\u4e3a \" + sandbox.ADI_pu12Effect().toString());\n  p.maxPoints = new Decimal(\"1e100\");\n  if (!sandbox.ADI_dimMult(1).eq(m1.times(pu12At1e100))) fails.push(\"A1D \u500d\u7387\u5e94\u542b PU0.2\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimMult(1).toString());\n  p.a.buyables[21] = new Decimal(0);\n  // A4D\uff1a\u81ea\u5df1\u6ca1\u4e70\u8fc7 \u2192 PU0.1 \u53ea\u5269\u5168\u4f53\u90a3\u9879 1.3\uff1b\u518d \u00d7 PU0.2\n  var a4Expect = new Decimal(1.3).times(pu12At1e100);\n  if (!sandbox.ADI_dimMult(4).sub(a4Expect).abs().lt(1e-9)) fails.push(\"A4D \u500d\u7387\u5e94\u4e3a \" + a4Expect.toString() + \"\uff081.3 \u00d7 PU0.2\uff09\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimMult(4).toString());\n\n  // \u91cd\u7f6e\u4e0d\u6e05\uff1aDB \u628a\u7ef4\u5ea6\u6e05\u5e72\u51c0\uff0c\u4f46 PU \u8d2d\u4e70\u72b6\u6001\u4e0e\u5386\u53f2\u6700\u9ad8\u53cd\u7269\u8d28\u90fd\u4fdd\u7559\n  p.a.buyables[24] = new Decimal(5);\n  sandbox.ADI_doDBReset();\n  if (!p.pu.upgrades.includes(11) || !p.pu.upgrades.includes(12)) fails.push(\"DB \u91cd\u7f6e\u4e0d\u8be5\u6e05\u6389 PU \u8d2d\u4e70\u72b6\u6001\");\n  if (!sandbox.ADI_maxPoints().eq(\"1e100\")) fails.push(\"DB \u91cd\u7f6e\u4e0d\u8be5\u6e05\u6389\u5386\u53f2\u6700\u9ad8\u53cd\u7269\u8d28\uff0c\u5b9e\u4e3a \" + sandbox.ADI_maxPoints().toString());\n  if (!p.timePlayed) { /* \u6e38\u73a9\u65f6\u95f4\u7531\u5f15\u64ce addTime \u7d2f\u52a0\uff0c\u8fd9\u91cc\u53ea\u786e\u8ba4\u5b57\u6bb5\u5b58\u5728 */ }\n  if (p.timePlayed === undefined) fails.push(\"\u6e38\u73a9\u65f6\u95f4\u5b57\u6bb5\u4e0d\u8be5\u88ab\u5220\u6389\");\n",
-  ],
-};
+/* 层测试：永久升级 PU
+ * 从原 test/sim.js 按行原样拆出（断言与数值未改）。
+ * 顶层 const/let 已改写为 var：拆分后仍在同一个 vm 上下文里运行，var 才能跨文件共享。
+ * 分片：runner 按「// ===== part N =====」切分，按 layers/index.js 的顺序执行。
+ */
+
+// ===== part 1 =====
+  // ⑫ 永久升级 PU：PU0.1 = (1 + 0.25 × 自己的 effpcs)^2 × (1 + 0.1 × 总有效数)；PU0.2 = (log10(历史最高反物质))^0.75
+  resetDims();
+  p.pu.upgrades = [];
+  p.maxPoints = new Decimal(0);
+  p.points = new Decimal("1e5");
+  sandbox.ADI_trackMaxPoints();
+  if (!sandbox.ADI_maxPoints().eq("1e5")) fails.push("历史最高反物质应记为 1e5，实为 " + sandbox.ADI_maxPoints().toString());
+  p.points = new Decimal(5);
+  sandbox.ADI_trackMaxPoints();
+  if (!sandbox.ADI_maxPoints().eq("1e5")) fails.push("历史最高反物质不该跌到 5，实为 " + sandbox.ADI_maxPoints().toString());
+
+  // 没买时两个 PU 都是 ×1
+  if (!sandbox.ADI_pu11Mult(1).eq(1)) fails.push("没买 PU0.1 时应 ×1，实为 " + sandbox.ADI_pu11Mult(1).toString());
+  if (!sandbox.ADI_pu12Mult().eq(1)) fails.push("没买 PU0.2 时应 ×1，实为 " + sandbox.ADI_pu12Mult().toString());
+  // ADI_puHas 改走原生 hasUpgrade 后，数字 / 字符串 id 都要识别
+  p.pu.upgrades = ["11"];
+  if (!sandbox.ADI_puHas(11)) fails.push("ADI_puHas 应识别字符串形式的 id");
+  p.pu.upgrades = [11];
+  if (!sandbox.ADI_puHas("11")) fails.push("ADI_puHas 应识别数字形式的存档 id");
+  p.pu.upgrades = [];
+
+  // PU0.1 = (1 + 0.25 × 自己的 effpcs)^2 × (1 + 0.1 × 同种维度总有效数)
+  // A1D effpcs = 3、其余维度 0 → 自己那项 1.75^2 = 3.0625，全体那项 1 + 0.1×3 = 1.3 → 3.98125
+  p.pu.upgrades = [11];
+  p.a.buyables[11] = new Decimal(3);
+  p.a.buyables[12] = new Decimal(0);
+  if (!sandbox.ADI_dimTotalEffPcs().eq(3)) fails.push("同种维度总有效数应为 3，实为 " + sandbox.ADI_dimTotalEffPcs().toString());
+  var pu11a = new Decimal(1.75).pow(2).times(new Decimal(1.3));   // 3.98125
+  if (!sandbox.ADI_pu11Mult(1).eq(pu11a)) fails.push("PU0.1 A1D 倍率应为 " + pu11a.toString() + "，实为 " + sandbox.ADI_pu11Mult(1).toString());
+  // A2D 自己没买过 → 只有全体那项 1.3（不是 1）
+  if (!sandbox.ADI_pu11Mult(2).eq(new Decimal(1.3))) fails.push("PU0.1 A2D 应只吃全体那项 ×1.3，实为 " + sandbox.ADI_pu11Mult(2).toString());
+
+  // 总有效数确实是「全部反物质维度相加」：再给 A2D 买 5 次 → 总 8 → 全体那项 1.8
+  // A2D 自己 effpcs 也变成 5 → 自己那项 (1 + 1.25)^2 = 5.0625 → 合计 9.1125
+  p.a.buyables[12] = new Decimal(5);
+  if (!sandbox.ADI_dimTotalEffPcs().eq(8)) fails.push("同种维度总有效数应为 8，实为 " + sandbox.ADI_dimTotalEffPcs().toString());
+  var pu11b = new Decimal(2.25).pow(2).times(new Decimal(1.8));   // 9.1125
+  if (!sandbox.ADI_pu11Mult(2).sub(pu11b).abs().lt(1e-9)) fails.push("A2D 倍率应为 9.1125，实为 " + sandbox.ADI_pu11Mult(2).toString());
+  p.a.buyables[12] = new Decimal(0);
+
+  var m1 = new Decimal(2.125).pow(3).times(pu11a);       // MultpP^3 × PU0.1（DB=1、PU0.2=1）
+  if (!sandbox.ADI_dimMult(1).eq(m1)) fails.push("A1D 倍率应含 PU0.1（" + m1.toString() + "），实为 " + sandbox.ADI_dimMult(1).toString());
+
+  // PU0.2：历史最高 1e100 → log10 = 100 → ^0.75，乘到所有维度
+  p.pu.upgrades = [11, 12];
+  p.maxPoints = new Decimal("1e100");
+  var pu12At1e100 = new Decimal(100).pow(0.75);
+  if (!sandbox.ADI_pu12Mult().sub(pu12At1e100).abs().lt(1e-9)) fails.push("PU0.2 倍率应为 " + pu12At1e100.toString() + "（log10(1e100)^0.75），实为 " + sandbox.ADI_pu12Mult().toString());
+  // 非完全幂：1e9 → log10 = 9 → ^0.75（证明真的开了 0.75 次方）
+  p.maxPoints = new Decimal("1e9");
+  var pu12At1e9 = new Decimal(9).pow(0.75);
+  if (!sandbox.ADI_pu12Effect().sub(pu12At1e9).abs().lt(1e-9)) fails.push("PU0.2 效果应为 " + pu12At1e9.toString() + "（log10(1e9)^0.75），实为 " + sandbox.ADI_pu12Effect().toString());
+  p.maxPoints = new Decimal("1e100");
+  if (!sandbox.ADI_dimMult(1).eq(m1.times(pu12At1e100))) fails.push("A1D 倍率应含 PU0.2，实为 " + sandbox.ADI_dimMult(1).toString());
+  p.a.buyables[21] = new Decimal(0);
+  // A4D：自己没买过 → PU0.1 只剩全体那项 1.3；再 × PU0.2
+  var a4Expect = new Decimal(1.3).times(pu12At1e100);
+  if (!sandbox.ADI_dimMult(4).sub(a4Expect).abs().lt(1e-9)) fails.push("A4D 倍率应为 " + a4Expect.toString() + "（1.3 × PU0.2），实为 " + sandbox.ADI_dimMult(4).toString());
+
+  // 重置不清：DB 把维度清干净，但 PU 购买状态与历史最高反物质都保留
+  p.a.buyables[24] = new Decimal(5);
+  sandbox.ADI_doDBReset();
+  if (!p.pu.upgrades.includes(11) || !p.pu.upgrades.includes(12)) fails.push("DB 重置不该清掉 PU 购买状态");
+  if (!sandbox.ADI_maxPoints().eq("1e100")) fails.push("DB 重置不该清掉历史最高反物质，实为 " + sandbox.ADI_maxPoints().toString());
+  if (!p.timePlayed) { /* 游玩时间由引擎 addTime 累加，这里只确认字段存在 */ }
+  if (p.timePlayed === undefined) fails.push("游玩时间字段不该被删掉");

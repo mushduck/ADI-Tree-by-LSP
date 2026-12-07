@@ -1,12 +1,348 @@
-/* 层测试：反物质 AM —— 从 test/sim.js 按行原样拆出（断言与数值未改）。
- * part 按原文件顺序执行；顶层 const/let 已改写为 var，以便与其他层共享同一个 vm 上下文。 */
-module.exports = {
-  layer: "a",
-  name: "\u53cd\u7269\u8d28 AM",
-  gameLayer: "a",
-  parts: [
-    "  // \u2460 \u6570\u91cf = \u6709\u6548\u8d2d\u4e70\u6570 + \u751f\u4ea7\u7d2f\u79ef\n  p.a.buyables[11] = new Decimal(3);            // A1D \u4e70\u4e86 3 \u6b21\n  p.a.prod1 = new Decimal(5);                   // A2D \u7d2f\u8ba1\u751f\u4ea7\u4e86 5 \u4e2a\n  if (!sandbox.ADI_dimAmt(1).eq(8)) fails.push(\"\u6570\u91cf\u5e94\u4e3a 3+5=8\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimAmt(1).toString());\n\n  // \u2461 \u7ef4\u5ea6\u94fe\uff1aA8D \u6709 1 \u4e2a\u6570\u91cf \u2192 1 \u79d2\u540e A7D \u751f\u4ea7\u7d2f\u79ef +1\n  resetDims();\n  p.a.prod8 = new Decimal(1);\n  sandbox.ADI_produceDims(1);\n  if (!p.a.prod7.eq(1)) fails.push(\"A8D\u2192A7D \u5e94\u4e3a 1\uff0c\u5b9e\u4e3a \" + p.a.prod7.toString());\n  if (!sandbox.ADI_dimAmt(1).eq(0)) fails.push(\"A1D \u4e0d\u8be5\u51ed\u7a7a\u6da8\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimAmt(1).toString());\n\n  // \u2462 \u4ef7\u683c\uff1a\u9996\u6b21 = Startcost\uff1bA1D \u7b2c 2 \u6b21 = Startcost \u00d7 Basecost \u00d7 Basescale^((1/7)^2)\n  resetDims();\n  var c0 = sandbox.ADI_A1Dcost();\n  if (!c0.eq(10)) fails.push(\"A1D \u9996\u6b21\u4ef7\u683c\u5e94\u4e3a 10\uff0c\u5b9e\u4e3a \" + c0.toString());\n  p.a.buyables[11] = new Decimal(1);\n  var c1 = sandbox.ADI_A1Dcost();\n  var expect1 = new Decimal(10).times(100).times(new Decimal(3).pow(new Decimal(1).div(7).pow(2)));\n  if (!c1.eq(expect1)) fails.push(\"A1D \u7b2c 2 \u6b21\u4ef7\u683c\u5e94\u4e3a \" + expect1.toString() + \"\uff0c\u5b9e\u4e3a \" + c1.toString());\n\n  // \u2463 \u500d\u7387\uff1aADMult = MultpP^effpcs\uff1b\u4ea7\u91cf = \u6570\u91cf \u00d7 \u500d\u7387 \u00d7 Tkspd\n  p.a.buyables[11] = new Decimal(2);            // \u6570\u91cf = 2\uff08\u751f\u4ea7\u7d2f\u79ef\u4e3a 0\uff09\n  var expectM = new Decimal(2.125).pow(2);\n  var m = sandbox.ADI_A1Dmult();\n  if (!m.eq(expectM)) fails.push(\"A1D \u500d\u7387\u5e94\u4e3a \" + expectM.toString() + \"\uff0c\u5b9e\u4e3a \" + m.toString());\n  var expectProd = new Decimal(2).times(expectM);\n  if (!sandbox.ADI_dimProd(1).eq(expectProd)) fails.push(\"A1D \u4ea7\u91cf\u5e94\u4e3a \u6570\u91cf\u00d7\u500d\u7387\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimProd(1).toString());\n\n  // \u2464 Tkspd\uff1a\u6548\u679c = \u5e95\u6570^effpcs\uff1bG=0 \u65f6\u5e95\u6570 = 1.13 + 0.015\u00d7(1+0)^1.5 = 1.145\uff1b\u9996\u6b21\u4ef7\u683c = Startcost\uff081\uff09\n  var tsBase0 = new Decimal(1.13).add(new Decimal(0.015));\n  p.a.buyables[31] = new Decimal(1);\n  if (!sandbox.ADI_tsMult().eq(tsBase0)) fails.push(\"Tkspd 1 \u7ea7\u6548\u679c\u5e94\u4e3a 1.145\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tsMult().toString());\n  var prodWithTs = sandbox.ADI_dimProd(1);\n  if (!prodWithTs.eq(expectProd.times(tsBase0))) fails.push(\"Tkspd \u672a\u4e58\u8fdb\u4ea7\u91cf\uff0c\u5b9e\u4e3a \" + prodWithTs.toString());\n  p.a.buyables[31] = new Decimal(0);\n  if (!sandbox.ADI_tsCost().eq(1)) fails.push(\"Tkspd \u9996\u6b21\u4ef7\u683c\u5e94\u4e3a 1\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tsCost().toString());\n\n  // \u2465 \u7ef4\u5ea6\u732e\u796d DS\uff1aDSMult = (log10(A1D\u6570\u91cf) \u00f7 7)^2\uff1b\u53ea\u6e05 A1D\u2013A7D \u751f\u4ea7\u7d2f\u79ef\uff08\u8d2d\u4e70\u6b21\u6570\u4fdd\u7559\uff09\uff0cA8D \u5168\u4e0d\u52a8\n  resetDims();\n  p.a.dsMult = new Decimal(1);                  // \u5f53\u524d\u500d\u7387 1\uff08\u672a\u732e\u796d\uff09\n  p.a.dsCount = new Decimal(0);\n\n  // \u7eaf\u516c\u5f0f\uff1aA1D \u6570\u91cf 1e7 \u2192 log10 = 7 \u2192 (7/7)^2 = 1\n  p.a.prod1 = new Decimal(\"1e7\");\n  if (!sandbox.ADI_dsMultGain().eq(1)) fails.push(\"DS \u500d\u7387\u5e94\u4e3a 1\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dsMultGain().toString());\n  if (sandbox.ADI_canSacrifice()) fails.push(\"\u6ca1\u6709 A8D \u65f6\u4e0d\u8be5\u80fd\u732e\u796d\");\n\n  p.a.prod8 = new Decimal(1);                   // \u6709 A8D \u4e86\n  if (sandbox.ADI_canSacrifice()) fails.push(\"\u500d\u7387\uff081\uff09\u4e0d\u9ad8\u4e8e\u5f53\u524d\uff081\uff09\u65f6\u4e0d\u8be5\u80fd\u732e\u796d\");\n\n  // 1e11 \u2192 log10 = 11 \u2192 (11/7)^2 = 121/49\uff0c\u8fd9\u4e00\u6b21\u591f\u683c\n  p.a.prod1 = new Decimal(\"1e11\");\n  var gain = sandbox.ADI_dsMultGain();\n  var dsExpect = new Decimal(121).div(49);\n  if (!gain.sub(dsExpect).abs().lt(1e-9)) fails.push(\"DS \u500d\u7387\u5e94\u4e3a \" + dsExpect.toString() + \"\uff0c\u5b9e\u4e3a \" + gain.toString());\n  if (!sandbox.ADI_canSacrifice()) fails.push(\"\u6709 A8D \u4e14\u500d\u7387\u66f4\u9ad8\u65f6\u5e94\u80fd\u732e\u796d\");\n\n  p.a.buyables[11] = new Decimal(5);            // A1D \u4e70\u8fc7 5 \u6b21\uff08\u4fdd\u7559\uff09\n  p.a.buyables[21] = new Decimal(7);            // A4D \u4e70\u8fc7 7 \u6b21\uff08\u4fdd\u7559\uff09\n  p.a.buyables[24] = new Decimal(2);            // A8D \u4e70\u8fc7 2 \u6b21\uff08\u4e0d\u52a8\uff09\n  p.a.prod7 = new Decimal(3);                   // A7D \u751f\u4ea7\u7d2f\u79ef\uff08\u6e05\u96f6\uff09\n  var gainNow = sandbox.ADI_dsMultGain();     // pcs \u4e5f\u7b97\u8fdb A1D \u6570\u91cf\uff0c\u53d6\u5b9e\u9645\u7684\n  sandbox.ADI_doSacrifice();\n  if (!sandbox.ADI_dsMult().eq(gainNow)) fails.push(\"\u732e\u796d\u540e DSMult \u5e94\u4e3a \" + gainNow.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dsMult().toString());\n  for (let i = 1; i <= 7; i++) {\n    if (!p.a[\"prod\" + i].eq(0)) fails.push(\"\u732e\u796d\u540e prod\" + i + \" \u5e94\u6e05\u96f6\");\n  }\n  if (!p.a.buyables[11].eq(5)) fails.push(\"\u732e\u796d\u4e0d\u8be5\u6e05 A1D \u8d2d\u4e70\u6b21\u6570\uff0c\u5b9e\u4e3a \" + p.a.buyables[11].toString());\n  if (!p.a.buyables[21].eq(7)) fails.push(\"\u732e\u796d\u4e0d\u8be5\u6e05 A4D \u8d2d\u4e70\u6b21\u6570\uff0c\u5b9e\u4e3a \" + p.a.buyables[21].toString());\n  if (!sandbox.ADI_dimAmt(1).eq(5)) fails.push(\"\u732e\u796d\u540e A1D \u6570\u91cf\u5e94\u53ea\u5269 effPcs=5\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimAmt(1).toString());\n  if (!p.a.prod8.eq(1)) fails.push(\"\u732e\u796d\u4e0d\u8be5\u52a8 A8D \u6570\u91cf\");\n  if (!p.a.buyables[24].eq(2)) fails.push(\"\u732e\u796d\u4e0d\u8be5\u52a8 A8D \u8d2d\u4e70\u6b21\u6570\");\n  if (!p.a.dsCount.eq(1)) fails.push(\"\u732e\u796d\u6b21\u6570\u5e94\u4e3a 1\uff0c\u5b9e\u4e3a \" + p.a.dsCount.toString());\n\n  // \u95e8\u69db\uff1a\u672c\u6b21\u500d\u7387\u4e0d\u9ad8\u4e8e\u5f53\u524d \u2192 \u4e0d\u80fd\u518d\u732e\u796d\uff08\u6e05\u5b8c\u540e A1D \u6570\u91cf\u53ea\u5269 5\uff0c\u500d\u7387\u5fc5\u7136\u66f4\u4f4e\uff09\n  if (sandbox.ADI_canSacrifice()) fails.push(\"\u500d\u7387\u4e0d\u9ad8\u4e8e\u5f53\u524d\u65f6\u4e0d\u8be5\u80fd\u732e\u796d\");\n\n  // \u2466 DSMult \u4e58\u5728 A8D \u500d\u7387\u4e0a\n  p.a.dsMult = new Decimal(4);\n  p.a.buyables[24] = new Decimal(0);\n  if (!sandbox.ADI_dimMult(8).eq(4)) fails.push(\"A8D \u500d\u7387\u5e94\u542b DSMult\uff084\u00d73^0=4\uff09\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimMult(8).toString());\n  p.a.buyables[24] = new Decimal(1);\n  if (!sandbox.ADI_dimMult(8).eq(12)) fails.push(\"A8D \u500d\u7387\u5e94\u4e3a 4\u00d73=12\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimMult(8).toString());\n\n  // \u2467 \u7ef4\u5ea6\u63d0\u5347 DB\uff1aDBcost = 2 + 1.25\u00d7costPcs + (0.2\u00d7costPcs)^2\uff08\u82b1 A8D\uff09\uff1bDBMult = 3^effpcs\n  resetDims();\n  p.a.dsMult = new Decimal(1);\n  p.a.buyables[32] = new Decimal(0);\n  if (!sandbox.ADI_dbCost().eq(2)) fails.push(\"DB \u9996\u6b21\u4ef7\u683c\u5e94\u4e3a 2\uff08\u9996\u4ef7 = Startcost\uff09\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dbCost().toString());\n  p.a.buyables[32] = new Decimal(1);\n  var dbC1 = new Decimal(2).add(new Decimal(1.25)).add(new Decimal(0.2).pow(2));   // 3.29\n  if (!sandbox.ADI_dbCost().eq(dbC1)) fails.push(\"DB \u7b2c 2 \u6b21\u4ef7\u683c\u5e94\u4e3a \" + dbC1.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dbCost().toString());\n  p.a.buyables[32] = new Decimal(10);\n  var dbC10 = new Decimal(2).add(new Decimal(12.5)).add(new Decimal(2).pow(2));    // 18.5\n  if (!sandbox.ADI_dbCost().eq(dbC10)) fails.push(\"DB \u7b2c 11 \u6b21\u4ef7\u683c\u5e94\u4e3a \" + dbC10.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dbCost().toString());\n  p.a.buyables[32] = new Decimal(1);\n  if (!sandbox.ADI_dbMult().eq(new Decimal(3))) fails.push(\"DB 1 \u7ea7\u500d\u7387\u5e94\u4e3a 3\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dbMult().toString());\n\n  // ADMult \u00d7 DBMult\uff1aA1D \u4e70 2 \u6b21\u3001DB 1 \u7ea7 \u2192 2.125^2 \u00d7 3\n  p.a.buyables[11] = new Decimal(2);\n  var expectDb = new Decimal(2.125).pow(2).times(3);\n  if (!sandbox.ADI_dimMult(1).eq(expectDb)) fails.push(\"A1D \u500d\u7387\u5e94\u4e3a 2.125^2\u00d73\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dimMult(1).toString());\n\n  // \u82b1\u8d39\u662f A8D\uff1a\u53cd\u7269\u8d28\u518d\u591a\u3001\u6ca1\u6709 A8D \u4e5f\u4e70\u4e0d\u4e86\n  p.points = new Decimal(\"1e30\");\n  if (sandbox.ADI_canBuyDB()) fails.push(\"\u6ca1\u6709 A8D \u65f6\u4e0d\u8be5\u80fd\u4e70 DB\uff08\u82b1\u7684\u4e0d\u662f\u53cd\u7269\u8d28\uff09\");\n\n  // \u4e70 DB\uff1a\u6263 A8D \u2192 DB \u6b21\u6570 +1 \u2192 \u5168\u90e8\u7ef4\u5ea6/Tkspd/\u53cd\u7269\u8d28/DSMult \u91cd\u7f6e\uff1bDB \u6b21\u6570\u4fdd\u7559\n  p.a.dsMult = new Decimal(3.5);\n  p.a.prod3 = new Decimal(7);\n  p.a.buyables[21] = new Decimal(4);\n  p.a.buyables[31] = new Decimal(5);\n  p.a.buyables[34] = new Decimal(6);            // DB \u4e0d\u8be5\u91cd\u7f6e TB\n  p.a.buyables[24] = new Decimal(9);            // A8D \u6570\u91cf 9 \u2265 3.3025\uff0c\u53ef\u4ee5\u4e70\n  sandbox.ADI_buyDB();\n  if (!p.a.buyables[32].eq(2)) fails.push(\"\u4e70 DB \u540e\u6b21\u6570\u5e94\u4e3a 2\uff0c\u5b9e\u4e3a \" + p.a.buyables[32].toString());\n  if (!p.a.buyables[34].eq(6)) fails.push(\"DB \u91cd\u7f6e\u4e0d\u8be5\u6e05\u6389 TB \u6b21\u6570\uff0c\u5b9e\u4e3a \" + p.a.buyables[34].toString());\n  if (!p.points.eq(0)) fails.push(\"\u4e70 DB \u540e\u53cd\u7269\u8d28\u5e94\u5f52 0\uff0c\u5b9e\u4e3a \" + p.points.toString());\n  for (let i = 1; i <= 8; i++) {\n    const id = i <= 4 ? 10 + i : 20 + (i - 4);\n    if (!p.a.buyables[id].eq(0)) fails.push(\"\u4e70 DB \u540e A\" + i + \"D \u8d2d\u4e70\u6b21\u6570\u5e94\u6e05\u96f6\");\n    if (!p.a[\"prod\" + i].eq(0)) fails.push(\"\u4e70 DB \u540e prod\" + i + \" \u5e94\u6e05\u96f6\");\n  }\n  if (!p.a.buyables[31].eq(0)) fails.push(\"\u4e70 DB \u540e Tkspd \u7b49\u7ea7\u5e94\u6e05\u96f6\uff0c\u5b9e\u4e3a \" + p.a.buyables[31].toString());\n  if (!p.a.dsMult.eq(1)) fails.push(\"\u4e70 DB \u540e DSMult \u5e94\u56de\u5230 1\uff0c\u5b9e\u4e3a \" + p.a.dsMult.toString());\n\n  // \u2468 \u4fdd\u5e95\uff1a\u6ca1\u6709 A1D \u4e14\u4e70\u4e0d\u8d77 A1D \u2192 \u8865\u5230\u6b63\u597d\u4e70\u5f97\u8d77 1 \u4e2a\uff1b\u6709 A1D \u5c31\u4e0d\u5e72\u9884\n  resetDims();\n  p.points = new Decimal(0);\n  sandbox.ADI_antiStall();\n  if (!p.points.eq(10)) fails.push(\"\u4fdd\u5e95\u5e94\u8865\u5230 A1D \u9996\u4ef7 10\uff0c\u5b9e\u4e3a \" + p.points.toString());\n  p.a.buyables[11] = new Decimal(1);            // \u6709 A1D \u6570\u91cf 1\n  p.points = new Decimal(0);\n  sandbox.ADI_antiStall();\n  if (!p.points.eq(0)) fails.push(\"\u5df2\u6709 A1D \u65f6\u4e0d\u8be5\u8865\u53cd\u7269\u8d28\uff0c\u5b9e\u4e3a \" + p.points.toString());\n\n  // \u2469 \u4e00\u952e\u4e70\u6ee1\uff1a\u6bcf\u7ef4\u4e70\u5230\u4e70\u4e0d\u8d77\u4e3a\u6b62\uff1b\u603b\u989d\u4e0e\u5269\u4f59\u53cd\u7269\u8d28\u5fc5\u987b\u5bf9\u5f97\u4e0a\n  resetDims();\n  p.points = new Decimal(\"1e6\");\n  var beforePcs = sandbox.ADI_pcs(\"a\", 11);\n  sandbox.ADI_buyMaxDim(1);\n  var bought = sandbox.ADI_pcs(\"a\", 11).sub(beforePcs);\n  if (bought.lte(0)) fails.push(\"\u4e70\u6ee1\u5e94\u81f3\u5c11\u4e70\u5230 1 \u4e2a A1D\uff0c\u5b9e\u4e3a \" + bought.toString());\n  if (p.points.gte(sandbox.ADI_A1Dcost())) fails.push(\"\u4e70\u6ee1\u540e\u5e94\u4e70\u4e0d\u8d77\u4e0b\u4e00\u4e2a A1D\uff0c\u5269\u4f59 \" + p.points.toString() + \" / \u4ef7 \" + sandbox.ADI_A1Dcost().toString());\n\n  // \u540c\u4e00\u7b14\u94b1\uff1a\u9010\u6b21\u4e70 vs \u4e00\u6b21\u4e70\u6ee1\uff0c\u7ed3\u679c\u5fc5\u987b\u4e00\u81f4\n  resetDims();\n  p.points = new Decimal(\"1e6\");\n  var guard = 0;\n  while (sandbox.ADI_canBuyDim(2) && guard++ < 1000) sandbox.ADI_buyDim(2);\n  var stepPcs = sandbox.ADI_pcs(\"a\", 12).toString();\n  var stepLeft = p.points.toString();\n  resetDims();\n  p.points = new Decimal(\"1e6\");\n  sandbox.ADI_buyMaxDim(2);\n  if (!p.a.buyables[12].eq(stepPcs)) fails.push(\"\u4e70\u6ee1\u4e0e\u9010\u6b21\u8d2d\u4e70\u7684 A2D \u6b21\u6570\u4e0d\u4e00\u81f4\uff1a\" + p.a.buyables[12].toString() + \" vs \" + stepPcs);\n  if (!p.points.eq(stepLeft)) fails.push(\"\u4e70\u6ee1\u4e0e\u9010\u6b21\u8d2d\u4e70\u7684\u5269\u4f59\u53cd\u7269\u8d28\u4e0d\u4e00\u81f4\uff1a\" + p.points.toString() + \" vs \" + stepLeft);\n\n  // \u4e00\u952e\u4e70\u6ee1\uff08\u6240\u6709\u7ef4\u5ea6 + Tkspd\uff09\uff1a\u8d70\u5f15\u64ce buyMaxBuyable\n  resetDims();\n  p.points = new Decimal(\"1e12\");\n  sandbox.ADI_buyMaxAll();\n  if (sandbox.ADI_pcs(\"a\", 11).lte(0)) fails.push(\"\u4e00\u952e\u4e70\u6ee1\u540e A1D \u6b21\u6570\u5e94 > 0\");\n  if (sandbox.ADI_pcs(\"a\", 31).lte(0)) fails.push(\"\u4e00\u952e\u4e70\u6ee1\u540e Tkspd \u7b49\u7ea7\u5e94 > 0\");\n\n  // \u246a \u661f\u7cfb G\uff1aGcost = 4.1 + 4.5\u00d7costPcs + (0.8\u00d7costPcs)^2\uff08\u82b1 A8D\uff09\uff1bGeffect1/2 \u8fdb Tkspd \u5e95\u6570\n  resetDims();\n  p.a.buyables[33] = new Decimal(0);\n  p.a.buyables[31] = new Decimal(0);\n  if (!sandbox.ADI_gCost().eq(4.1)) fails.push(\"\u661f\u7cfb\u9996\u4ef7\u5e94\u4e3a 4.1\uff08= Startcost\uff09\uff0c\u5b9e\u4e3a \" + sandbox.ADI_gCost().toString());\n  p.a.buyables[33] = new Decimal(1);\n  var gC1 = new Decimal(4.1).add(new Decimal(4.5)).add(new Decimal(0.8).pow(2));   // 9.24\n  if (!sandbox.ADI_gCost().eq(gC1)) fails.push(\"\u661f\u7cfb\u7b2c 2 \u4e2a\u4ef7\u683c\u5e94\u4e3a \" + gC1.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_gCost().toString());\n\n  // G=0\uff1aGeffect1 = 0.015\u00d7(1+0)^1.5 = 0.015\u3001Geffect2 = 1 \u2192 \u5e95\u6570 1.145\n  p.a.buyables[33] = new Decimal(0);\n  if (!sandbox.ADI_tsUpgEffect().eq(tsBase0)) fails.push(\"G=0 \u65f6 Tkspd \u5e95\u6570\u5e94\u4e3a 1.145\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tsUpgEffect().toString());\n\n  // G=1\uff1aGeffect1 = 0.015\u00d7(1+1)^1.5 \u2248 0.04243\uff0cGeffect2 = 1.01\n  p.a.buyables[33] = new Decimal(1);\n  var g1 = new Decimal(0.015).times(new Decimal(2).pow(1.5));\n  var g2 = new Decimal(1.01);\n  if (!sandbox.ADI_geffect1().sub(g1).abs().lt(1e-12)) fails.push(\"Geffect1(G=1) \u5e94\u4e3a 0.015\u00d72^1.5\uff0c\u5b9e\u4e3a \" + sandbox.ADI_geffect1().toString());\n  if (!sandbox.ADI_geffect2().eq(g2)) fails.push(\"Geffect2(G=1) \u5e94\u4e3a 1.01\uff0c\u5b9e\u4e3a \" + sandbox.ADI_geffect2().toString());\n  var tsBase = new Decimal(1.13).add(g1).times(g2);                            // (1.13+Geffect1)\u00d71.01\n  if (!sandbox.ADI_tsUpgEffect().eq(tsBase)) fails.push(\"Tkspd_upg_effect \u5e94\u4e3a (1.13+Geffect1)\u00d71.01\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tsUpgEffect().toString());\n\n  // Tkspd \u6548\u679c = \u5e95\u6570^effpcs\uff08Tkspd 1 \u7ea7 \u2192 \u5e95\u6570\u672c\u8eab\uff09\n  p.a.buyables[31] = new Decimal(1);\n  if (!sandbox.ADI_tsMult().eq(tsBase)) fails.push(\"Tkspd 1 \u7ea7\u6548\u679c\u5e94\u4e3a\u5e95\u6570\u672c\u8eab\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tsMult().toString());\n  p.a.buyables[31] = new Decimal(2);\n  if (!sandbox.ADI_tsMult().eq(tsBase.pow(2))) fails.push(\"Tkspd 2 \u7ea7\u6548\u679c\u5e94\u4e3a\u5e95\u6570^2\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tsMult().toString());\n\n  // \u5356/\u4e70\u661f\u7cfb\u7684\u91cd\u7f6e\u8303\u56f4\uff1a\u7ef4\u5ea6 + Tkspd + DS + DB \u5168\u6e05\uff0c\u53cd\u7269\u8d28\u4e0e\u661f\u7cfb\u6b21\u6570\u4fdd\u7559\n  p.a.buyables[11] = new Decimal(4);\n  p.a.prod2 = new Decimal(3);\n  p.a.buyables[24] = new Decimal(7);            // A8D \u6570\u91cf 7 < 9.24\uff0c\u5148\u7ed9\u591f\n  p.a.buyables[24] = new Decimal(20);\n  p.a.buyables[32] = new Decimal(3);            // DB 3 \u7ea7\n  p.a.dsMult = new Decimal(2.5);\n  p.points = new Decimal(\"1e12\");\n  if (!sandbox.ADI_canBuyG()) fails.push(\"A8D \u5145\u8db3\u65f6\u5e94\u80fd\u4e70\u661f\u7cfb\");\n  sandbox.ADI_buyG();\n  if (!p.a.buyables[33].eq(2)) fails.push(\"\u4e70\u661f\u7cfb\u540e\u6b21\u6570\u5e94\u4e3a 2\uff0c\u5b9e\u4e3a \" + p.a.buyables[33].toString());\n  if (!p.points.eq(0)) fails.push(\"\u4e70\u661f\u7cfb\u540e\u53cd\u7269\u8d28\u5e94\u5f52 0\uff0c\u5b9e\u4e3a \" + p.points.toString());\n  sandbox.ADI_antiStall();                     // \u4fdd\u5e95\u5e94\u8be5\u628a\u53cd\u7269\u8d28\u8865\u56de 1 \u4e2a A1D \u7684\u4ef7\n  if (!p.points.eq(10)) fails.push(\"\u661f\u7cfb\u540e\u4fdd\u5e95\u5e94\u8865\u5230 10\uff0c\u5b9e\u4e3a \" + p.points.toString());\n  for (let i = 1; i <= 8; i++) {\n    const id = i <= 4 ? 10 + i : 20 + (i - 4);\n    if (!p.a.buyables[id].eq(0)) fails.push(\"\u4e70\u661f\u7cfb\u540e A\" + i + \"D \u8d2d\u4e70\u6b21\u6570\u5e94\u6e05\u96f6\");\n    if (!p.a[\"prod\" + i].eq(0)) fails.push(\"\u4e70\u661f\u7cfb\u540e prod\" + i + \" \u5e94\u6e05\u96f6\");\n  }\n  if (!p.a.buyables[31].eq(0)) fails.push(\"\u4e70\u661f\u7cfb\u540e Tkspd \u5e94\u6e05\u96f6\");\n  if (!p.a.buyables[32].eq(0)) fails.push(\"\u4e70\u661f\u7cfb\u540e DB \u6b21\u6570\u5e94\u6e05\u96f6\uff0c\u5b9e\u4e3a \" + p.a.buyables[32].toString());\n  if (!sandbox.ADI_dbMult().eq(1)) fails.push(\"\u4e70\u661f\u7cfb\u540e DBMult \u5e94\u5f52 1\uff0c\u5b9e\u4e3a \" + sandbox.ADI_dbMult().toString());\n  if (!p.a.dsMult.eq(1)) fails.push(\"\u4e70\u661f\u7cfb\u540e DSMult \u5e94\u56de\u5230 1\uff0c\u5b9e\u4e3a \" + p.a.dsMult.toString());\n",
-    "  // \u246e \u8ba1\u6570\u9891\u7387\u5f3a\u5316 TB\uff1a\u4ef7\u683c / \u89e3\u9501\uff08NG1\uff09/ \u6548\u679c\u52a0\u5728 Tkspd \u6709\u6548\u6570\u91cf / \u91cd\u7f6e\u8303\u56f4\uff08DB \u53ca\u4e4b\u524d\uff0c\u88ab G \u6e05\uff09\n  resetDims();\n  p.a.buyables[34] = new Decimal(0);\n  if (!sandbox.ADI_tbCost().eq(3)) fails.push(\"TB \u9996\u4ef7\u5e94\u4e3a 3\uff08= Startcost\uff09\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tbCost().toString());\n  p.a.buyables[34] = new Decimal(1);\n  var tbCost1 = new Decimal(3).add(new Decimal(2)).add(new Decimal(0.4).pow(2));   // 5.16\n  if (!sandbox.ADI_tbCost().sub(tbCost1).abs().lt(1e-9)) fails.push(\"TB \u7b2c 2 \u4e2a\u4ef7\u683c\u5e94\u4e3a 5.44\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tbCost().toString());\n  p.a.buyables[34] = new Decimal(0);\n\n  p.a.buyables[24] = new Decimal(100);            // A8D \u7ed9\u591f\n  if (sandbox.ADI_canBuyTB()) fails.push(\"0 NG \u70b9\u65f6\u4e0d\u8be5\u80fd\u4e70 TB\uff08\u5e94\u9501\u5728 NG1 \u4e4b\u540e\uff09\");\n  p.ng.points = new Decimal(1);\n  if (!sandbox.ADI_canBuyTB()) fails.push(\"1 NG \u70b9 + A8D \u5145\u8db3\u65f6\u5e94\u80fd\u4e70 TB\");\n\n  // \u6548\u679c\uff1atb = 4 \u2192 4\u00d74 = 16\u300110\u00d74^0.75 \u2192 \u603b +16+10\u00d74^0.75\n  var tb4E2 = new Decimal(10).times(new Decimal(4).pow(0.75));\n  var tb4Total = new Decimal(16).add(tb4E2);\n  var tsExpTB = new Decimal(2).add(tb4Total);\n  p.a.buyables[34] = new Decimal(4);\n  if (!sandbox.ADI_tbEff1().eq(16)) fails.push(\"TB \u7b2c\u4e00\u6548\u679c\u5e94\u4e3a 16\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tbEff1().toString());\n  if (!sandbox.ADI_tbEff2().sub(tb4E2).abs().lt(1e-9)) fails.push(\"TB \u7b2c\u4e8c\u6548\u679c\u5e94\u4e3a \" + tb4E2.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tbEff2().toString());\n  if (!sandbox.ADI_tbEffect().sub(tb4Total).abs().lt(1e-9)) fails.push(\"TB \u603b\u6548\u679c\u5e94\u4e3a \" + tb4Total.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tbEffect().toString());\n  p.a.buyables[31] = new Decimal(2);\n  if (!sandbox.ADI_tsEffPcs().sub(tsExpTB).abs().lt(1e-9)) fails.push(\"Tkspd \u6548\u679c\u6307\u6570\u5e94\u4e3a 2+\" + tb4Total.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tsEffPcs().toString());\n  var tsBaseTB = sandbox.ADI_tsUpgEffect();\n  if (!sandbox.ADI_tsMult().sub(tsBaseTB.pow(tsExpTB)).abs().lt(1e-6)) fails.push(\"Tkspd \u6548\u679c\u5e94\u4e3a \u5e95\u6570^\" + tsExpTB.toString() + \"\uff0c\u5b9e\u4e3a \" + sandbox.ADI_tsMult().toString());\n\n  // \u8d2d\u4e70\uff1a\u91cd\u7f6e DB \u53ca DB \u4e4b\u524d\u7684\u4e00\u5207\uff1b\u4fdd\u7559 TB\u3001\u661f\u7cfb\n  p.a.buyables[34] = new Decimal(0);\n  p.a.buyables[32] = new Decimal(3);              // DB\n  p.a.buyables[33] = new Decimal(2);              // \u661f\u7cfb\n  p.a.buyables[11] = new Decimal(5);\n  p.a.buyables[31] = new Decimal(4);\n  p.a.prod1 = new Decimal(9);\n  p.a.dsMult = new Decimal(2);\n  p.points = new Decimal(\"1e50\");\n  p.a.buyables[24] = new Decimal(100);\n  sandbox.ADI_buyTB();\n  if (!p.a.buyables[34].eq(1)) fails.push(\"\u4e70 TB \u540e TB \u6b21\u6570\u5e94\u4e3a 1\uff0c\u5b9e\u4e3a \" + p.a.buyables[34].toString());\n  if (!p.a.buyables[32].eq(0)) fails.push(\"TB \u91cd\u7f6e\u5e94\u6e05\u6389 DB \u6b21\u6570\uff0c\u5b9e\u4e3a \" + p.a.buyables[32].toString());\n  if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.prod1.eq(0)) fails.push(\"TB \u91cd\u7f6e\u5e94\u6e05\u7ef4\u5ea6 / Tkspd / \u751f\u4ea7\u7d2f\u79ef\");\n  if (!p.a.dsMult.eq(1)) fails.push(\"TB \u91cd\u7f6e\u5e94\u628a DSMult \u5f52 1\uff0c\u5b9e\u4e3a \" + p.a.dsMult.toString());\n  if (!p.points.eq(0)) fails.push(\"TB \u91cd\u7f6e\u5e94\u628a\u53cd\u7269\u8d28\u5f52 0\uff0c\u5b9e\u4e3a \" + p.points.toString());\n  if (!p.a.buyables[33].eq(2)) fails.push(\"TB \u91cd\u7f6e\u4e0d\u8be5\u6e05\u661f\u7cfb\uff0c\u5b9e\u4e3a \" + p.a.buyables[33].toString());\n\n  // \u661f\u7cfb\u91cd\u7f6e\u4f1a\u8fde TB \u4e00\u8d77\u6e05\n  p.a.buyables[24] = new Decimal(1000);\n  sandbox.ADI_buyG();\n  if (!p.a.buyables[34].eq(0)) fails.push(\"\u661f\u7cfb\u91cd\u7f6e\u5e94\u6e05\u6389 TB\uff0c\u5b9e\u4e3a \" + p.a.buyables[34].toString());\n\n  // inf \u5c42\u91cc\u7a0b\u7891 12\uff1aDB \u8d2d\u4e70\u6570\u8fbe\u5230 75 \u2192 DB \u4fdd\u7559\u7ea7\u522b\u63d0\u9ad8\u5230 G\uff08\u9501\u5b58\uff0c\u8de8\u661f\u7cfb/\u65e0\u9650\u91cd\u7f6e\uff09\n  p.adiDbKeepG = false;\n  p.a.buyables[32] = new Decimal(74);\n  if (sandbox.ADI_dbKeepGMilestone() || sandbox.layers.inf.milestones[12].done()) fails.push(\"DB 74 \u6b21\u4e0d\u8be5\u8fbe\u6210\u4fdd\u7559 G \u91cc\u7a0b\u7891\");\n  p.a.buyables[32] = new Decimal(75);\n  sandbox.ADI_checkLatchMilestones();   // \u9501\u5b58\u7531\u6bcf tick \u7684\u68c0\u67e5\u5199\u5165\uff08getter \u53ea\u8bfb\uff0c\u4e0d\u518d\u5199\u6863\uff09\n  if (!sandbox.ADI_dbKeepGMilestone() || !sandbox.layers.inf.milestones[12].done()) fails.push(\"DB 75 \u6b21\u5e94\u8fbe\u6210\u4fdd\u7559 G \u91cc\u7a0b\u7891\");\n  if (sandbox.ADI_keepLevel(\"db\") !== 5) fails.push(\"inf \u91cc\u7a0b\u7891\u8fbe\u6210\u540e DB \u4fdd\u7559\u7ea7\u522b\u5e94\u4e3a G(5)\");\n  // \u8fbe\u6210\u540e DB \u6b21\u6570\u88ab\u661f\u7cfb\u6e05\u96f6\uff0c\u91cc\u7a0b\u7891\u4ecd\u9501\u5b58\n  p.a.buyables[32] = new Decimal(0);\n  if (!sandbox.layers.inf.milestones[12].done()) fails.push(\"DB \u6b21\u6570\u6e05\u96f6\u540e\u4fdd\u7559 G \u91cc\u7a0b\u7891\u5e94\u4ecd\u9501\u5b58\");\n  // \u5b9e\u9645\u661f\u7cfb\u91cd\u7f6e\uff1aDB \u4fdd\u7559\uff0cTB/\u7ef4\u5ea6/\u53cd\u7269\u8d28\u7167\u6e05\n  p.points = new Decimal(\"1e50\");\n  p.a.buyables[11] = new Decimal(5);\n  p.a.buyables[32] = new Decimal(3);\n  p.a.buyables[34] = new Decimal(7);\n  sandbox.ADI_doGalaxyReset();\n  if (!p.a.buyables[32].eq(3)) fails.push(\"\u4fdd\u7559 G \u7684 DB \u6b21\u6570\u5e94\u8de8\u661f\u7cfb\u91cd\u7f6e\u4fdd\u7559\");\n  if (!p.a.buyables[11].eq(0) || !p.a.buyables[34].eq(0) || !p.points.eq(0)) fails.push(\"\u661f\u7cfb\u91cd\u7f6e\u4ecd\u5e94\u6e05\u7ef4\u5ea6/TB/\u53cd\u7269\u8d28\");\n  p.adiDbKeepG = false;   // \u8fd8\u539f\uff0c\u907f\u514d\u6c61\u67d3\u540e\u7eed\u65ad\u8a00\n",
-    "  // === A0D\uff08PU1.1\uff09\uff1a\u6570\u91cf \u22651\u3001\u81ea\u4ea7\u5403\u5168\u4f53\u500d\u7387^0.5\u3001\u4e0d\u5403 Ts\u3001Ts\u00d7A0D ===\n  {\n    // \u672a\u89e3\u9501\uff1aa0Amt=0\uff08\u4e2d\u6027\uff0c\u4e0d\u4e58 Ts\uff09\uff1bprod0 \u521d\u503c 1 \u4f46\u4e0d\u8d77\u4f5c\u7528\n    p.pu.upgrades = [];\n    p.a.prod0 = new Decimal(1);\n    if (!sandbox.ADI_a0Amt().eq(0)) fails.push(\"PU1.1 \u672a\u89e3\u9501\u65f6 A0D \u6570\u91cf\u5e94\u4e3a 0\uff08\u4e0d\u4e58 Ts\uff09\");\n    if (sandbox.ADI_a0Unlocked()) fails.push(\"PU1.1 \u672a\u8d2d\u4e70\u65f6 a0Unlocked \u5e94\u4e3a false\");\n    // \u89e3\u9501\uff1a\u6570\u91cf\u4e0d\u4f4e\u4e8e 1\uff08prod0 \u8bbe 0 \u4e5f\u8fd4\u56de 1\uff09\n    p.pu.upgrades = [21];\n    if (!sandbox.ADI_a0Unlocked()) fails.push(\"PU1.1 \u8d2d\u4e70\u540e a0Unlocked \u5e94\u4e3a true\");\n    p.a.prod0 = new Decimal(0);\n    if (!sandbox.ADI_a0Amt().eq(1)) fails.push(\"A0D \u6570\u91cf\u5e94\u4e0d\u4f4e\u4e8e 1\uff0c\u5b9e\u4e3a \" + sandbox.ADI_a0Amt().toString());\n    // \u81ea\u4ea7\uff1a\u6570\u91cf^0.5 \u00d7 a0Mult\uff0c\u4e0d\u5403 Ts\uff08Ts \u5f88\u5927\u4f46 prod0 \u589e\u957f\u4e0d\u4f9d\u8d56\u5b83\uff09\n    p.a.prod0 = new Decimal(16);\n    p.a.buyables[31] = new Decimal(0);   // Ts=0\n    const a0Mult = sandbox.ADI_a0Mult();\n    const a0Expect = new Decimal(16).pow(0.5).times(a0Mult);\n    sandbox.ADI_a0Produce(1);\n    if (!p.a.prod0.sub(new Decimal(16).add(a0Expect)).abs().lt(1e-9)) {\n      fails.push(\"A0D \u81ea\u4ea7\u5e94\u4e3a 16 + 16^0.5\u00d7a0Mult\uff0c\u5b9e\u4e3a \" + p.a.prod0.toString());\n    }\n    // A0D \u500d\u7387 = (DBMult\u00d7C2B\u00d7C3B\u00d7C7B\u00d7Power\u00d7PU0.1\u5168\u4f53\u9879\u00d7PU0.2\u00d7IU1.1\u00d7IU2.3)^0.5\uff0cIC4B \u518d ^1.05\uff1b\u4e0d\u5403 C3C/IC4C\n    let expectMult = sandbox.ADI_dbMult().times(sandbox.ADI_ch2Reward()).times(sandbox.ADI_ch3Reward())\n      .times(sandbox.ADI_ch7Reward()).times(sandbox.ADI_powerMult()).times(sandbox.ADI_pu12Mult())\n      .times(sandbox.ADI_iu11Effect()).times(sandbox.ADI_iu23Effect());\n    // p.pu.upgrades=[21]\uff1aPU0.1(11) \u672a\u4e70 \u2192 \u4e0d\u5403 pu11AllFactor\n    if (!a0Mult.sub(expectMult.pow(0.5)).abs().lt(1e-9)) fails.push(\"A0D \u500d\u7387\u5e94\u4e3a\u6e05\u5355\u500d\u7387^0.5\uff08PU0.1\u672a\u4e70\u4e0d\u5403\u5168\u4f53\u9879\uff09\uff0c\u5b9e\u4e3a \" + a0Mult.toString());\n    // \u4e70 PU0.1 \u2192 \u5403\u5168\u4f53\u9879\uff1b\u518d\u5b8c\u6210 IC4 \u2192 ^1.05\n    p.pu.upgrades = [21, 11];\n    expectMult = expectMult.times(sandbox.ADI_pu11AllFactor());\n    if (!sandbox.ADI_a0Mult().sub(expectMult.pow(0.5)).abs().lt(1e-9)) fails.push(\"A0D \u4e70\u4e86 PU0.1 \u540e\u5e94\u5403\u5168\u4f53\u9879\");\n    p.ic.challenges[sandbox.ADI_icId(4)] = 1;   // IC4 \u5b8c\u6210\uff08ADI_icId(4)=21\uff09\n    if (!sandbox.ADI_a0Mult().sub(expectMult.pow(0.5).pow(1.05)).abs().lt(1e-9)) fails.push(\"A0D IC4B \u540e\u5e94\u6574\u4f53\u518d ^1.05\uff0c\u5b9e\u4e3a \" + sandbox.ADI_a0Mult().toString());\n    p.ic.challenges[sandbox.ADI_icId(4)] = 0;\n    p.pu.upgrades = [21];\n    // Ts\u00d7A0D\uff1a\u540c pcs \u4e0b Ts \u500d\u7387\u4e4b\u6bd4 = A0D \u6570\u91cf\n    p.a.prod0 = new Decimal(4);\n    p.a.buyables[31] = new Decimal(2);\n    const tsWithA0 = sandbox.ADI_tsMult();\n    p.pu.upgrades = [];\n    const tsNoA0 = sandbox.ADI_tsMult();\n    p.pu.upgrades = [21];\n    if (!tsWithA0.sub(tsNoA0.times(4)).abs().lt(1e-9)) {\n      fails.push(\"Ts \u500d\u7387\u5e94 \u00d7 A0D \u6570\u91cf(4)\uff0c\u6bd4\u503c\u5b9e\u4e3a \" + tsWithA0.div(tsNoA0).toString());\n    }\n    // \u6e05\u7406\n    p.a.prod0 = new Decimal(1);\n    p.a.buyables[31] = new Decimal(0);\n    p.pu.upgrades = [];\n  }\n",
-  ],
-};
+/* 层测试：反物质 AM（维度/价格/倍率/Tkspd/DS/DB/G/TB/A0D）
+ * 从原 test/sim.js 按行原样拆出（断言与数值未改）。
+ * 顶层 const/let 已改写为 var：拆分后仍在同一个 vm 上下文里运行，var 才能跨文件共享。
+ * 分片：runner 按「// ===== part N =====」切分，按 layers/index.js 的顺序执行。
+ */
+
+// ===== part 1 =====
+  // ① 数量 = 有效购买数 + 生产累积
+  p.a.buyables[11] = new Decimal(3);            // A1D 买了 3 次
+  p.a.prod1 = new Decimal(5);                   // A2D 累计生产了 5 个
+  if (!sandbox.ADI_dimAmt(1).eq(8)) fails.push("数量应为 3+5=8，实为 " + sandbox.ADI_dimAmt(1).toString());
+
+  // ② 维度链：A8D 有 1 个数量 → 1 秒后 A7D 生产累积 +1
+  resetDims();
+  p.a.prod8 = new Decimal(1);
+  sandbox.ADI_produceDims(1);
+  if (!p.a.prod7.eq(1)) fails.push("A8D→A7D 应为 1，实为 " + p.a.prod7.toString());
+  if (!sandbox.ADI_dimAmt(1).eq(0)) fails.push("A1D 不该凭空涨，实为 " + sandbox.ADI_dimAmt(1).toString());
+
+  // ③ 价格：首次 = Startcost；A1D 第 2 次 = Startcost × Basecost × Basescale^((1/7)^2)
+  resetDims();
+  var c0 = sandbox.ADI_A1Dcost();
+  if (!c0.eq(10)) fails.push("A1D 首次价格应为 10，实为 " + c0.toString());
+  p.a.buyables[11] = new Decimal(1);
+  var c1 = sandbox.ADI_A1Dcost();
+  var expect1 = new Decimal(10).times(100).times(new Decimal(3).pow(new Decimal(1).div(7).pow(2)));
+  if (!c1.eq(expect1)) fails.push("A1D 第 2 次价格应为 " + expect1.toString() + "，实为 " + c1.toString());
+
+  // ④ 倍率：ADMult = MultpP^effpcs；产量 = 数量 × 倍率 × Tkspd
+  p.a.buyables[11] = new Decimal(2);            // 数量 = 2（生产累积为 0）
+  var expectM = new Decimal(2.125).pow(2);
+  var m = sandbox.ADI_A1Dmult();
+  if (!m.eq(expectM)) fails.push("A1D 倍率应为 " + expectM.toString() + "，实为 " + m.toString());
+  var expectProd = new Decimal(2).times(expectM);
+  if (!sandbox.ADI_dimProd(1).eq(expectProd)) fails.push("A1D 产量应为 数量×倍率，实为 " + sandbox.ADI_dimProd(1).toString());
+
+  // ⑤ Tkspd：效果 = 底数^effpcs；G=0 时底数 = 1.13 + 0.015×(1+0)^1.5 = 1.145；首次价格 = Startcost（1）
+  var tsBase0 = new Decimal(1.13).add(new Decimal(0.015));
+  p.a.buyables[31] = new Decimal(1);
+  if (!sandbox.ADI_tsMult().eq(tsBase0)) fails.push("Tkspd 1 级效果应为 1.145，实为 " + sandbox.ADI_tsMult().toString());
+  var prodWithTs = sandbox.ADI_dimProd(1);
+  if (!prodWithTs.eq(expectProd.times(tsBase0))) fails.push("Tkspd 未乘进产量，实为 " + prodWithTs.toString());
+  p.a.buyables[31] = new Decimal(0);
+  if (!sandbox.ADI_tsCost().eq(1)) fails.push("Tkspd 首次价格应为 1，实为 " + sandbox.ADI_tsCost().toString());
+
+  // ⑥ 维度献祭 DS：DSMult = (log10(A1D数量) ÷ 7)^2；只清 A1D–A7D 生产累积（购买次数保留），A8D 全不动
+  resetDims();
+  p.a.dsMult = new Decimal(1);                  // 当前倍率 1（未献祭）
+  p.a.dsCount = new Decimal(0);
+
+  // 纯公式：A1D 数量 1e7 → log10 = 7 → (7/7)^2 = 1
+  p.a.prod1 = new Decimal("1e7");
+  if (!sandbox.ADI_dsMultGain().eq(1)) fails.push("DS 倍率应为 1，实为 " + sandbox.ADI_dsMultGain().toString());
+  if (sandbox.ADI_canSacrifice()) fails.push("没有 A8D 时不该能献祭");
+
+  p.a.prod8 = new Decimal(1);                   // 有 A8D 了
+  if (sandbox.ADI_canSacrifice()) fails.push("倍率（1）不高于当前（1）时不该能献祭");
+
+  // 1e11 → log10 = 11 → (11/7)^2 = 121/49，这一次够格
+  p.a.prod1 = new Decimal("1e11");
+  var gain = sandbox.ADI_dsMultGain();
+  var dsExpect = new Decimal(121).div(49);
+  if (!gain.sub(dsExpect).abs().lt(1e-9)) fails.push("DS 倍率应为 " + dsExpect.toString() + "，实为 " + gain.toString());
+  if (!sandbox.ADI_canSacrifice()) fails.push("有 A8D 且倍率更高时应能献祭");
+
+  p.a.buyables[11] = new Decimal(5);            // A1D 买过 5 次（保留）
+  p.a.buyables[21] = new Decimal(7);            // A4D 买过 7 次（保留）
+  p.a.buyables[24] = new Decimal(2);            // A8D 买过 2 次（不动）
+  p.a.prod7 = new Decimal(3);                   // A7D 生产累积（清零）
+  var gainNow = sandbox.ADI_dsMultGain();     // pcs 也算进 A1D 数量，取实际的
+  sandbox.ADI_doSacrifice();
+  if (!sandbox.ADI_dsMult().eq(gainNow)) fails.push("献祭后 DSMult 应为 " + gainNow.toString() + "，实为 " + sandbox.ADI_dsMult().toString());
+  for (let i = 1; i <= 7; i++) {
+    if (!p.a["prod" + i].eq(0)) fails.push("献祭后 prod" + i + " 应清零");
+  }
+  if (!p.a.buyables[11].eq(5)) fails.push("献祭不该清 A1D 购买次数，实为 " + p.a.buyables[11].toString());
+  if (!p.a.buyables[21].eq(7)) fails.push("献祭不该清 A4D 购买次数，实为 " + p.a.buyables[21].toString());
+  if (!sandbox.ADI_dimAmt(1).eq(5)) fails.push("献祭后 A1D 数量应只剩 effPcs=5，实为 " + sandbox.ADI_dimAmt(1).toString());
+  if (!p.a.prod8.eq(1)) fails.push("献祭不该动 A8D 数量");
+  if (!p.a.buyables[24].eq(2)) fails.push("献祭不该动 A8D 购买次数");
+  if (!p.a.dsCount.eq(1)) fails.push("献祭次数应为 1，实为 " + p.a.dsCount.toString());
+
+  // 门槛：本次倍率不高于当前 → 不能再献祭（清完后 A1D 数量只剩 5，倍率必然更低）
+  if (sandbox.ADI_canSacrifice()) fails.push("倍率不高于当前时不该能献祭");
+
+  // ⑦ DSMult 乘在 A8D 倍率上
+  p.a.dsMult = new Decimal(4);
+  p.a.buyables[24] = new Decimal(0);
+  if (!sandbox.ADI_dimMult(8).eq(4)) fails.push("A8D 倍率应含 DSMult（4×3^0=4），实为 " + sandbox.ADI_dimMult(8).toString());
+  p.a.buyables[24] = new Decimal(1);
+  if (!sandbox.ADI_dimMult(8).eq(12)) fails.push("A8D 倍率应为 4×3=12，实为 " + sandbox.ADI_dimMult(8).toString());
+
+  // ⑧ 维度提升 DB：DBcost = 2 + 1.25×costPcs + (0.2×costPcs)^2（花 A8D）；DBMult = 3^effpcs
+  resetDims();
+  p.a.dsMult = new Decimal(1);
+  p.a.buyables[32] = new Decimal(0);
+  if (!sandbox.ADI_dbCost().eq(2)) fails.push("DB 首次价格应为 2（首价 = Startcost），实为 " + sandbox.ADI_dbCost().toString());
+  p.a.buyables[32] = new Decimal(1);
+  var dbC1 = new Decimal(2).add(new Decimal(1.25)).add(new Decimal(0.2).pow(2));   // 3.29
+  if (!sandbox.ADI_dbCost().eq(dbC1)) fails.push("DB 第 2 次价格应为 " + dbC1.toString() + "，实为 " + sandbox.ADI_dbCost().toString());
+  p.a.buyables[32] = new Decimal(10);
+  var dbC10 = new Decimal(2).add(new Decimal(12.5)).add(new Decimal(2).pow(2));    // 18.5
+  if (!sandbox.ADI_dbCost().eq(dbC10)) fails.push("DB 第 11 次价格应为 " + dbC10.toString() + "，实为 " + sandbox.ADI_dbCost().toString());
+  p.a.buyables[32] = new Decimal(1);
+  if (!sandbox.ADI_dbMult().eq(new Decimal(3))) fails.push("DB 1 级倍率应为 3，实为 " + sandbox.ADI_dbMult().toString());
+
+  // ADMult × DBMult：A1D 买 2 次、DB 1 级 → 2.125^2 × 3
+  p.a.buyables[11] = new Decimal(2);
+  var expectDb = new Decimal(2.125).pow(2).times(3);
+  if (!sandbox.ADI_dimMult(1).eq(expectDb)) fails.push("A1D 倍率应为 2.125^2×3，实为 " + sandbox.ADI_dimMult(1).toString());
+
+  // 花费是 A8D：反物质再多、没有 A8D 也买不了
+  p.points = new Decimal("1e30");
+  if (sandbox.ADI_canBuyDB()) fails.push("没有 A8D 时不该能买 DB（花的不是反物质）");
+
+  // 买 DB：扣 A8D → DB 次数 +1 → 全部维度/Tkspd/反物质/DSMult 重置；DB 次数保留
+  p.a.dsMult = new Decimal(3.5);
+  p.a.prod3 = new Decimal(7);
+  p.a.buyables[21] = new Decimal(4);
+  p.a.buyables[31] = new Decimal(5);
+  p.a.buyables[34] = new Decimal(6);            // DB 不该重置 TB
+  p.a.buyables[24] = new Decimal(9);            // A8D 数量 9 ≥ 3.3025，可以买
+  sandbox.ADI_buyDB();
+  if (!p.a.buyables[32].eq(2)) fails.push("买 DB 后次数应为 2，实为 " + p.a.buyables[32].toString());
+  if (!p.a.buyables[34].eq(6)) fails.push("DB 重置不该清掉 TB 次数，实为 " + p.a.buyables[34].toString());
+  if (!p.points.eq(0)) fails.push("买 DB 后反物质应归 0，实为 " + p.points.toString());
+  for (let i = 1; i <= 8; i++) {
+    const id = i <= 4 ? 10 + i : 20 + (i - 4);
+    if (!p.a.buyables[id].eq(0)) fails.push("买 DB 后 A" + i + "D 购买次数应清零");
+    if (!p.a["prod" + i].eq(0)) fails.push("买 DB 后 prod" + i + " 应清零");
+  }
+  if (!p.a.buyables[31].eq(0)) fails.push("买 DB 后 Tkspd 等级应清零，实为 " + p.a.buyables[31].toString());
+  if (!p.a.dsMult.eq(1)) fails.push("买 DB 后 DSMult 应回到 1，实为 " + p.a.dsMult.toString());
+
+  // ⑨ 保底：没有 A1D 且买不起 A1D → 补到正好买得起 1 个；有 A1D 就不干预
+  resetDims();
+  p.points = new Decimal(0);
+  sandbox.ADI_antiStall();
+  if (!p.points.eq(10)) fails.push("保底应补到 A1D 首价 10，实为 " + p.points.toString());
+  p.a.buyables[11] = new Decimal(1);            // 有 A1D 数量 1
+  p.points = new Decimal(0);
+  sandbox.ADI_antiStall();
+  if (!p.points.eq(0)) fails.push("已有 A1D 时不该补反物质，实为 " + p.points.toString());
+
+  // ⑩ 一键买满：每维买到买不起为止；总额与剩余反物质必须对得上
+  resetDims();
+  p.points = new Decimal("1e6");
+  var beforePcs = sandbox.ADI_pcs("a", 11);
+  sandbox.ADI_buyMaxDim(1);
+  var bought = sandbox.ADI_pcs("a", 11).sub(beforePcs);
+  if (bought.lte(0)) fails.push("买满应至少买到 1 个 A1D，实为 " + bought.toString());
+  if (p.points.gte(sandbox.ADI_A1Dcost())) fails.push("买满后应买不起下一个 A1D，剩余 " + p.points.toString() + " / 价 " + sandbox.ADI_A1Dcost().toString());
+
+  // 同一笔钱：逐次买 vs 一次买满，结果必须一致
+  resetDims();
+  p.points = new Decimal("1e6");
+  var guard = 0;
+  while (sandbox.ADI_canBuyDim(2) && guard++ < 1000) sandbox.ADI_buyDim(2);
+  var stepPcs = sandbox.ADI_pcs("a", 12).toString();
+  var stepLeft = p.points.toString();
+  resetDims();
+  p.points = new Decimal("1e6");
+  sandbox.ADI_buyMaxDim(2);
+  if (!p.a.buyables[12].eq(stepPcs)) fails.push("买满与逐次购买的 A2D 次数不一致：" + p.a.buyables[12].toString() + " vs " + stepPcs);
+  if (!p.points.eq(stepLeft)) fails.push("买满与逐次购买的剩余反物质不一致：" + p.points.toString() + " vs " + stepLeft);
+
+  // 一键买满（所有维度 + Tkspd）：走引擎 buyMaxBuyable
+  resetDims();
+  p.points = new Decimal("1e12");
+  sandbox.ADI_buyMaxAll();
+  if (sandbox.ADI_pcs("a", 11).lte(0)) fails.push("一键买满后 A1D 次数应 > 0");
+  if (sandbox.ADI_pcs("a", 31).lte(0)) fails.push("一键买满后 Tkspd 等级应 > 0");
+
+  // ⑪ 星系 G：Gcost = 4.1 + 4.5×costPcs + (0.8×costPcs)^2（花 A8D）；Geffect1/2 进 Tkspd 底数
+  resetDims();
+  p.a.buyables[33] = new Decimal(0);
+  p.a.buyables[31] = new Decimal(0);
+  if (!sandbox.ADI_gCost().eq(4.1)) fails.push("星系首价应为 4.1（= Startcost），实为 " + sandbox.ADI_gCost().toString());
+  p.a.buyables[33] = new Decimal(1);
+  var gC1 = new Decimal(4.1).add(new Decimal(4.5)).add(new Decimal(0.8).pow(2));   // 9.24
+  if (!sandbox.ADI_gCost().eq(gC1)) fails.push("星系第 2 个价格应为 " + gC1.toString() + "，实为 " + sandbox.ADI_gCost().toString());
+
+  // G=0：Geffect1 = 0.015×(1+0)^1.5 = 0.015、Geffect2 = 1 → 底数 1.145
+  p.a.buyables[33] = new Decimal(0);
+  if (!sandbox.ADI_tsUpgEffect().eq(tsBase0)) fails.push("G=0 时 Tkspd 底数应为 1.145，实为 " + sandbox.ADI_tsUpgEffect().toString());
+
+  // G=1：Geffect1 = 0.015×(1+1)^1.5 ≈ 0.04243，Geffect2 = 1.01
+  p.a.buyables[33] = new Decimal(1);
+  var g1 = new Decimal(0.015).times(new Decimal(2).pow(1.5));
+  var g2 = new Decimal(1.01);
+  if (!sandbox.ADI_geffect1().sub(g1).abs().lt(1e-12)) fails.push("Geffect1(G=1) 应为 0.015×2^1.5，实为 " + sandbox.ADI_geffect1().toString());
+  if (!sandbox.ADI_geffect2().eq(g2)) fails.push("Geffect2(G=1) 应为 1.01，实为 " + sandbox.ADI_geffect2().toString());
+  var tsBase = new Decimal(1.13).add(g1).times(g2);                            // (1.13+Geffect1)×1.01
+  if (!sandbox.ADI_tsUpgEffect().eq(tsBase)) fails.push("Tkspd_upg_effect 应为 (1.13+Geffect1)×1.01，实为 " + sandbox.ADI_tsUpgEffect().toString());
+
+  // Tkspd 效果 = 底数^effpcs（Tkspd 1 级 → 底数本身）
+  p.a.buyables[31] = new Decimal(1);
+  if (!sandbox.ADI_tsMult().eq(tsBase)) fails.push("Tkspd 1 级效果应为底数本身，实为 " + sandbox.ADI_tsMult().toString());
+  p.a.buyables[31] = new Decimal(2);
+  if (!sandbox.ADI_tsMult().eq(tsBase.pow(2))) fails.push("Tkspd 2 级效果应为底数^2，实为 " + sandbox.ADI_tsMult().toString());
+
+  // 卖/买星系的重置范围：维度 + Tkspd + DS + DB 全清，反物质与星系次数保留
+  p.a.buyables[11] = new Decimal(4);
+  p.a.prod2 = new Decimal(3);
+  p.a.buyables[24] = new Decimal(7);            // A8D 数量 7 < 9.24，先给够
+  p.a.buyables[24] = new Decimal(20);
+  p.a.buyables[32] = new Decimal(3);            // DB 3 级
+  p.a.dsMult = new Decimal(2.5);
+  p.points = new Decimal("1e12");
+  if (!sandbox.ADI_canBuyG()) fails.push("A8D 充足时应能买星系");
+  sandbox.ADI_buyG();
+  if (!p.a.buyables[33].eq(2)) fails.push("买星系后次数应为 2，实为 " + p.a.buyables[33].toString());
+  if (!p.points.eq(0)) fails.push("买星系后反物质应归 0，实为 " + p.points.toString());
+  sandbox.ADI_antiStall();                     // 保底应该把反物质补回 1 个 A1D 的价
+  if (!p.points.eq(10)) fails.push("星系后保底应补到 10，实为 " + p.points.toString());
+  for (let i = 1; i <= 8; i++) {
+    const id = i <= 4 ? 10 + i : 20 + (i - 4);
+    if (!p.a.buyables[id].eq(0)) fails.push("买星系后 A" + i + "D 购买次数应清零");
+    if (!p.a["prod" + i].eq(0)) fails.push("买星系后 prod" + i + " 应清零");
+  }
+  if (!p.a.buyables[31].eq(0)) fails.push("买星系后 Tkspd 应清零");
+  if (!p.a.buyables[32].eq(0)) fails.push("买星系后 DB 次数应清零，实为 " + p.a.buyables[32].toString());
+  if (!sandbox.ADI_dbMult().eq(1)) fails.push("买星系后 DBMult 应归 1，实为 " + sandbox.ADI_dbMult().toString());
+  if (!p.a.dsMult.eq(1)) fails.push("买星系后 DSMult 应回到 1，实为 " + p.a.dsMult.toString());
+
+// ===== part 2 =====
+  // ⑮ 计数频率强化 TB：价格 / 解锁（NG1）/ 效果加在 Tkspd 有效数量 / 重置范围（DB 及之前，被 G 清）
+  resetDims();
+  p.a.buyables[34] = new Decimal(0);
+  if (!sandbox.ADI_tbCost().eq(3)) fails.push("TB 首价应为 3（= Startcost），实为 " + sandbox.ADI_tbCost().toString());
+  p.a.buyables[34] = new Decimal(1);
+  var tbCost1 = new Decimal(3).add(new Decimal(2)).add(new Decimal(0.4).pow(2));   // 5.16
+  if (!sandbox.ADI_tbCost().sub(tbCost1).abs().lt(1e-9)) fails.push("TB 第 2 个价格应为 5.44，实为 " + sandbox.ADI_tbCost().toString());
+  p.a.buyables[34] = new Decimal(0);
+
+  p.a.buyables[24] = new Decimal(100);            // A8D 给够
+  if (sandbox.ADI_canBuyTB()) fails.push("0 NG 点时不该能买 TB（应锁在 NG1 之后）");
+  p.ng.points = new Decimal(1);
+  if (!sandbox.ADI_canBuyTB()) fails.push("1 NG 点 + A8D 充足时应能买 TB");
+
+  // 效果：tb = 4 → 4×4 = 16、10×4^0.75 → 总 +16+10×4^0.75
+  var tb4E2 = new Decimal(10).times(new Decimal(4).pow(0.75));
+  var tb4Total = new Decimal(16).add(tb4E2);
+  var tsExpTB = new Decimal(2).add(tb4Total);
+  p.a.buyables[34] = new Decimal(4);
+  if (!sandbox.ADI_tbEff1().eq(16)) fails.push("TB 第一效果应为 16，实为 " + sandbox.ADI_tbEff1().toString());
+  if (!sandbox.ADI_tbEff2().sub(tb4E2).abs().lt(1e-9)) fails.push("TB 第二效果应为 " + tb4E2.toString() + "，实为 " + sandbox.ADI_tbEff2().toString());
+  if (!sandbox.ADI_tbEffect().sub(tb4Total).abs().lt(1e-9)) fails.push("TB 总效果应为 " + tb4Total.toString() + "，实为 " + sandbox.ADI_tbEffect().toString());
+  p.a.buyables[31] = new Decimal(2);
+  if (!sandbox.ADI_tsEffPcs().sub(tsExpTB).abs().lt(1e-9)) fails.push("Tkspd 效果指数应为 2+" + tb4Total.toString() + "，实为 " + sandbox.ADI_tsEffPcs().toString());
+  var tsBaseTB = sandbox.ADI_tsUpgEffect();
+  if (!sandbox.ADI_tsMult().sub(tsBaseTB.pow(tsExpTB)).abs().lt(1e-6)) fails.push("Tkspd 效果应为 底数^" + tsExpTB.toString() + "，实为 " + sandbox.ADI_tsMult().toString());
+
+  // 购买：重置 DB 及 DB 之前的一切；保留 TB、星系
+  p.a.buyables[34] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(3);              // DB
+  p.a.buyables[33] = new Decimal(2);              // 星系
+  p.a.buyables[11] = new Decimal(5);
+  p.a.buyables[31] = new Decimal(4);
+  p.a.prod1 = new Decimal(9);
+  p.a.dsMult = new Decimal(2);
+  p.points = new Decimal("1e50");
+  p.a.buyables[24] = new Decimal(100);
+  sandbox.ADI_buyTB();
+  if (!p.a.buyables[34].eq(1)) fails.push("买 TB 后 TB 次数应为 1，实为 " + p.a.buyables[34].toString());
+  if (!p.a.buyables[32].eq(0)) fails.push("TB 重置应清掉 DB 次数，实为 " + p.a.buyables[32].toString());
+  if (!p.a.buyables[11].eq(0) || !p.a.buyables[31].eq(0) || !p.a.prod1.eq(0)) fails.push("TB 重置应清维度 / Tkspd / 生产累积");
+  if (!p.a.dsMult.eq(1)) fails.push("TB 重置应把 DSMult 归 1，实为 " + p.a.dsMult.toString());
+  if (!p.points.eq(0)) fails.push("TB 重置应把反物质归 0，实为 " + p.points.toString());
+  if (!p.a.buyables[33].eq(2)) fails.push("TB 重置不该清星系，实为 " + p.a.buyables[33].toString());
+
+  // 星系重置会连 TB 一起清
+  p.a.buyables[24] = new Decimal(1000);
+  sandbox.ADI_buyG();
+  if (!p.a.buyables[34].eq(0)) fails.push("星系重置应清掉 TB，实为 " + p.a.buyables[34].toString());
+
+  // inf 层里程碑 12：DB 购买数达到 75 → DB 保留级别提高到 G（锁存，跨星系/无限重置）
+  p.adiDbKeepG = false;
+  p.a.buyables[32] = new Decimal(74);
+  if (sandbox.ADI_dbKeepGMilestone() || sandbox.layers.inf.milestones[12].done()) fails.push("DB 74 次不该达成保留 G 里程碑");
+  p.a.buyables[32] = new Decimal(75);
+  sandbox.ADI_checkLatchMilestones();   // 锁存由每 tick 的检查写入（getter 只读，不再写档）
+  if (!sandbox.ADI_dbKeepGMilestone() || !sandbox.layers.inf.milestones[12].done()) fails.push("DB 75 次应达成保留 G 里程碑");
+  if (sandbox.ADI_keepLevel("db") !== 5) fails.push("inf 里程碑达成后 DB 保留级别应为 G(5)");
+  // 达成后 DB 次数被星系清零，里程碑仍锁存
+  p.a.buyables[32] = new Decimal(0);
+  if (!sandbox.layers.inf.milestones[12].done()) fails.push("DB 次数清零后保留 G 里程碑应仍锁存");
+  // 实际星系重置：DB 保留，TB/维度/反物质照清
+  p.points = new Decimal("1e50");
+  p.a.buyables[11] = new Decimal(5);
+  p.a.buyables[32] = new Decimal(3);
+  p.a.buyables[34] = new Decimal(7);
+  sandbox.ADI_doGalaxyReset();
+  if (!p.a.buyables[32].eq(3)) fails.push("保留 G 的 DB 次数应跨星系重置保留");
+  if (!p.a.buyables[11].eq(0) || !p.a.buyables[34].eq(0) || !p.points.eq(0)) fails.push("星系重置仍应清维度/TB/反物质");
+  p.adiDbKeepG = false;   // 还原，避免污染后续断言
+
+// ===== part 3 =====
+  // === A0D（PU1.1）：数量 ≥1、自产吃全体倍率^0.5、不吃 Ts、Ts×A0D ===
+  {
+    // 未解锁：a0Amt=0（中性，不乘 Ts）；prod0 初值 1 但不起作用
+    p.pu.upgrades = [];
+    p.a.prod0 = new Decimal(1);
+    if (!sandbox.ADI_a0Amt().eq(0)) fails.push("PU1.1 未解锁时 A0D 数量应为 0（不乘 Ts）");
+    if (sandbox.ADI_a0Unlocked()) fails.push("PU1.1 未购买时 a0Unlocked 应为 false");
+    // 解锁：数量不低于 1（prod0 设 0 也返回 1）
+    p.pu.upgrades = [21];
+    if (!sandbox.ADI_a0Unlocked()) fails.push("PU1.1 购买后 a0Unlocked 应为 true");
+    p.a.prod0 = new Decimal(0);
+    if (!sandbox.ADI_a0Amt().eq(1)) fails.push("A0D 数量应不低于 1，实为 " + sandbox.ADI_a0Amt().toString());
+    // 自产：数量^0.5 × a0Mult，不吃 Ts（Ts 很大但 prod0 增长不依赖它）
+    p.a.prod0 = new Decimal(16);
+    p.a.buyables[31] = new Decimal(0);   // Ts=0
+    const a0Mult = sandbox.ADI_a0Mult();
+    const a0Expect = new Decimal(16).pow(0.5).times(a0Mult);
+    sandbox.ADI_a0Produce(1);
+    if (!p.a.prod0.sub(new Decimal(16).add(a0Expect)).abs().lt(1e-9)) {
+      fails.push("A0D 自产应为 16 + 16^0.5×a0Mult，实为 " + p.a.prod0.toString());
+    }
+    // A0D 倍率 = (DBMult×C2B×C3B×C7B×Power×PU0.1全体项×PU0.2×IU1.1×IU2.3)^0.5，IC4B 再 ^1.05；不吃 C3C/IC4C
+    let expectMult = sandbox.ADI_dbMult().times(sandbox.ADI_ch2Reward()).times(sandbox.ADI_ch3Reward())
+      .times(sandbox.ADI_ch7Reward()).times(sandbox.ADI_powerMult()).times(sandbox.ADI_pu12Mult())
+      .times(sandbox.ADI_iu11Effect()).times(sandbox.ADI_iu23Effect());
+    // p.pu.upgrades=[21]：PU0.1(11) 未买 → 不吃 pu11AllFactor
+    if (!a0Mult.sub(expectMult.pow(0.5)).abs().lt(1e-9)) fails.push("A0D 倍率应为清单倍率^0.5（PU0.1未买不吃全体项），实为 " + a0Mult.toString());
+    // 买 PU0.1 → 吃全体项；再完成 IC4 → ^1.05
+    p.pu.upgrades = [21, 11];
+    expectMult = expectMult.times(sandbox.ADI_pu11AllFactor());
+    if (!sandbox.ADI_a0Mult().sub(expectMult.pow(0.5)).abs().lt(1e-9)) fails.push("A0D 买了 PU0.1 后应吃全体项");
+    p.ic.challenges[sandbox.ADI_icId(4)] = 1;   // IC4 完成（ADI_icId(4)=21）
+    if (!sandbox.ADI_a0Mult().sub(expectMult.pow(0.5).pow(1.05)).abs().lt(1e-9)) fails.push("A0D IC4B 后应整体再 ^1.05，实为 " + sandbox.ADI_a0Mult().toString());
+    p.ic.challenges[sandbox.ADI_icId(4)] = 0;
+    p.pu.upgrades = [21];
+    // Ts×A0D：同 pcs 下 Ts 倍率之比 = A0D 数量
+    p.a.prod0 = new Decimal(4);
+    p.a.buyables[31] = new Decimal(2);
+    const tsWithA0 = sandbox.ADI_tsMult();
+    p.pu.upgrades = [];
+    const tsNoA0 = sandbox.ADI_tsMult();
+    p.pu.upgrades = [21];
+    if (!tsWithA0.sub(tsNoA0.times(4)).abs().lt(1e-9)) {
+      fails.push("Ts 倍率应 × A0D 数量(4)，比值实为 " + tsWithA0.div(tsNoA0).toString());
+    }
+    // 清理
+    p.a.prod0 = new Decimal(1);
+    p.a.buyables[31] = new Decimal(0);
+    p.pu.upgrades = [];
+  }

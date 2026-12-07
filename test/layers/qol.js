@@ -1,10 +1,137 @@
-/* 层测试：QoL（自动化） —— 从 test/sim.js 按行原样拆出（断言与数值未改）。
- * part 按原文件顺序执行；顶层 const/let 已改写为 var，以便与其他层共享同一个 vm 上下文。 */
-module.exports = {
-  layer: "qol",
-  name: "QoL\uff08\u81ea\u52a8\u5316\uff09",
-  gameLayer: "auto",
-  parts: [
-    "  // \u81ea\u52a8\u5316\u63d0\u6548\uff1a\u7ef4\u5ea6\u4e70\u6ee1\u6bcf\u5e27\uff1b\u91cd\u7f6e\u7c7b\u95f4\u9694 0.05s\uff1b\u540c\u65f6\u53ef\u4e70\u6309 G > TB > DB\n  p.ch.activeChallenge = null;\n  p.ic.activeChallenge = null;\n  p.ng.points = new Decimal(1);\n  p.auto.owned = { a1: 1, db: 1, g: 1, tb: 1 };\n  p.auto.enabled = { a1: 1, db: 1, g: 1, tb: 1 };\n  p.a.prod8 = new Decimal(0);\n  p.a.buyables[11] = new Decimal(0);\n  p.a.buyables[32] = new Decimal(0);\n  p.a.buyables[33] = new Decimal(0);\n  p.a.buyables[34] = new Decimal(0);\n  p.a.buyables[24] = new Decimal(1e6);\n  p.a.autoTimer = 0;\n  p.points = new Decimal(1e6);\n  sandbox.ADI_autoTick(0.04);\n  if (p.a.buyables[11].lte(0)) fails.push(\"\u7ef4\u5ea6\u4e70\u6ee1\u5e94\u6bcf\u5e27\u6267\u884c\uff0c\u4e0d\u7b49 0.05s \u68c0\u67e5\u95f4\u9694\");\n  if (!p.a.buyables[33].eq(0)) fails.push(\"0.04s \u672a\u8fbe 0.05s \u68c0\u67e5\u95f4\u9694\uff0c\u4e0d\u8be5\u4e70 G\");\n  sandbox.ADI_autoTick(0.01);\n  if (!p.a.buyables[33].eq(1)) fails.push(\"DB/TB/G \u540c\u65f6\u53ef\u4e70\u65f6\u5e94\u4f18\u5148\u4e70 G\");\n  if (!p.a.buyables[34].eq(0) || !p.a.buyables[32].eq(0)) fails.push(\"\u4e70 G \u540e\u4e0d\u8be5\u518d\u4e70 TB/DB\");\n  p.auto.enabled.g = 0;\n  p.a.buyables[24] = new Decimal(1e6);\n  p.a.autoTimer = 0;\n  sandbox.ADI_autoTick(0.05);\n  if (!p.a.buyables[34].eq(1) || !p.a.buyables[32].eq(0)) fails.push(\"G \u5173\u95ed\u65f6\u5e94\u4f18\u5148\u4e70 TB \u518d DB\");\n  p.auto.enabled.tb = 0;\n  p.a.buyables[24] = new Decimal(1e6);\n  p.a.autoTimer = 0;\n  sandbox.ADI_autoTick(0.05);\n  if (!p.a.buyables[32].eq(1)) fails.push(\"\u53ea\u5269 DB \u53ef\u7528\u65f6\u5e94\u4e70 DB\");\n\n  // \u514d\u8d39\u8d2d\u4e70\uff1a\u53cd\u7269\u8d28 > 1.79e308 \u540e AD / Tkspd \u4e0d\u6263\u8d39\uff08\u7b49\u4e8e\u95e8\u69db\u4ecd\u7167\u5e38\u6263\uff09\n  p.adiAmFree = false; p.adiIdFree = false;\n  p.a.buyables[11] = new Decimal(0);\n  p.a.buyables[31] = new Decimal(0);\n  p.points = new Decimal(\"1.79e308\");\n  if (sandbox.ADI_amFreeBuy()) fails.push(\"\u53cd\u7269\u8d28\u7b49\u4e8e\u95e8\u69db\u65f6\u4e0d\u8be5\u514d\u8d39\u8d2d\u4e70\");\n  p.points = new Decimal(1000);                    // \u666e\u901a\u91cf\u7ea7\u624d\u80fd\u770b\u51fa\u6263\u8d39\uff08\u5927\u6570\u4f1a\u4e22\u7cbe\u5ea6\uff09\n  sandbox.ADI_buyDim(1);\n  if (!p.a.buyables[11].eq(1)) fails.push(\"\u975e\u514d\u8d39\u6a21\u5f0f\u4e0b A1D \u5e94\u80fd\u6b63\u5e38\u8d2d\u4e70\");\n  if (!p.points.eq(new Decimal(990))) fails.push(\"\u975e\u514d\u8d39\u6a21\u5f0f\u4e0b\u4e70 A1D \u5e94\u7167\u5e38\u6263\u8d39 10\");\n  p.points = new Decimal(\"1e309\");\n  if (!sandbox.ADI_amFreeBuy()) fails.push(\"\u53cd\u7269\u8d28\u8d85\u8fc7\u95e8\u69db\u540e\u5e94\u514d\u8d39\u8d2d\u4e70\");\n  sandbox.ADI_buyDim(1);\n  sandbox.ADI_buyTs();\n  if (!p.a.buyables[11].eq(2) || !p.a.buyables[31].eq(1)) fails.push(\"\u514d\u8d39\u6a21\u5f0f\u4e0b A1D / Tkspd \u4ecd\u5e94\u6b63\u5e38\u8d2d\u4e70\");\n  if (!p.points.eq(new Decimal(\"1e309\"))) fails.push(\"\u514d\u8d39\u6a21\u5f0f\u4e0b\u4e70 AD / Tkspd \u4e0d\u8be5\u6263\u53cd\u7269\u8d28\");\n\n  // \u514d\u8d39 buyMax\uff1a\u4e00\u6b21\u8df3\u5230\u5f53\u524d\u53cd\u7269\u8d28\u80fd\u4e70\u5f97\u8d77\u7684\u6700\u9ad8\u7b49\u7ea7\uff08\u4e0d\u9010\u5355\u4f4d\u5faa\u73af\uff09\n  p.a.buyables[11] = new Decimal(0);\n  p.a.buyables[31] = new Decimal(0);\n  sandbox.ADI_buyMaxDim(1);\n  var freePcs = p.a.buyables[11].toNumber();\n  if (freePcs <= 1) fails.push(\"\u514d\u8d39 buyMax \u5e94\u4e70\u591a\u7ea7\uff0c\u5b9e\u4e3a \" + freePcs);\n  // \u514d\u8d39=\u4e0d\u6263\u94b1\u4f46\u4ecd\u9700\u4e70\u5f97\u8d77\uff1a\u4e70\u6ee1\u540e\u505c\u5728\u300c\u4ef7\u683c\u8fb9\u754c\u300d\u6216 2000 \u6b21\u4e0a\u9650\u3002\n  // cost(pcs)=\u4e70\u4e0b\u4e00\u7ea7(pcs+1)\u7684\u4ef7\u683c\uff0c\u7ec8\u6001\u5e94\u6ee1\u8db3 cost(pcs) > AM\uff08\u4e0b\u4e00\u7ea7\u4e70\u4e0d\u8d77\uff09\n  if (freePcs < sandbox.ADI_BUYMAX_LIMIT && sandbox.ADI_A1Dcost(freePcs).lte(p.points)) {\n    fails.push(\"\u514d\u8d39 buyMax \u672a\u4e70\u5230\u4ef7\u683c\u8fb9\u754c\uff0c\u5b9e\u4e3a \" + freePcs);\n  }\n  sandbox.ADI_buyMaxTs();\n  var freeTs = p.a.buyables[31].toNumber();\n  if (freeTs <= 1) fails.push(\"\u514d\u8d39 buyMax Ts \u5e94\u4e70\u591a\u7ea7\uff0c\u5b9e\u4e3a \" + freeTs);\n  if (freeTs < sandbox.ADI_BUYMAX_LIMIT && sandbox.ADI_tsCost(freeTs).lte(p.points)) {\n    fails.push(\"\u514d\u8d39 buyMax Ts \u672a\u4e70\u5230\u4ef7\u683c\u8fb9\u754c\uff0c\u5b9e\u4e3a \" + freeTs);\n  }\n  if (!p.points.eq(new Decimal(\"1e309\"))) fails.push(\"\u514d\u8d39 buyMax \u4e0d\u8be5\u6263\u53cd\u7269\u8d28\");\n  // \u514d\u8d39\u4e8c\u5206\u6279\u91cf vs \u9010\u6b21\u4e70\u6ee1\uff1a\u7ed3\u679c\u5fc5\u987b\u4e00\u81f4\uff08\u666e\u901a\u91cf\u7ea7 AM \u907f\u514d\u5927\u6570\u7cbe\u5ea6\u4e22\u5931\uff09\n  if (p.adiAmFree) {\n    for (const amt of [\"1e3\", \"1e6\", \"1e10\"]) {\n      p.points = new Decimal(amt);\n      p.a.buyables[11] = new Decimal(0);\n      const t = sandbox.ADI_freeMaxPcs((n) => sandbox.ADI_dimCost(1, n), 0);\n      sandbox.ADI_buyMaxDim(1);\n      if (!p.a.buyables[11].eq(t)) fails.push(\"\u514d\u8d39\u4e8c\u5206\u6279\u91cf\u5e94\u4e70\u5230 pcs=\" + t + \"\uff0c\u5b9e\u4e3a \" + p.a.buyables[11].toString());\n      // \u9010\u6b21\u5bf9\u7167\uff1a\u514d\u8d39\u4e0d\u6263\u94b1\uff0c\u6309\u5355\u7ea7\u4ef7\u683c\u5224\u5b9a\u4e70\u5230\u4e70\u4e0d\u8d77\u4e3a\u6b62\n      p.a.buyables[11] = new Decimal(0);\n      let g = 0;\n      while (sandbox.ADI_canBuyDim(1) && g++ < 2000) p.a.buyables[11] = p.a.buyables[11].add(1);\n      if (!p.a.buyables[11].eq(t)) fails.push(\"\u514d\u8d39\u4e8c\u5206\u6279\u91cf(\" + t + \")\u4e0e\u9010\u6b21\u4e70\u6ee1(\" + p.a.buyables[11].toString() + \")\u4e0d\u4e00\u81f4\uff0cAM=\" + amt);\n    }\n    p.points = new Decimal(\"1e309\");\n    p.a.buyables[11] = new Decimal(freePcs);   // \u6062\u590d\uff0c\u4f9b\u4e0b\u9762\u7684\u663e\u793a\u4ef7\u683c\u65ad\u8a00\u4f7f\u7528\n  }\n\n  // \u53cd\u7269\u8d28\u4e0d\u8db3\u65f6\uff08AM=0\uff09\u514d\u8d39\u4e5f\u4e0d\u8be5\u80fd\u4e70\uff1a\u6309\u94ae\u7070\u3001\u4e70\u6ee1\u4e0d\u52a8\n  p.points = new Decimal(0);\n  if (sandbox.ADI_canBuyDim(1) || sandbox.ADI_canBuyTs()) fails.push(\"AM=0 \u65f6\u514d\u8d39\u6309\u94ae\u4e5f\u5e94\u4e0d\u53ef\u4e70\uff08\u4ef7\u683c\u7ea6\u675f\uff09\");\n  var pcsBeforePoor = sandbox.ADI_pcs(\"a\", 11);\n  sandbox.ADI_buyMaxDim(1);\n  if (!sandbox.ADI_pcs(\"a\", 11).eq(pcsBeforePoor)) fails.push(\"AM=0 \u65f6\u514d\u8d39 buyMax \u4e0d\u8be5\u4e70\u5165\");\n  p.points = new Decimal(\"1e309\");   // \u6062\u590d\uff0c\u4f9b\u4e0b\u9762\u4ef7\u683c\u663e\u793a\u65ad\u8a00\n\n  // \u514d\u8d39\u6a21\u5f0f\u4e0b\u6309\u94ae\u4ef7\u683c\u5fc5\u987b\u4e0e\u5b9e\u9645\u8d2d\u4e70\u540c\u6e90\uff1aADI_dimCost/ADI_tsCost \u672c\u8eab\u5c31\u662f\u300c\u4e70\u4e0b\u4e00\u7ea7\u300d\u7684\u4ef7\u683c\uff0c\u4e0d\u80fd\u518d +1\n  var dispDim = sandbox.ADI_displayDimCost(1);\n  var dispTs = sandbox.ADI_displayTsCost();\n  if (!dispDim.eq(sandbox.ADI_dimCost(1)) || !dispDim.eq(sandbox.ADI_A1Dcost(freePcs))) {\n    fails.push(\"\u514d\u8d39\u6a21\u5f0f AD \u663e\u793a\u4ef7\u683c\u5e94\u7b49\u4e8e\u5b9e\u9645\u8d2d\u4e70\u4ef7 cost(pcs)\uff0c\u5b9e\u4e3a \" + dispDim.toString());\n  }\n  if (!dispTs.eq(sandbox.ADI_tsCost())) {\n    fails.push(\"\u514d\u8d39\u6a21\u5f0f Ts \u663e\u793a\u4ef7\u683c\u5e94\u7b49\u4e8e\u5b9e\u9645\u8d2d\u4e70\u4ef7 cost(pcs)\uff0c\u5b9e\u4e3a \" + dispTs.toString());\n  }\n\n  p.timePlayed = 0;\n  p.points = new Decimal(0);\n  delete p.ch.challenges;\n  p.a.buyables[11] = new Decimal(0);\n  p.a.buyables[34] = new Decimal(0);\n  p.a.buyables[32] = new Decimal(0);\n  p.a.buyables[33] = new Decimal(0);\n  p.a.buyables[24] = new Decimal(0);\n  p.a.autoTimer = 0;\n  p.a.prod8 = new Decimal(0);\n  p.auto.owned = {};\n  p.auto.enabled = {};\n\n  // \u91cc\u7a0b\u7891\u7684\u5931\u6548\u65f6\u673a\uff08\u653e\u5728\u672b\u5c3e\uff1a\u8fd9\u4e9b\u91cd\u7f6e\u4f1a\u6e05\u5c42\u6570\u636e\uff0c\u907f\u514d\u6c61\u67d3\u524d\u9762\u7684\u6d4b\u8bd5\uff09\n  p.adiAmFree = true; p.adiIdFree = true; p.adiDbKeepG = true;\n  // \u672c\u5c42\uff08a \u5c42\uff09\u91cd\u7f6e\u4e0d\u6e05\u9664\uff1aDB / \u661f\u7cfb / \u6311\u6218\u8fdb\u51fa\u8d70 ADI_resetLayerA / ADI_fullReset\n  sandbox.ADI_resetLayerA([], false);\n  if (!p.adiAmFree || !p.adiIdFree || !p.adiDbKeepG) fails.push(\"a \u5c42\u91cd\u7f6e\u4e0d\u8be5\u6e05\u9664\u91cc\u7a0b\u7891\u6807\u8bb0\");\n  sandbox.ADI_fullReset();\n  if (!p.adiAmFree || !p.adiIdFree || !p.adiDbKeepG) fails.push(\"\u6311\u6218\u91cd\u7f6e\u4e0d\u8be5\u6e05\u9664\u91cc\u7a0b\u7891\u6807\u8bb0\");\n  // inf \u65e0\u9650\u91cd\u7f6e\uff1a\u6e05 a \u5c42\u6807\u8bb0\uff0c\u4fdd\u7559 inf \u5c42\u6807\u8bb0\uff08\u672c\u5c42\uff0c\u542b DB \u4fdd\u7559 G\uff09\n  sandbox.ADI_onInfPrestige(new Decimal(0));\n  if (p.adiAmFree) fails.push(\"inf \u65e0\u9650\u91cd\u7f6e\u540e a \u5c42\u514d\u8d39\u6807\u8bb0\u5e94\u6e05\u9664\");\n  if (!p.adiIdFree) fails.push(\"inf \u65e0\u9650\u91cd\u7f6e\u540e inf \u5c42\u514d\u8d39\u6807\u8bb0\u5e94\u4fdd\u7559\uff08\u672c\u5c42\uff09\");\n  if (!p.adiDbKeepG) fails.push(\"inf \u65e0\u9650\u91cd\u7f6e\u540e DB\u4fdd\u7559G \u91cc\u7a0b\u7891\u5e94\u4fdd\u7559\uff08inf \u5c42\uff09\");\n  // NG \u91cd\u7f6e\uff1a\u6240\u6709\u6807\u8bb0\u90fd\u6e05\n  sandbox.ADI_doNGReset();\n  if (p.adiAmFree || p.adiIdFree || p.adiDbKeepG) fails.push(\"NG \u91cd\u7f6e\u540e\u6240\u6709\u91cc\u7a0b\u7891\u6807\u8bb0\u90fd\u5e94\u6e05\u9664\");\n",
-  ],
-};
+/* 层测试：QoL（自动化，层 id 仍是 auto）
+ * 从原 test/sim.js 按行原样拆出（断言与数值未改）。
+ * 顶层 const/let 已改写为 var：拆分后仍在同一个 vm 上下文里运行，var 才能跨文件共享。
+ * 分片：runner 按「// ===== part N =====」切分，按 layers/index.js 的顺序执行。
+ */
+
+// ===== part 1 =====
+  // 自动化提效：维度买满每帧；重置类间隔 0.05s；同时可买按 G > TB > DB
+  p.ch.activeChallenge = null;
+  p.ic.activeChallenge = null;
+  p.ng.points = new Decimal(1);
+  p.auto.owned = { a1: 1, db: 1, g: 1, tb: 1 };
+  p.auto.enabled = { a1: 1, db: 1, g: 1, tb: 1 };
+  p.a.prod8 = new Decimal(0);
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
+  p.a.buyables[33] = new Decimal(0);
+  p.a.buyables[34] = new Decimal(0);
+  p.a.buyables[24] = new Decimal(1e6);
+  p.a.autoTimer = 0;
+  p.points = new Decimal(1e6);
+  sandbox.ADI_autoTick(0.04);
+  if (p.a.buyables[11].lte(0)) fails.push("维度买满应每帧执行，不等 0.05s 检查间隔");
+  if (!p.a.buyables[33].eq(0)) fails.push("0.04s 未达 0.05s 检查间隔，不该买 G");
+  sandbox.ADI_autoTick(0.01);
+  if (!p.a.buyables[33].eq(1)) fails.push("DB/TB/G 同时可买时应优先买 G");
+  if (!p.a.buyables[34].eq(0) || !p.a.buyables[32].eq(0)) fails.push("买 G 后不该再买 TB/DB");
+  p.auto.enabled.g = 0;
+  p.a.buyables[24] = new Decimal(1e6);
+  p.a.autoTimer = 0;
+  sandbox.ADI_autoTick(0.05);
+  if (!p.a.buyables[34].eq(1) || !p.a.buyables[32].eq(0)) fails.push("G 关闭时应优先买 TB 再 DB");
+  p.auto.enabled.tb = 0;
+  p.a.buyables[24] = new Decimal(1e6);
+  p.a.autoTimer = 0;
+  sandbox.ADI_autoTick(0.05);
+  if (!p.a.buyables[32].eq(1)) fails.push("只剩 DB 可用时应买 DB");
+
+  // 免费购买：反物质 > 1.79e308 后 AD / Tkspd 不扣费（等于门槛仍照常扣）
+  p.adiAmFree = false; p.adiIdFree = false;
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[31] = new Decimal(0);
+  p.points = new Decimal("1.79e308");
+  if (sandbox.ADI_amFreeBuy()) fails.push("反物质等于门槛时不该免费购买");
+  p.points = new Decimal(1000);                    // 普通量级才能看出扣费（大数会丢精度）
+  sandbox.ADI_buyDim(1);
+  if (!p.a.buyables[11].eq(1)) fails.push("非免费模式下 A1D 应能正常购买");
+  if (!p.points.eq(new Decimal(990))) fails.push("非免费模式下买 A1D 应照常扣费 10");
+  p.points = new Decimal("1e309");
+  if (!sandbox.ADI_amFreeBuy()) fails.push("反物质超过门槛后应免费购买");
+  sandbox.ADI_buyDim(1);
+  sandbox.ADI_buyTs();
+  if (!p.a.buyables[11].eq(2) || !p.a.buyables[31].eq(1)) fails.push("免费模式下 A1D / Tkspd 仍应正常购买");
+  if (!p.points.eq(new Decimal("1e309"))) fails.push("免费模式下买 AD / Tkspd 不该扣反物质");
+
+  // 免费 buyMax：一次跳到当前反物质能买得起的最高等级（不逐单位循环）
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[31] = new Decimal(0);
+  sandbox.ADI_buyMaxDim(1);
+  var freePcs = p.a.buyables[11].toNumber();
+  if (freePcs <= 1) fails.push("免费 buyMax 应买多级，实为 " + freePcs);
+  // 免费=不扣钱但仍需买得起：买满后停在「价格边界」或 2000 次上限。
+  // cost(pcs)=买下一级(pcs+1)的价格，终态应满足 cost(pcs) > AM（下一级买不起）
+  if (freePcs < sandbox.ADI_BUYMAX_LIMIT && sandbox.ADI_A1Dcost(freePcs).lte(p.points)) {
+    fails.push("免费 buyMax 未买到价格边界，实为 " + freePcs);
+  }
+  sandbox.ADI_buyMaxTs();
+  var freeTs = p.a.buyables[31].toNumber();
+  if (freeTs <= 1) fails.push("免费 buyMax Ts 应买多级，实为 " + freeTs);
+  if (freeTs < sandbox.ADI_BUYMAX_LIMIT && sandbox.ADI_tsCost(freeTs).lte(p.points)) {
+    fails.push("免费 buyMax Ts 未买到价格边界，实为 " + freeTs);
+  }
+  if (!p.points.eq(new Decimal("1e309"))) fails.push("免费 buyMax 不该扣反物质");
+  // 免费二分批量 vs 逐次买满：结果必须一致（普通量级 AM 避免大数精度丢失）
+  if (p.adiAmFree) {
+    for (const amt of ["1e3", "1e6", "1e10"]) {
+      p.points = new Decimal(amt);
+      p.a.buyables[11] = new Decimal(0);
+      const t = sandbox.ADI_freeMaxPcs((n) => sandbox.ADI_dimCost(1, n), 0);
+      sandbox.ADI_buyMaxDim(1);
+      if (!p.a.buyables[11].eq(t)) fails.push("免费二分批量应买到 pcs=" + t + "，实为 " + p.a.buyables[11].toString());
+      // 逐次对照：免费不扣钱，按单级价格判定买到买不起为止
+      p.a.buyables[11] = new Decimal(0);
+      let g = 0;
+      while (sandbox.ADI_canBuyDim(1) && g++ < 2000) p.a.buyables[11] = p.a.buyables[11].add(1);
+      if (!p.a.buyables[11].eq(t)) fails.push("免费二分批量(" + t + ")与逐次买满(" + p.a.buyables[11].toString() + ")不一致，AM=" + amt);
+    }
+    p.points = new Decimal("1e309");
+    p.a.buyables[11] = new Decimal(freePcs);   // 恢复，供下面的显示价格断言使用
+  }
+
+  // 反物质不足时（AM=0）免费也不该能买：按钮灰、买满不动
+  p.points = new Decimal(0);
+  if (sandbox.ADI_canBuyDim(1) || sandbox.ADI_canBuyTs()) fails.push("AM=0 时免费按钮也应不可买（价格约束）");
+  var pcsBeforePoor = sandbox.ADI_pcs("a", 11);
+  sandbox.ADI_buyMaxDim(1);
+  if (!sandbox.ADI_pcs("a", 11).eq(pcsBeforePoor)) fails.push("AM=0 时免费 buyMax 不该买入");
+  p.points = new Decimal("1e309");   // 恢复，供下面价格显示断言
+
+  // 免费模式下按钮价格必须与实际购买同源：ADI_dimCost/ADI_tsCost 本身就是「买下一级」的价格，不能再 +1
+  var dispDim = sandbox.ADI_displayDimCost(1);
+  var dispTs = sandbox.ADI_displayTsCost();
+  if (!dispDim.eq(sandbox.ADI_dimCost(1)) || !dispDim.eq(sandbox.ADI_A1Dcost(freePcs))) {
+    fails.push("免费模式 AD 显示价格应等于实际购买价 cost(pcs)，实为 " + dispDim.toString());
+  }
+  if (!dispTs.eq(sandbox.ADI_tsCost())) {
+    fails.push("免费模式 Ts 显示价格应等于实际购买价 cost(pcs)，实为 " + dispTs.toString());
+  }
+
+  p.timePlayed = 0;
+  p.points = new Decimal(0);
+  delete p.ch.challenges;
+  p.a.buyables[11] = new Decimal(0);
+  p.a.buyables[34] = new Decimal(0);
+  p.a.buyables[32] = new Decimal(0);
+  p.a.buyables[33] = new Decimal(0);
+  p.a.buyables[24] = new Decimal(0);
+  p.a.autoTimer = 0;
+  p.a.prod8 = new Decimal(0);
+  p.auto.owned = {};
+  p.auto.enabled = {};
+
+  // 里程碑的失效时机（放在末尾：这些重置会清层数据，避免污染前面的测试）
+  p.adiAmFree = true; p.adiIdFree = true; p.adiDbKeepG = true;
+  // 本层（a 层）重置不清除：DB / 星系 / 挑战进出走 ADI_resetLayerA / ADI_fullReset
+  sandbox.ADI_resetLayerA([], false);
+  if (!p.adiAmFree || !p.adiIdFree || !p.adiDbKeepG) fails.push("a 层重置不该清除里程碑标记");
+  sandbox.ADI_fullReset();
+  if (!p.adiAmFree || !p.adiIdFree || !p.adiDbKeepG) fails.push("挑战重置不该清除里程碑标记");
+  // inf 无限重置：清 a 层标记，保留 inf 层标记（本层，含 DB 保留 G）
+  sandbox.ADI_onInfPrestige(new Decimal(0));
+  if (p.adiAmFree) fails.push("inf 无限重置后 a 层免费标记应清除");
+  if (!p.adiIdFree) fails.push("inf 无限重置后 inf 层免费标记应保留（本层）");
+  if (!p.adiDbKeepG) fails.push("inf 无限重置后 DB保留G 里程碑应保留（inf 层）");
+  // NG 重置：所有标记都清
+  sandbox.ADI_doNGReset();
+  if (p.adiAmFree || p.adiIdFree || p.adiDbKeepG) fails.push("NG 重置后所有里程碑标记都应清除");

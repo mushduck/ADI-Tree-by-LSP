@@ -1,10 +1,61 @@
-/* 层测试：永恒 E —— 从 test/sim.js 按行原样拆出（断言与数值未改）。
- * part 按原文件顺序执行；顶层 const/let 已改写为 var，以便与其他层共享同一个 vm 上下文。 */
-module.exports = {
-  layer: "e",
-  name: "\u6c38\u6052 E",
-  gameLayer: "e",
-  parts: [
-    "  // \u6c38\u6052 E\uff1a\u5c42\u5df2\u6ce8\u518c\u3001\u7ea7\u522b 7 > I \u7684 6\u3001EP gain = 9^(lg(IP)/300)\u3001\u95e8\u69db IP\u22651e308\u3001\u6c38\u6052\u6b21\u6570\n  if (!layers.e) fails.push(\"\u6c38\u6052\u5c42 e \u672a\u6ce8\u518c\");\n  // YG 2026-12-02\uff1aCtn \u53f3\u4fa7 CC\uff1bE \u53f3\u4fa7 ER / EC / Dlt\uff08\u9aa8\u67b6\u5360\u4f4d\uff0c\u4f4d\u7f6e\u4e0e\u663e\u793a\u6761\u4ef6\u56fa\u5b9a\uff09\n  var sideNodes = [\n    { id: \"cc\",  name: \"\u8fde\u7eed\u6311\u6218\", symbol: \"CC\",  displayRow: 1, position: 1 },\n    { id: \"er\",  name: \"\u6c38\u6052\u7814\u7a76\", symbol: \"ER\",  displayRow: 3, position: 1 },\n    { id: \"ec\",  name: \"\u6c38\u6052\u6311\u6218\", symbol: \"EC\",  displayRow: 3, position: 2 },\n    { id: \"dlt\", name: \"\u65f6\u95f4\u81a8\u80c0\", symbol: \"Dlt\", displayRow: 3, position: 3 },\n  ];\n  for (const n of sideNodes) {\n    const def = layers[n.id];\n    if (!def) { fails.push(\"\u5c42 \" + n.id + \" \u672a\u6ce8\u518c\"); continue; }\n    if (def.name !== n.name || def.symbol !== n.symbol) fails.push(n.id + \" \u663e\u793a\u540d/\u7b26\u53f7\u4e0d\u7b26\");\n    if (def.displayRow !== n.displayRow || def.position !== n.position) {\n      fails.push(n.id + \" \u6811\u4f4d\u7f6e\u5e94\u4e3a displayRow \" + n.displayRow + \" / position \" + n.position);\n    }\n    if ((def.type || \"none\") !== \"none\" || !def.tooltip) fails.push(n.id + \" \u5e94\u4e3a\u81ea\u5e26 tooltip \u7684\u5360\u4f4d\u5c42\");\n  }\n  if ((layers.ctn.branches || []).indexOf(\"cc\") < 0) fails.push(\"ctn.branches \u5e94\u542b cc\uff08\u53f3\u4fa7\u652f\u7ebf\uff09\");\n  if ((layers.e.branches || []).join(\",\") !== \"er,ec,dlt\") fails.push(\"e.branches \u5e94\u4e3a er,ec,dlt\");\n  if (sandbox.ADI_baseKeepLevel(\"e\") !== 7 || sandbox.ADI_keepLevel(\"e\") !== 7) fails.push(\"E \u4fdd\u7559\u7ea7\u522b\u5e94\u4e3a 7\");\n  if (sandbox.ADI_baseKeepLevel(\"eTimes\") !== 7 || sandbox.ADI_baseKeepLevel(\"ctnTimes\") !== 2 ||\n      sandbox.ADI_baseKeepLevel(\"infTimes\") !== 6) fails.push(\"\u4e09\u79cd\u6b21\u6570\u7684\u4fdd\u7559\u7ea7\u522b\u5e94\u7b49\u4e8e\u6240\u5c5e\u5c42\u7ea7 2/6/7\");\n  // EP gain\uff1aIP=1e300 \u2192 9^1=9\uff1bIP=1e600 \u2192 9^2=81\n  p.inf.points = new Decimal(\"1e300\");\n  if (!sandbox.ADI_eternityGain().sub(9).abs().lt(1e-9)) fails.push(\"EP gain(IP=1e300) \u5e94\u4e3a 9\uff0c\u5b9e\u4e3a \" + sandbox.ADI_eternityGain().toString());\n  if (sandbox.ADI_canEternity() !== false) fails.push(\"IP=1e300 \u4e0d\u8be5\u8fbe\u5230\u6c38\u6052\u95e8\u69db\");\n  p.inf.points = new Decimal(\"1e308\");\n  if (sandbox.ADI_canEternity() !== true) fails.push(\"IP=1e308 \u5e94\u8fbe\u5230\u6c38\u6052\u95e8\u69db\");\n  if (!sandbox.ADI_eternityGain().sub(new Decimal(9).pow(1.0266666666666666)).abs().div(9).lt(1e-9)) {\n    fails.push(\"EP gain(IP=1e308) \u5e94\u4e3a 9^(308/300)\");\n  }\n  // \u6c38\u6052\u6b21\u6570\uff1a\u521d\u503c 0\u3001E \u91cd\u7f6e\u7d2f\u52a0 +1\u3001NG \u6e05\u56de 0\n  if (!sandbox.ADI_eternityTimes().eq(0)) fails.push(\"\u6c38\u6052\u6b21\u6570\u521d\u503c\u5e94\u4e3a 0\");\n  p.e.times = new Decimal(5);\n  p.ctn.points = new Decimal(\"1e50\"); p.ctn.buyables[11] = new Decimal(2);\n  p.inf.points = new Decimal(\"1e50\"); p.inf.times = new Decimal(9);\n  p.rep.points = new Decimal(\"1e50\");\n  p.a.buyables[11] = new Decimal(3);\n  p.points = new Decimal(\"1e50\");\n  sandbox.ADI_onEternityPrestige();\n  // Rep \u7684 startData \u521d\u503c\u662f 1\uff08\u590d\u5236\u54c1\u6570\u91cf\u521d\u503c\uff09\uff0c\u91cd\u7f6e\u540e\u56de\u5230 1 \u5373\u4e3a\u6e05\u5e72\u51c0\n  if (!p.points.eq(0) || !p.ctn.points.eq(0) || !p.ctn.buyables[11].eq(0) ||\n      !p.inf.points.eq(0) || !p.inf.times.eq(0) || !p.rep.points.eq(1) || !p.a.buyables[11].eq(0)) {\n    fails.push(\"E \u91cd\u7f6e\u5e94\u6e05 I \u53ca\u4ee5\u4e0b\u5168\u90e8\uff08a/ctn/inf/rep\uff09\");\n  }\n  if (!sandbox.ADI_eternityTimes().eq(6)) fails.push(\"E \u91cd\u7f6e\u540e\u6c38\u6052\u6b21\u6570\u5e94 5+1=6\uff0c\u5b9e\u4e3a \" + sandbox.ADI_eternityTimes().toString());\n  p.ng.points = new Decimal(3);\n  sandbox.ADI_doNGReset();\n  if (!sandbox.ADI_ngPoints().eq(3)) fails.push(\"NG \u91cd\u7f6e\u4e0d\u8be5\u6e05 NG \u70b9\");\n  if (!sandbox.ADI_eternityTimes().eq(0)) fails.push(\"NG \u5e94\u6e05\u6c38\u6052\u6b21\u6570\u56de\u521d\u503c 0\uff0c\u5b9e\u4e3a \" + sandbox.ADI_eternityTimes().toString());\n  p.ng.points = new Decimal(0);\n  p.ctn.points = new Decimal(0);\n  for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn[\"res\" + i] = new Decimal(0); }\n",
-  ],
-};
+/* 层测试：永恒 E
+ * 从原 test/sim.js 按行原样拆出（断言与数值未改）。
+ * 顶层 const/let 已改写为 var：拆分后仍在同一个 vm 上下文里运行，var 才能跨文件共享。
+ * 分片：runner 按「// ===== part N =====」切分，按 layers/index.js 的顺序执行。
+ */
+
+// ===== part 1 =====
+  // 永恒 E：层已注册、级别 7 > I 的 6、EP gain = 9^(lg(IP)/300)、门槛 IP≥1e308、永恒次数
+  if (!layers.e) fails.push("永恒层 e 未注册");
+  // YG 2026-12-02：Ctn 右侧 CC；E 右侧 ER / EC / Dlt（骨架占位，位置与显示条件固定）
+  var sideNodes = [
+    { id: "cc",  name: "连续挑战", symbol: "CC",  displayRow: 1, position: 1 },
+    { id: "er",  name: "永恒研究", symbol: "ER",  displayRow: 3, position: 1 },
+    { id: "ec",  name: "永恒挑战", symbol: "EC",  displayRow: 3, position: 2 },
+    { id: "dlt", name: "时间膨胀", symbol: "Dlt", displayRow: 3, position: 3 },
+  ];
+  for (const n of sideNodes) {
+    const def = layers[n.id];
+    if (!def) { fails.push("层 " + n.id + " 未注册"); continue; }
+    if (def.name !== n.name || def.symbol !== n.symbol) fails.push(n.id + " 显示名/符号不符");
+    if (def.displayRow !== n.displayRow || def.position !== n.position) {
+      fails.push(n.id + " 树位置应为 displayRow " + n.displayRow + " / position " + n.position);
+    }
+    if ((def.type || "none") !== "none" || !def.tooltip) fails.push(n.id + " 应为自带 tooltip 的占位层");
+  }
+  if ((layers.ctn.branches || []).indexOf("cc") < 0) fails.push("ctn.branches 应含 cc（右侧支线）");
+  if ((layers.e.branches || []).join(",") !== "er,ec,dlt") fails.push("e.branches 应为 er,ec,dlt");
+  if (sandbox.ADI_baseKeepLevel("e") !== 7 || sandbox.ADI_keepLevel("e") !== 7) fails.push("E 保留级别应为 7");
+  if (sandbox.ADI_baseKeepLevel("eTimes") !== 7 || sandbox.ADI_baseKeepLevel("ctnTimes") !== 2 ||
+      sandbox.ADI_baseKeepLevel("infTimes") !== 6) fails.push("三种次数的保留级别应等于所属层级 2/6/7");
+  // EP gain：IP=1e300 → 9^1=9；IP=1e600 → 9^2=81
+  p.inf.points = new Decimal("1e300");
+  if (!sandbox.ADI_eternityGain().sub(9).abs().lt(1e-9)) fails.push("EP gain(IP=1e300) 应为 9，实为 " + sandbox.ADI_eternityGain().toString());
+  if (sandbox.ADI_canEternity() !== false) fails.push("IP=1e300 不该达到永恒门槛");
+  p.inf.points = new Decimal("1e308");
+  if (sandbox.ADI_canEternity() !== true) fails.push("IP=1e308 应达到永恒门槛");
+  if (!sandbox.ADI_eternityGain().sub(new Decimal(9).pow(1.0266666666666666)).abs().div(9).lt(1e-9)) {
+    fails.push("EP gain(IP=1e308) 应为 9^(308/300)");
+  }
+  // 永恒次数：初值 0、E 重置累加 +1、NG 清回 0
+  if (!sandbox.ADI_eternityTimes().eq(0)) fails.push("永恒次数初值应为 0");
+  p.e.times = new Decimal(5);
+  p.ctn.points = new Decimal("1e50"); p.ctn.buyables[11] = new Decimal(2);
+  p.inf.points = new Decimal("1e50"); p.inf.times = new Decimal(9);
+  p.rep.points = new Decimal("1e50");
+  p.a.buyables[11] = new Decimal(3);
+  p.points = new Decimal("1e50");
+  sandbox.ADI_onEternityPrestige();
+  // Rep 的 startData 初值是 1（复制品数量初值），重置后回到 1 即为清干净
+  if (!p.points.eq(0) || !p.ctn.points.eq(0) || !p.ctn.buyables[11].eq(0) ||
+      !p.inf.points.eq(0) || !p.inf.times.eq(0) || !p.rep.points.eq(1) || !p.a.buyables[11].eq(0)) {
+    fails.push("E 重置应清 I 及以下全部（a/ctn/inf/rep）");
+  }
+  if (!sandbox.ADI_eternityTimes().eq(6)) fails.push("E 重置后永恒次数应 5+1=6，实为 " + sandbox.ADI_eternityTimes().toString());
+  p.ng.points = new Decimal(3);
+  sandbox.ADI_doNGReset();
+  if (!sandbox.ADI_ngPoints().eq(3)) fails.push("NG 重置不该清 NG 点");
+  if (!sandbox.ADI_eternityTimes().eq(0)) fails.push("NG 应清永恒次数回初值 0，实为 " + sandbox.ADI_eternityTimes().toString());
+  p.ng.points = new Decimal(0);
+  p.ctn.points = new Decimal(0);
+  for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }

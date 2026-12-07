@@ -4769,11 +4769,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.36",
+	num: "0.3.37",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.37</h3><br>
+	测试层文件改成可读源码（v0.3.36 里是分片字符串）：每个 test/layers/层.js 现在是正常缩进的代码，用「// ===== part N =====」标记分片，runner 读文件切分后在同一 vm 上下文执行。行为与断言不变，14 层单跑仍全绿。<br>
+	<br>
+	<h3>v0.3.36</h3><br>
 	<h3>v0.3.36</h3><br>
 	测试脚本按层拆分：test/sim.js 变 runner，test/harness.js 放引擎 shim 与静态自检，test/layers/ 每层一个文件（a/pu/ng/inf/rep/ch/ic/ec/dlt/qol/ctn/e/er/cc，共 14 个），test/longrun.js 放 600s 长跑与体检；新增 node test/sim.js <层> 只跑相关层（14 层单独跑全绿）。断言与数值零改动。<br>
 	<br>
