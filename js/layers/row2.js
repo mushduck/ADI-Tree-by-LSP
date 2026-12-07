@@ -47,7 +47,7 @@ addLayer("inf", {
 			done() { return ADI_idFreeBuy() },
 		},
 		12: {
-			requirementDescription: "DB 购买数达到 75",
+			requirementDescription: "DB 购买数达到 40",
 			effectDescription: "DB 保留级别提高到 G",
 			done() { return ADI_dbKeepGMilestone() },
 		},

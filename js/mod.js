@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.38",
+	num: "0.3.39",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.39</h3><br>
+	无限里程碑（DB 保留 G）：DB 购买数门槛 75 → 40（公式 / UI / 文档 / sim 断言同步）。<br>
 	<h3>v0.3.38</h3><br>
 	ER 场景预设（后台）：每个 EC / 不在EC / Dlt 各存一套 ER 清单与 ET 花费，切场景自动切换、买 ER 即记、仅玩家重置清空；ER 主页加「重置永恒研究」按钮（清当前场景 ER 返还 ET + 无收益永恒）。<br>
 	<h3>v0.3.37</h3><br>

@@ -274,13 +274,13 @@
   sandbox.ADI_buyG();
   if (!p.a.buyables[34].eq(0)) fails.push("星系重置应清掉 TB，实为 " + p.a.buyables[34].toString());
 
-  // inf 层里程碑 12：DB 购买数达到 75 → DB 保留级别提高到 G（锁存，跨星系/无限重置）
+  // inf 层里程碑 12：DB 购买数达到 40 → DB 保留级别提高到 G（锁存，跨星系/无限重置）
   p.adiDbKeepG = false;
-  p.a.buyables[32] = new Decimal(74);
-  if (sandbox.ADI_dbKeepGMilestone() || sandbox.layers.inf.milestones[12].done()) fails.push("DB 74 次不该达成保留 G 里程碑");
-  p.a.buyables[32] = new Decimal(75);
+  p.a.buyables[32] = new Decimal(39);
+  if (sandbox.ADI_dbKeepGMilestone() || sandbox.layers.inf.milestones[12].done()) fails.push("DB 39 次不该达成保留 G 里程碑");
+  p.a.buyables[32] = new Decimal(40);
   sandbox.ADI_checkLatchMilestones();   // 锁存由每 tick 的检查写入（getter 只读，不再写档）
-  if (!sandbox.ADI_dbKeepGMilestone() || !sandbox.layers.inf.milestones[12].done()) fails.push("DB 75 次应达成保留 G 里程碑");
+  if (!sandbox.ADI_dbKeepGMilestone() || !sandbox.layers.inf.milestones[12].done()) fails.push("DB 40 次应达成保留 G 里程碑");
   if (sandbox.ADI_keepLevel("db") !== 5) fails.push("inf 里程碑达成后 DB 保留级别应为 G(5)");
   // 达成后 DB 次数被星系清零，里程碑仍锁存
   p.a.buyables[32] = new Decimal(0);

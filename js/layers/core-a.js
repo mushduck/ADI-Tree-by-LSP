@@ -891,9 +891,9 @@ function ADI_tbPcs() {
 	return ADI_pcs("a", ADI_TB_BUYABLE_ID)
 }
 
-// inf 层里程碑 12：DB 购买数达到 75 后，DB 保留级别提高到 G(5)。
+// inf 层里程碑 12：DB 购买数达到 40 后，DB 保留级别提高到 G(5)。
 // 锁存标记 adiDbKeepG 存 player 根字段（DB 次数会被无限重置清零，故必须锁存）；NG / E 重置时清。
-const ADI_DB_KEEP_G_THRESHOLD = new Decimal(75)
+const ADI_DB_KEEP_G_THRESHOLD = new Decimal(40)
 function ADI_dbKeepGMilestone() {
 	if (player.adiDbKeepG === true) return true
 	return ADI_pcs("a", ADI_DB_BUYABLE_ID).gte(ADI_DB_KEEP_G_THRESHOLD)
