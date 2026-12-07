@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.22",
+	num: "0.3.23",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.23</h3><br>
+	EC3/4/6/8 实装：EC3C 连续层 5 资源计算加成时 ^0.05、连续点 root×0.75；EC3B 连续维度 Mult×(峰值CP)^0.1；EC4/6/8C DB/TB/G Basescale×20/10/20 且价格×3；EC4/6/8B 有效数量 +挑战中最高主动购买数×0.1。EC5/7/9–13 待 YG。<br>
 	<h3>v0.3.22</h3><br>
 	EC2 实装：C = 强制每 tick 献祭 DS、DSMult^0.25、所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)，不含对 DSMult 自身的加强）；B = DSMult^(1+0.003×挑战内最高A8D数量^0.5)。EC3–EC13 待 YG。<br>
 	<h3>v0.3.21</h3><br>

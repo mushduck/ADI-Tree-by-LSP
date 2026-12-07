@@ -484,7 +484,15 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		layerShown() { return ADI_ngMilestone2() },
 		startData() {
 			if (isER) return { unlocked: true, points: new Decimal(0) }
-			if (isEC) return { unlocked: true, peakA1D: new Decimal(1), peakA8D: new Decimal(0) }   // EC1B：A1D 倍率峰值；EC2B：A8D 数量峰值
+			if (isEC) return {
+				unlocked: true,
+				peakA1D: new Decimal(1),   // EC1B：A1D 倍率峰值
+				peakA8D: new Decimal(0),   // EC2B：A8D 数量峰值
+				peakCP: new Decimal(0),    // EC3B：连续点峰值
+				peakDbPcs: new Decimal(0), // EC4B：主动购买 DB 数峰值
+				peakTbPcs: new Decimal(0), // EC6B：主动购买 TB 数峰值
+				peakGPcs: new Decimal(0),  // EC8B：主动购买 G 数峰值
+			}
 			return { unlocked: true }
 		},
 		// EC 每 tick：峰值追踪（EC1 取 A1D 倍率、EC2 取 A8D 数量）+ EC2C 强制献祭

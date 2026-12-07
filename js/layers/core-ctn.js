@@ -11,6 +11,13 @@ function ADI_ctnPoints() {
 	return new Decimal(player.ctn.points)
 }
 
+// EC3C：连续层级的 5 种资源（CP + res1..4）在「计算加成时」^0.05。
+// 只用于加成公式（不作为价格/门槛/扣费）；i=0 为 CP，i=1..4 为 res1..4。
+function ADI_cResBonus(i) {
+	const raw = i === 0 ? ADI_ctnPoints() : ADI_cdRes(i)
+	return (typeof ADI_ec === "function" && ADI_ec(3)) ? raw.pow(0.05) : raw
+}
+
 // 本次连续重置可得 CP = (A8DeffPcs^e)^(A8DeffPcs^e)，e = 0.5 + CU5.1(0.15)
 // 未满足门槛（A8DeffPcs ≤ 1）返回 0，引擎按钮据此灰显。
 function ADI_ctnGain() {
@@ -18,7 +25,8 @@ function ADI_ctnGain() {
 	if (a8.lte(1)) return new Decimal(0)
 
 	// —— 第一步：加减 ——
-	const root = a8.pow(ADI_cu51A8Exp())
+	let root = a8.pow(ADI_cu51A8Exp())
+	if (typeof ADI_ec === "function" && ADI_ec(3)) root = root.times(0.75)   // EC3C：(A8DeffPcs^e)×0.75
 
 	// —— 第二步：乘除 ——
 	let v = new Decimal(1).times(root.pow(root))
@@ -137,6 +145,7 @@ function ADI_cdMult(i) {
 	if (ADI_erHas(1, 23)) m = ADI_ec2FlipMul(m, ADI_ec2FlipPow(ADI_dsMult().add("1e10").log10(), new Decimal(4)))   // ER2.3（DS→Ctn）；EC2C 乘→除、^x→^(1/x)
 	if (ADI_erHas(1, 33)) m = m.times(ADI_dbDimMult().pow(0.07))   // ER3.3（DB→Ctn）：DBMult^0.07
 	if (ADI_erHas(1, 53)) m = m.times(ADI_tsUpgEffect().pow(ADI_gPcs()))   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
+	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
 	return m
 }
 
@@ -147,8 +156,8 @@ function ADI_cdAmt(i) {
 
 // 表2 3.2 因子：Ctn 层 5 种资源（CP + 4 个 CD 资源）连乘
 function ADI_erCtn5Product() {
-	let v = ADI_ctnPoints()
-	for (let i = 1; i <= 4; i++) v = v.times(ADI_cdRes(i))
+	let v = ADI_cResBonus(0)
+	for (let i = 1; i <= 4; i++) v = v.times(ADI_cResBonus(i))
 	return v
 }
 
@@ -256,7 +265,7 @@ function ADI_cu32IdMult() {
 	return ADI_tsEffPcs().pow(new Decimal(0.5).add(g.times(0.02)))
 }
 function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new Decimal(1) }
-function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cdRes(3).add(100)).pow(0.75).times(0.01) : new Decimal(0) }
+function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cResBonus(3).add(100)).pow(0.75).times(0.01) : new Decimal(0) }
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.65) : new Decimal(0.5) }
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
@@ -264,17 +273,17 @@ function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new 
 // CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
-function ADI_cb21AdMult() { return ADI_cLog10(ADI_cdRes(1).add(20)).pow(ADI_cbEffPcs(2)) }
+function ADI_cb21AdMult() { return ADI_cLog10(ADI_cResBonus(1).add(20)).pow(ADI_cbEffPcs(2)) }
 // CtnB3.1：Tickspeed MultpP + 0.003×effPcs
 function ADI_cb31TsMultpPAdd() { return new Decimal(0.003).times(ADI_cbEffPcs(3)) }
 // CtnB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
 function ADI_cb41CdMult() {
-	let prod = ADI_cLog10(ADI_ctnPoints().add(100))
-	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cLog10(ADI_cdRes(i).add(100)))
+	let prod = ADI_cLog10(ADI_cResBonus(0).add(100))
+	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cLog10(ADI_cResBonus(i).add(100)))
 	return prod.pow(ADI_cbEffPcs(4).times(0.5))
 }
 // CtnB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
-function ADI_cb51IpGainMult() { return ADI_cdRes(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
+function ADI_cb51IpGainMult() { return ADI_cResBonus(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
 // 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）
 function ADI_cbCost(i) {

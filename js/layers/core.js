@@ -104,6 +104,10 @@ const ADI_EFF_ADDS = [
 	{ name: "er2.45.g", who: "aG", op: "add", when: () => ADI_erHas(2, 45), fn: () => ADI_infTimesEff().add(10).log10() },
 	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.11×TB
 	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.11).times(ADI_tbEffPcs()) },
+	// EC4B/EC6B/EC8B：有效购买数 + 挑战中最高主动购买数 ×0.1（永久）
+	{ name: "ec4.dbEff", who: "aDb", op: "add", fn: () => ADI_ecBuyableReward(4, "peakDbPcs") },
+	{ name: "ec6.tbEff", who: "aTb", op: "add", fn: () => ADI_ecBuyableReward(6, "peakTbPcs") },
+	{ name: "ec8.gEff", who: "aG", op: "add", fn: () => ADI_ecBuyableReward(8, "peakGPcs") },
 ]
 
 const ADI_EFF_MULS = [
@@ -117,7 +121,7 @@ const ADI_EFF_MULS = [
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除，所以拆成两步、都留在本段）
 	{
 		name: "cc4c.galaxy", who: "aG", op: "mul", when: () => ADI_cc(4),
-		fn: () => (typeof ADI_ctnPoints === "function" ? ADI_ctnPoints() : new Decimal(0)).add(10).log10(),
+		fn: () => (typeof ADI_cResBonus === "function" ? ADI_cResBonus(0) : new Decimal(0)).add(10).log10(),
 	},
 	{ name: "cc4c.galaxyPow", who: "aG", op: "pow", when: () => ADI_cc(4), fn: () => new Decimal(0.25) },
 	{ name: "ic7c.dbByGalaxy", who: "aDb", op: "mul", when: () => ADI_ic(7), fn: () => ADI_effPcs("a", 33) },

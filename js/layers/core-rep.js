@@ -19,7 +19,7 @@ function ADI_repBonusAmt() {
 	let a = ADI_cc5RepAmt()
 	if (ADI_erHas(2, 36)) {
 		let prod = new Decimal(1)
-		for (let i = 1; i <= 4; i++) prod = prod.times(ADI_cdRes(i))
+		for (let i = 1; i <= 4; i++) prod = prod.times(ADI_cResBonus(i))
 		a = a.times(prod.pow(2))
 	}
 	return a

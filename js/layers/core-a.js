@@ -640,10 +640,12 @@ function ADI_dbCost() {
 	let dbStart = ADI_DB_Startcost
 	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(3).times(ADI_infTimesEff().add(100).log10().pow(2))).max(0)   // ER4.3（Inf→DB）：Startcost −3×(lg(100+无限次数))^2
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
+	const dbScale = ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase   // EC4C：Basescale ×20
+	v = v.add(dbScale.times(dbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
+	if (ADI_ec(4)) v = v.times(3)   // EC4C：价格 ×3
 
 	return v
 }
@@ -783,10 +785,12 @@ function ADI_gCost() {
 	let gStart = ADI_G_Startcost
 	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADI_G_Scalebase.times(gCostPcs).pow(2))
+	const gScale = ADI_ec(8) ? ADI_G_Scalebase.times(20) : ADI_G_Scalebase   // EC8C：Basescale ×20
+	v = v.add(gScale.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
+	if (ADI_ec(8)) v = v.times(3)   // EC8C：价格 ×3
 
 	return v
 }
@@ -905,7 +909,11 @@ function ADI_tbCost() {
 	let tbStart = ADI_TB_Startcost
 	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.5)).max(0)   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.5
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADI_TB_Scalebase.times(tbCostPcs).pow(2))
+	const tbScale = ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase   // EC6C：Basescale ×10
+	v = v.add(tbScale.times(tbCostPcs).pow(2))
+
+	// —— 第二步：乘除 ——
+	if (ADI_ec(6)) v = v.times(3)   // EC6C：价格 ×3
 
 	return v
 }

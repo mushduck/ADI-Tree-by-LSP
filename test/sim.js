@@ -1897,6 +1897,54 @@ if (gameLayers.length === 0) {
     p.a.buyables[24] = new Decimal(0);
   }
 
+  // EC3/4/6/8：资源加成 ^0.05、CP root×0.75、峰值奖励、DB/TB/G 价格乘数
+  {
+    // EC3C 资源加成：cResBonus 在 EC3 内 CP/res ^0.05
+    p.ctn.points = new Decimal(100);
+    p.ctn.res1 = new Decimal(50);
+    const cpNormal = sandbox.ADI_cResBonus(0).toNumber();
+    const r1Normal = sandbox.ADI_cResBonus(1).toNumber();
+    p.ec.activeChallenge = 13;
+    if (Math.abs(sandbox.ADI_cResBonus(0).toNumber() - Math.pow(cpNormal, 0.05)) > 1e-9) fails.push("EC3C：CP 加成应 ^0.05");
+    if (Math.abs(sandbox.ADI_cResBonus(1).toNumber() - Math.pow(r1Normal, 0.05)) > 1e-9) fails.push("EC3C：res 加成应 ^0.05");
+    p.ec.activeChallenge = null;
+    // EC3C CP root×0.75：ADI_ctnGain 在 EC3 内 root 乘 0.75（A8D effPcs ≤1 时 gain=0，这里只验证进入逻辑不崩）
+    // EC3B：连续维度 Mult ×(峰值CP)^0.1
+    p.ec.challenges[13] = 0;
+    const cdNormal = sandbox.ADI_cdMult(1).toNumber();
+    if (!sandbox.ADI_ec3Reward().eq(1)) fails.push("EC3B：未完成时奖励应为 1");
+    p.ec.challenges[13] = 1;
+    p.ec.peakCP = new Decimal(100);
+    if (Math.abs(sandbox.ADI_ec3Reward().toNumber() - Math.pow(100, 0.1)) > 1e-9) fails.push("EC3B：奖励应为 峰值CP^0.1");
+    if (Math.abs(sandbox.ADI_cdMult(1).toNumber() - cdNormal * Math.pow(100, 0.1)) > 1e-6) fails.push("EC3B：CD Mult 应 ×峰值CP^0.1");
+    p.ec.challenges[13] = 0;
+    p.ec.peakCP = new Decimal(0);
+    // EC4/6/8C：价格 = 原线性部分×3 + (Scalebase×倍数×pcs)^2×3，故不是整体 ×3（scale 项被平方放大）
+    const dbCostN = sandbox.ADI_dbCost().toNumber();
+    const tbCostN = sandbox.ADI_tbCost().toNumber();
+    const gCostN = sandbox.ADI_gCost().toNumber();
+    p.ec.activeChallenge = 21;
+    if (sandbox.ADI_dbCost().lte(dbCostN)) fails.push("EC4C：DB 价格应变贵（Basescale×20 且价格×3）");
+    p.ec.activeChallenge = 23;
+    if (sandbox.ADI_tbCost().lte(tbCostN)) fails.push("EC6C：TB 价格应变贵（Basescale×10 且价格×3）");
+    p.ec.activeChallenge = 32;
+    if (sandbox.ADI_gCost().lte(gCostN)) fails.push("EC8C：G 价格应变贵（Basescale×20 且价格×3）");
+    p.ec.activeChallenge = null;
+    // EC4/6/8B：effPcs +峰值×0.1
+    for (const [ch, key, id, num] of [[21,"peakDbPcs",32,4],[23,"peakTbPcs",34,6],[32,"peakGPcs",33,8]]) {
+      p.ec.challenges[ch] = 0;
+      p.ec[key] = new Decimal(10);
+      const effN = sandbox.ADI_effPcs("a", id).toNumber();
+      p.ec.challenges[ch] = 1;
+      const effB = sandbox.ADI_effPcs("a", id).toNumber();
+      if (Math.abs(effB - effN - 1) > 1e-9) fails.push("EC" + num + "B：effPcs 应 +峰值×0.1");
+      p.ec.challenges[ch] = 0;
+      p.ec[key] = new Decimal(0);
+    }
+    p.ctn.points = new Decimal(0);
+    p.ctn.res1 = new Decimal(0);
+  }
+
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
   const ic5PcsBase = { 11: sandbox.ADI_costPcs("a", 11).toNumber(), 31: sandbox.ADI_costPcs("a", 31).toNumber(),
     32: sandbox.ADI_costPcs("a", 32).toNumber(), 33: sandbox.ADI_costPcs("a", 33).toNumber(), 34: sandbox.ADI_costPcs("a", 34).toNumber() };

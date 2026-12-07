@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.22",
+	num: "0.3.23",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.23</h3><br>
+	EC3/4/6/8 实装：EC3C 连续层 5 资源计算加成时 ^0.05、连续点 root×0.75；EC3B 连续维度 Mult×(峰值CP)^0.1；EC4/6/8C DB/TB/G Basescale×20/10/20 且价格×3；EC4/6/8B 有效数量 +挑战中最高主动购买数×0.1。EC5/7/9–13 待 YG。<br>
 	<h3>v0.3.22</h3><br>
 	EC2 实装：C = 强制每 tick 献祭 DS、DSMult^0.25、所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)，不含对 DSMult 自身的加强）；B = DSMult^(1+0.003×挑战内最高A8D数量^0.5)。EC3–EC13 待 YG。<br>
 	<h3>v0.3.21</h3><br>
@@ -5531,6 +5533,10 @@ const ADI_EFF_ADDS = [
 	{ name: "er2.45.g", who: "aG", op: "add", when: () => ADI_erHas(2, 45), fn: () => ADI_infTimesEff().add(10).log10() },
 	// ER4.3（TB→AM）：所有 AD 的 effPcs + 0.11×TB
 	{ name: "er1.42.ad", who: "aDims", op: "add", when: () => ADI_erHas(1, 42), fn: () => new Decimal(0.11).times(ADI_tbEffPcs()) },
+	// EC4B/EC6B/EC8B：有效购买数 + 挑战中最高主动购买数 ×0.1（永久）
+	{ name: "ec4.dbEff", who: "aDb", op: "add", fn: () => ADI_ecBuyableReward(4, "peakDbPcs") },
+	{ name: "ec6.tbEff", who: "aTb", op: "add", fn: () => ADI_ecBuyableReward(6, "peakTbPcs") },
+	{ name: "ec8.gEff", who: "aG", op: "add", fn: () => ADI_ecBuyableReward(8, "peakGPcs") },
 ]
 
 const ADI_EFF_MULS = [
@@ -5544,7 +5550,7 @@ const ADI_EFF_MULS = [
 	// CC4C：星系有效数量 ×lg(10+CP) 后 ^0.25（有底数的幂归乘除，所以拆成两步、都留在本段）
 	{
 		name: "cc4c.galaxy", who: "aG", op: "mul", when: () => ADI_cc(4),
-		fn: () => (typeof ADI_ctnPoints === "function" ? ADI_ctnPoints() : new Decimal(0)).add(10).log10(),
+		fn: () => (typeof ADI_cResBonus === "function" ? ADI_cResBonus(0) : new Decimal(0)).add(10).log10(),
 	},
 	{ name: "cc4c.galaxyPow", who: "aG", op: "pow", when: () => ADI_cc(4), fn: () => new Decimal(0.25) },
 	{ name: "ic7c.dbByGalaxy", who: "aDb", op: "mul", when: () => ADI_ic(7), fn: () => ADI_effPcs("a", 33) },
@@ -5883,12 +5889,12 @@ const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
 const ADI_EC_INFO = {
 	11: { name: "EC1", desc: "ADMultpP^0.1、Tickspeed 倍率^0.1", reward: "所有 AD 的 MultpP ×(lg(挑战内最高A1D倍率))^0.2" },
 	12: { name: "EC2", desc: "强制献祭 DS；DSMult^0.25；所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)；不含对 DSMult 自身的加强）", reward: "DSMult^(1+0.003×挑战内最高A8D数量^0.5)" },
-	13: { name: "EC3", desc: "Ctn 相关限制（待 YG）", reward: "待 YG" },
-	21: { name: "EC4", desc: "DB 相关限制（待 YG）", reward: "待 YG" },
+	13: { name: "EC3", desc: "连续层 5 种资源计算加成时 ^0.05；连续点 root=(A8DeffPcs^e)×0.75", reward: "连续维度 Mult ×(挑战中最高连续点)^0.1" },
+	21: { name: "EC4", desc: "DB Basescale ×20 且价格 ×3", reward: "DB 有效数量 +挑战中最高主动购买 DB 数×0.1" },
 	22: { name: "EC5", desc: "Inf 相关限制（待 YG）", reward: "待 YG" },
-	23: { name: "EC6", desc: "TB 相关限制（待 YG）", reward: "待 YG" },
+	23: { name: "EC6", desc: "TB Basescale ×10 且价格 ×3", reward: "TB 有效数量 +挑战中最高主动购买 TB 数×0.1" },
 	31: { name: "EC7", desc: "E 相关限制（待 YG）", reward: "待 YG" },
-	32: { name: "EC8", desc: "G 相关限制（待 YG）", reward: "待 YG" },
+	32: { name: "EC8", desc: "G Basescale ×20 且价格 ×3", reward: "G 有效数量 +挑战中最高主动购买 G 数×0.1" },
 	33: { name: "EC9", desc: "直接列相关限制（待 YG）", reward: "待 YG" },
 	41: { name: "EC10", desc: "Rep 相关限制（待 YG）", reward: "待 YG" },
 	42: { name: "EC11", desc: "直接行相关限制（待 YG）", reward: "待 YG" },
@@ -5917,6 +5923,22 @@ function ADI_ecTrackPeak() {
 		const cur = ADI_dimAmt(8)
 		if (!player.ec.peakA8D || cur.gt(player.ec.peakA8D)) player.ec.peakA8D = cur
 	}
+	if (ADI_ec(3)) {
+		const cur = ADI_ctnPoints()
+		if (!player.ec.peakCP || cur.gt(player.ec.peakCP)) player.ec.peakCP = cur
+	}
+	if (ADI_ec(4)) {
+		const cur = ADI_pcs("a", ADI_DB_BUYABLE_ID)
+		if (!player.ec.peakDbPcs || cur.gt(player.ec.peakDbPcs)) player.ec.peakDbPcs = cur
+	}
+	if (ADI_ec(6)) {
+		const cur = ADI_pcs("a", ADI_TB_BUYABLE_ID)
+		if (!player.ec.peakTbPcs || cur.gt(player.ec.peakTbPcs)) player.ec.peakTbPcs = cur
+	}
+	if (ADI_ec(8)) {
+		const cur = ADI_pcs("a", ADI_G_BUYABLE_ID)
+		if (!player.ec.peakGPcs || cur.gt(player.ec.peakGPcs)) player.ec.peakGPcs = cur
+	}
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
 function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(player.ec.peakA8D) : new Decimal(0) }
@@ -5938,6 +5960,18 @@ function ADI_ec2ForceSacrifice() {
 function ADI_ec2RewardExp() {
 	if (!ADI_ecDone(2)) return new Decimal(1)
 	return new Decimal(1).add(new Decimal(0.003).times(ADI_ec2Peak().pow(0.5)))
+}
+// EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
+function ADI_ec3Reward() {
+	if (!ADI_ecDone(3)) return new Decimal(1)
+	const peak = (player.ec && player.ec.peakCP) ? new Decimal(player.ec.peakCP) : new Decimal(0)
+	return peak.pow(0.1)
+}
+// EC4B/EC6B/EC8B：有效购买数 + 挑战中最高主动购买数 ×0.1
+function ADI_ecBuyableReward(id, peakKey) {
+	if (!ADI_ecDone(id)) return new Decimal(0)
+	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
+	return peak.times(0.1)
 }
 // EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {
@@ -7072,10 +7106,12 @@ function ADI_dbCost() {
 	let dbStart = ADI_DB_Startcost
 	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(3).times(ADI_infTimesEff().add(100).log10().pow(2))).max(0)   // ER4.3（Inf→DB）：Startcost −3×(lg(100+无限次数))^2
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADI_DB_Scalebase.times(dbCostPcs).pow(2))
+	const dbScale = ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase   // EC4C：Basescale ×20
+	v = v.add(dbScale.times(dbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2（界面/门槛/扣款统一读这里）
+	if (ADI_ec(4)) v = v.times(3)   // EC4C：价格 ×3
 
 	return v
 }
@@ -7215,10 +7251,12 @@ function ADI_gCost() {
 	let gStart = ADI_G_Startcost
 	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADI_G_Scalebase.times(gCostPcs).pow(2))
+	const gScale = ADI_ec(8) ? ADI_G_Scalebase.times(20) : ADI_G_Scalebase   // EC8C：Basescale ×20
+	v = v.add(gScale.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_c(6) ? 2 : 1)   // C6C：价格 ×2
+	if (ADI_ec(8)) v = v.times(3)   // EC8C：价格 ×3
 
 	return v
 }
@@ -7337,7 +7375,11 @@ function ADI_tbCost() {
 	let tbStart = ADI_TB_Startcost
 	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.5)).max(0)   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.5
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
-	v = v.add(ADI_TB_Scalebase.times(tbCostPcs).pow(2))
+	const tbScale = ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase   // EC6C：Basescale ×10
+	v = v.add(tbScale.times(tbCostPcs).pow(2))
+
+	// —— 第二步：乘除 ——
+	if (ADI_ec(6)) v = v.times(3)   // EC6C：价格 ×3
 
 	return v
 }
@@ -7451,6 +7493,13 @@ function ADI_ctnPoints() {
 	return new Decimal(player.ctn.points)
 }
 
+// EC3C：连续层级的 5 种资源（CP + res1..4）在「计算加成时」^0.05。
+// 只用于加成公式（不作为价格/门槛/扣费）；i=0 为 CP，i=1..4 为 res1..4。
+function ADI_cResBonus(i) {
+	const raw = i === 0 ? ADI_ctnPoints() : ADI_cdRes(i)
+	return (typeof ADI_ec === "function" && ADI_ec(3)) ? raw.pow(0.05) : raw
+}
+
 // 本次连续重置可得 CP = (A8DeffPcs^e)^(A8DeffPcs^e)，e = 0.5 + CU5.1(0.15)
 // 未满足门槛（A8DeffPcs ≤ 1）返回 0，引擎按钮据此灰显。
 function ADI_ctnGain() {
@@ -7458,7 +7507,8 @@ function ADI_ctnGain() {
 	if (a8.lte(1)) return new Decimal(0)
 
 	// —— 第一步：加减 ——
-	const root = a8.pow(ADI_cu51A8Exp())
+	let root = a8.pow(ADI_cu51A8Exp())
+	if (typeof ADI_ec === "function" && ADI_ec(3)) root = root.times(0.75)   // EC3C：(A8DeffPcs^e)×0.75
 
 	// —— 第二步：乘除 ——
 	let v = new Decimal(1).times(root.pow(root))
@@ -7577,6 +7627,7 @@ function ADI_cdMult(i) {
 	if (ADI_erHas(1, 23)) m = ADI_ec2FlipMul(m, ADI_ec2FlipPow(ADI_dsMult().add("1e10").log10(), new Decimal(4)))   // ER2.3（DS→Ctn）；EC2C 乘→除、^x→^(1/x)
 	if (ADI_erHas(1, 33)) m = m.times(ADI_dbDimMult().pow(0.07))   // ER3.3（DB→Ctn）：DBMult^0.07
 	if (ADI_erHas(1, 53)) m = m.times(ADI_tsUpgEffect().pow(ADI_gPcs()))   // ER5.3（G→Ctn）：G 有效数量个 Tickspeed
+	m = m.times(ADI_ec3Reward())   // EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1
 	return m
 }
 
@@ -7587,8 +7638,8 @@ function ADI_cdAmt(i) {
 
 // 表2 3.2 因子：Ctn 层 5 种资源（CP + 4 个 CD 资源）连乘
 function ADI_erCtn5Product() {
-	let v = ADI_ctnPoints()
-	for (let i = 1; i <= 4; i++) v = v.times(ADI_cdRes(i))
+	let v = ADI_cResBonus(0)
+	for (let i = 1; i <= 4; i++) v = v.times(ADI_cResBonus(i))
 	return v
 }
 
@@ -7696,7 +7747,7 @@ function ADI_cu32IdMult() {
 	return ADI_tsEffPcs().pow(new Decimal(0.5).add(g.times(0.02)))
 }
 function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new Decimal(1) }
-function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cdRes(3).add(100)).pow(0.75).times(0.01) : new Decimal(0) }
+function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cResBonus(3).add(100)).pow(0.75).times(0.01) : new Decimal(0) }
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.65) : new Decimal(0.5) }
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
@@ -7704,17 +7755,17 @@ function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new 
 // CtnB1.1：所有 CD 的 MultpP + 0.25×effPcs^0.5
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
-function ADI_cb21AdMult() { return ADI_cLog10(ADI_cdRes(1).add(20)).pow(ADI_cbEffPcs(2)) }
+function ADI_cb21AdMult() { return ADI_cLog10(ADI_cResBonus(1).add(20)).pow(ADI_cbEffPcs(2)) }
 // CtnB3.1：Tickspeed MultpP + 0.003×effPcs
 function ADI_cb31TsMultpPAdd() { return new Decimal(0.003).times(ADI_cbEffPcs(3)) }
 // CtnB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
 function ADI_cb41CdMult() {
-	let prod = ADI_cLog10(ADI_ctnPoints().add(100))
-	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cLog10(ADI_cdRes(i).add(100)))
+	let prod = ADI_cLog10(ADI_cResBonus(0).add(100))
+	for (let i = 1; i <= ADI_CD_COUNT; i++) prod = prod.times(ADI_cLog10(ADI_cResBonus(i).add(100)))
 	return prod.pow(ADI_cbEffPcs(4).times(0.5))
 }
 // CtnB5.1：IP gain ×circle^(0.25×effPcs^0.5)（circle = CD4）
-function ADI_cb51IpGainMult() { return ADI_cdRes(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
+function ADI_cb51IpGainMult() { return ADI_cResBonus(4).pow(ADI_cbEffPcs(5).pow(0.5).times(0.25)) }
 
 // 5 个 CBuyable 的价格（一律用 costPcs = 价格购买数）
 function ADI_cbCost(i) {
@@ -8641,7 +8692,7 @@ function ADI_repBonusAmt() {
 	let a = ADI_cc5RepAmt()
 	if (ADI_erHas(2, 36)) {
 		let prod = new Decimal(1)
-		for (let i = 1; i <= 4; i++) prod = prod.times(ADI_cdRes(i))
+		for (let i = 1; i <= 4; i++) prod = prod.times(ADI_cResBonus(i))
 		a = a.times(prod.pow(2))
 	}
 	return a
@@ -9305,7 +9356,12 @@ function ADI_ui_text_ec() {
 			"　乘→除、加→减、乘方^x→^(1/x)（含 A8D 自身 ×DSMult→÷DSMult、ER1.1/ER2.x 各使用点）",
 			"　不包括对 DSMult 自身的加强（ER2.1.2 的 ^1.15、表2第2行的 ×各因子不反转）",
 			"EC2B：DSMult^(1+0.003×挑战内最高 A8D 数量^0.5)（永久；存 player.ec.peakA8D）",
-			"EC3–EC13：内容待 YG 给定",
+			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 root=(A8DeffPcs^e)×0.75",
+			"EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1",
+			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效数量 +挑战中最高主动购买 DB 数×0.1",
+			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效数量 +挑战中最高主动购买 TB 数×0.1",
+			"EC8C：G Basescale×20 且价格×3；EC8B：G 有效数量 +挑战中最高主动购买 G 数×0.1",
+			"EC5/EC7/EC9–EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'
 }
 
@@ -11135,7 +11191,15 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		layerShown() { return ADI_ngMilestone2() },
 		startData() {
 			if (isER) return { unlocked: true, points: new Decimal(0) }
-			if (isEC) return { unlocked: true, peakA1D: new Decimal(1), peakA8D: new Decimal(0) }   // EC1B：A1D 倍率峰值；EC2B：A8D 数量峰值
+			if (isEC) return {
+				unlocked: true,
+				peakA1D: new Decimal(1),   // EC1B：A1D 倍率峰值
+				peakA8D: new Decimal(0),   // EC2B：A8D 数量峰值
+				peakCP: new Decimal(0),    // EC3B：连续点峰值
+				peakDbPcs: new Decimal(0), // EC4B：主动购买 DB 数峰值
+				peakTbPcs: new Decimal(0), // EC6B：主动购买 TB 数峰值
+				peakGPcs: new Decimal(0),  // EC8B：主动购买 G 数峰值
+			}
 			return { unlocked: true }
 		},
 		// EC 每 tick：峰值追踪（EC1 取 A1D 倍率、EC2 取 A8D 数量）+ EC2C 强制献祭
