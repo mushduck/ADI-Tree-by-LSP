@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.42）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.44）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -293,7 +293,7 @@
 | IPB1.1 | DBMult 底数 ×`(1+0.2×effPcs^0.75)` | `6^(1+costPcs)` | `ADI_dbMult()` |
 | IPB1.2 | ADMult 底数 ×`(1+0.15×effPcs)` | `10^(costPcs²)` | 8 个 `ADI_A<n>Dmult()` |
 | IPB1.3 | IP gain ×`2^effPcs` | `16^(costPcs^1.1)` | `ADI_infIPGain()` |
-| IPB1.4（NG2） | IP gain ×`lg(100+Inf Power)^(0.5×effPcs)`（未买 ×1） | `1e110×(1e5)^costPcs×4^(costPcs^1.25)` | `ADI_infIPGain()` |
+| IPB1.4（NG2） | IP gain ×`lg(100+Inf Power)^(0.5×effPcs)`（未买 ×1） | `1e110×(1e4)^costPcs×4^(costPcs^1.25)` | `ADI_infIPGain()` |
 
 - **IU**（固定价一次性买断，3×3，花 IP）：
 

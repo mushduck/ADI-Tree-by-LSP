@@ -297,7 +297,7 @@
   var ipb14CostPcs = new Decimal(1).times(ipb14Nerf);   // Nerf2.1：costPcs ×1.05
   var ipb14Want = new Decimal(3).pow(new Decimal(0.5).div(ipb14Nerf));
   if (!sandbox.ADI_ipbEffect(4).sub(ipb14Want).abs().div(ipb14Want).lt(1e-9)) fails.push("IPB1.4 一级效果应为 lg(1000)^(0.5×effPcs)");
-  var ipb14CostWant = new Decimal("1e110").times(new Decimal("1e5").pow(ipb14CostPcs))
+  var ipb14CostWant = new Decimal("1e110").times(new Decimal("1e4").pow(ipb14CostPcs))
     .times(new Decimal(4).pow(ipb14CostPcs.pow(1.25)));
   if (!sandbox.ADI_ipbCost(4).sub(ipb14CostWant).abs().div(ipb14CostWant).lt(1e-9)) fails.push("IPB1.4 pcs=1 价格不符");
   if (!sandbox.ADI_infGain().sub(ipWith14_0.times(sandbox.ADI_ipbEffect(4).div(ipb14Eff0))).abs().div(ipWith14_0).lt(1e-9)) fails.push("IPB1.4 应乘进 IP gain");

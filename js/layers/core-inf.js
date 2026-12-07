@@ -340,11 +340,11 @@ const ADI_IPB_DEFS = [
 			if (pcs.lte(0)) return new Decimal(1)            // 未购买时不生效
 			return new Decimal(100).add(ADI_infPower()).log10().pow(pcs.times(0.5))
 		},
-		// 价格 = 1e110 × (1e5)^costPcs × 4^(costPcs^1.25)
+		// 价格 = 1e110 × (1e4)^costPcs × 4^(costPcs^1.25)
 		cost: function () {
 			const pcs = ADI_costPcs("inf", 14)
 			return new Decimal("1e110")
-				.times(new Decimal("1e5").pow(pcs))
+				.times(new Decimal("1e4").pow(pcs))
 				.times(new Decimal(4).pow(pcs.pow(1.25)))
 		},
 		display: function () {
