@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.46",
+	num: "0.3.47",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.47</h3><br>
+	TD 倍率口径修正：MultpP^effPcs × EU2.2（指数只取主动购买的有效购买数，链式产出不进指数；effPcs=0 时倍率=1）。<br>
 	<h3>v0.3.46</h3><br>
 	永恒(E)重置：ER 不再清空，恢复到 none 基础预设；时间碎片清零。ER 预设加载时 ET 不足则按节点标价从便宜到贵依次购买（实际扣费仍含递增项）。<br>
 	<h3>v0.3.45</h3><br>

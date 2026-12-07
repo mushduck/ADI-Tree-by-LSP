@@ -20,7 +20,7 @@
     if (!sandbox.ADI_tsShardEffPcs().sub(want).abs().lt(1e-9)) fails.push("碎片加成应为 7×(lg(10+TS))^0.85");
     p.a.buyables[31] = new Decimal(0);
     if (!sandbox.ADI_effPcs("a", 31).sub(want).abs().lt(1e-9)) fails.push("Ts 效果 pcs 应加碎片加成");
-    // TD 链式（MultpP^数量，YG 2026-12-07）：TD2 买 2 → 倍率 4^2=16、产出 2×16=32 → TD1 同 tick 收到 32
+    // TD 链式（MultpP^effPcs，YG 2026-12-07）：TD2 买 2 → effPcs2 倍率 4^2=16、产出 2×16=32 → TD1 同 tick 收到 32
     for (let i = 1; i <= 8; i++) {
       p.e["tdProd" + i] = new Decimal(0);
       p.e.buyables[sandbox.ADI_tdBuyableId(i)] = new Decimal(0);
@@ -30,17 +30,18 @@
     const beforeChain = sandbox.ADI_timeShards();
     sandbox.ADI_tdProduce(1);
     if (!sandbox.ADI_tdProdAmt(1).sub(wantProd1).abs().lt(1e-9)) fails.push("TD2→TD1 链式 1 秒应产 2×4^2=32，实为 " + sandbox.ADI_tdProdAmt(1).toString());
-    const wantShard1 = wantProd1.times(new Decimal(3).pow(wantProd1));
+    // TD1 主动购买 0 → effPcs=0 → 倍率 3^0=1（链式流入 32 不进指数）→ 碎片 32×1=32
+    const wantShard1 = wantProd1;
     const gotShard1 = sandbox.ADI_timeShards().sub(beforeChain);
-    if (!gotShard1.sub(wantShard1).abs().div(wantShard1).lt(1e-12)) fails.push("同 tick 内 TD1 应产 32×3^32 碎片，实为 " + gotShard1.toString());
-    // 重置累积后：TD1 购买 1 级 + TD2 本 tick 产 32 → TD1 数量 33 ×3^33 → 碎片 +33×3^33
+    if (!gotShard1.sub(wantShard1).abs().div(wantShard1).lt(1e-9)) fails.push("同 tick 内 TD1(effPcs=0) 应产 32 碎片，实为 " + gotShard1.toString());
+    // 重置累积后：TD1 买 1（effPcs1 倍率 3）+ TD2 本 tick 产 32 → TD1 数量 33 ×倍率3 → 碎片 +99
     p.e.tdProd1 = new Decimal(0);
     p.e.buyables[11] = new Decimal(1);
     const afterFirst = sandbox.ADI_timeShards();
     sandbox.ADI_tdProduce(1);
-    const wantShard2 = new Decimal(33).times(new Decimal(3).pow(33));
+    const wantShard2 = new Decimal(33).times(3);
     const gotShard2 = sandbox.ADI_timeShards().sub(afterFirst);
-    if (!gotShard2.sub(wantShard2).abs().div(wantShard2).lt(1e-12)) fails.push("TD1→碎片 1 秒应产 33×3^33，实为 " + gotShard2.toString());
+    if (!gotShard2.sub(wantShard2).abs().div(wantShard2).lt(1e-9)) fails.push("TD1→碎片 1 秒应产 33×3=99，实为 " + gotShard2.toString());
     const tdIds = Object.keys(p.e.buyables).filter(function (k) { return !isNaN(k) && +k < 30 });
     if (tdIds.length !== 8) fails.push("TD 应有 8 个 buyable，实为 " + tdIds.length);
     // EU1.1–2.3 / EB1.1–1.3 效果与价格

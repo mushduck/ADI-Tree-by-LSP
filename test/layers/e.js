@@ -60,7 +60,7 @@
   p.ctn.points = new Decimal(0);
   for (let i = 1; i <= 4; i++) { p.ctn.buyables[10 + i] = new Decimal(0); p.ctn["res" + i] = new Decimal(0); }
 
-  // TD 倍率 = MultpP^数量 × EU2.2（YG 2026-12-07）：数量 0 时倍率 = 1；数量含链式产出
+  // TD 倍率 = MultpP^effPcs × EU2.2（YG 2026-12-07）：effPcs 0 时倍率 = 1；链式产出不进指数
   {
     var tdMultp = [3, 4, 5, 6, 7, 8, 9, 10];
     var tdSnap = { buy: {}, prod: {}, eu: p.e.upgrades.slice(), er1: p.ert1.upgrades.slice(), er2: p.ert2.upgrades.slice(),
@@ -85,11 +85,10 @@
           fails.push("T" + ti + "D 数量" + n + "时倍率应为 MultpP^" + n + "=" + want.toString() + "，实为 " + sandbox.ADI_tdMult(ti).toString());
       }
     }
-    // 链式产出计入数量：主动购买 0、tdProd=2 时倍率仍 = MultpP^2
+    // 链式产出不进指数：主动购买 0、tdProd=2 时倍率仍 = 1（只有 effPcs 决定指数）
     for (var ti = 1; ti <= 8; ti++) { p.e.buyables[sandbox.ADI_tdBuyableId(ti)] = new Decimal(0); p.e["tdProd" + ti] = new Decimal(2); }
     for (var ti = 1; ti <= 8; ti++) {
-      var wantProd = new Decimal(tdMultp[ti - 1]).pow(2);
-      if (!sandbox.ADI_tdMult(ti).sub(wantProd).abs().div(wantProd).lt(1e-12)) fails.push("T" + ti + "D 链式产出2时倍率应=MultpP^2");
+      if (!sandbox.ADI_tdMult(ti).eq(1)) fails.push("T" + ti + "D 链式产出不该影响倍率（effPcs=0 应=1），实为 " + sandbox.ADI_tdMult(ti).toString());
     }
     // 恢复快照
     for (var ti = 1; ti <= 8; ti++) { var tid = sandbox.ADI_tdBuyableId(ti); p.e.buyables[tid] = tdSnap.buy[tid]; p.e["tdProd" + ti] = tdSnap.prod[ti]; }
