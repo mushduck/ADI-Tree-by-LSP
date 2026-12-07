@@ -11,12 +11,12 @@
   p.rep.buyables[11] = new Decimal(0);
   p.rep.buyables[12] = new Decimal(0);
   if (!sandbox.ADI_repAmt().eq(1)) fails.push("复制品初值应为 1");
-  if (!sandbox.ADI_repCost(11).eq(new Decimal(10).pow(70))) fails.push("RepU1 首价应为 10^70");
-  if (!sandbox.ADI_repCost(12).eq(new Decimal(10).pow(70))) fails.push("RepU2 首价应为 10^70");
+  if (!sandbox.ADI_repCost(11).eq(new Decimal(10).pow(60))) fails.push("RepU1 首价应为 10^60");
+  if (!sandbox.ADI_repCost(12).eq(new Decimal(10).pow(60))) fails.push("RepU2 首价应为 10^60");
   p.rep.buyables[11] = new Decimal(1);
   p.rep.buyables[12] = new Decimal(1);
-  var rc11 = new Decimal(10).pow(new Decimal(70).add(10).add(new Decimal(1).div(7).pow(2)));
-  var rc12 = new Decimal(10).pow(new Decimal(70).add(5).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
+  var rc11 = new Decimal(10).pow(new Decimal(60).add(10).add(new Decimal(1).div(7).pow(2)));
+  var rc12 = new Decimal(10).pow(new Decimal(60).add(5).add(new Decimal(0.2).times(new Decimal(1).div(7).pow(1.5))));
   if (!sandbox.ADI_repCost(11).sub(rc11).abs().lt(rc11.times(1e-12))) fails.push("RepU1 pcs=1 价格应为 " + rc11.toString());
   if (!sandbox.ADI_repCost(12).sub(rc12).abs().lt(rc12.times(1e-12))) fails.push("RepU2 pcs=1 价格应为 " + rc12.toString());
   // 间隔：1.2 × (1+0.01×lg2^0.5) × 2^(lg2/600) × 0.9^1；能力 = 1.04
@@ -44,7 +44,7 @@
   var repIpBefore = sandbox.ADI_infPoints();
   if (!sandbox.ADI_buyRep(11)) fails.push("IP 充足时应能买 RepU1");
   if (!p.rep.buyables[11].eq(1)) fails.push("买 RepU1 后 pcs 应为 1");
-  if (!sandbox.ADI_infPoints().eq(repIpBefore.sub(new Decimal(10).pow(70)))) fails.push("买 RepU1 应扣 10^70 IP");
+  if (!sandbox.ADI_infPoints().eq(repIpBefore.sub(new Decimal(10).pow(60)))) fails.push("买 RepU1 应扣 10^60 IP");
   // 无限重置：清数量与计时，等级保留
   // 先把 IP 降回小值：1e60 + 个位数收益会被 Decimal 精度吞掉，后面「IP 应增加」的断言会假失败
   p.inf.points = new Decimal(0);

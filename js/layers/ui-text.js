@@ -452,8 +452,8 @@ function ADI_ui_text_rep() {
 			"Rep倍率 = (lg(10+Rep))^3",
 			"",
 			"复制品升级：",
-			"RepU1 间隔：cost = 10^(70 + 10×pcs + (pcs÷7)^2)",
-			"RepU2 能力：cost = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)",
+			"RepU1 间隔：cost = 10^(60 + 10×pcs + (pcs÷7)^2)",
+			"RepU2 能力：cost = 10^(60 + 5×pcs + 0.2×(pcs÷7)^1.5)",
 			"IC6C： effpcs 固定 = 50；进入时复制品数量回到 1",
 		].join("\n") +
 		'</pre></div>'

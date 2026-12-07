@@ -32,8 +32,8 @@ function ADI_repCost(id) {
 	// —— 第一步：加减 ——
 	let v = new Decimal(1)
 	const expBase = id === ADI_REP_INTERVAL_ID
-		? new Decimal(70).add(repPcs.times(10))
-		: new Decimal(70).add(repPcs.times(5))
+		? new Decimal(60).add(repPcs.times(10))
+		: new Decimal(60).add(repPcs.times(5))
 
 	// —— 第二步：乘除 ——
 	const divPart = repPcs.div(7)
