@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.30",
+	num: "0.3.31",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.31</h3><br>
+	Dlt 层资源改为 dt（player.dlt.points=dt，DP 另存 player.dlt.dp）；修正 DltU1.2：ET 指 ER 永恒定理总数（+lg 峰值dt，接 ADI_eternityTheorems，同步影响可用 ET），不再误接永恒次数。<br>
 	<h3>v0.3.30</h3><br>
 	DltU 六个升级（花 dt、固定价格）：U1.1 ADMult×dt^600（Dlt内^4000）；U1.2 ET+lg峰值dt；U1.3 dt速率×TD总eff；U2.1 Dlt内 AD(含A0D)/Ts ^1.1；U2.2 IPgain×dt^50（Dlt内^200）；U2.3 DB/TB/G Basescale×0.9。<br>
 	<h3>v0.3.29</h3><br>
@@ -6128,13 +6130,14 @@ for (let n = 1; n <= ADI_EC_IDS.length; n++) ADI_EC_CHALLENGES[ADI_ecId(n)] = AD
 // 进入/退出都按 E 级重置 I 及以下（与 EC 同级），DP 在 Dlt 内的永恒重置时结算。
 const ADI_DLT_ID = 11
 function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
+// DP（膨胀点数）：层资源 points 已改存 dt，DP 另存 player.dlt.dp
 function ADI_dltPoints() {
-	return (player.dlt && player.dlt.points !== undefined) ? new Decimal(player.dlt.points) : new Decimal(0)
+	return (player.dlt && player.dlt.dp !== undefined) ? new Decimal(player.dlt.dp) : new Decimal(0)
 }
 // —— Dlt 升级 U1.1–U2.3（引擎原生 upgrade，花 dt；固定价格买一次永久生效）——
 const ADI_DLTU_DEFS = [
 	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),  desc: "ADMult ×dt^600（Dlt 内 ×dt^4000）" },
-	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "ET 获取 +lg(峰值dt)" },
+	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "ET 总数 +lg(峰值dt)" },
 	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "dt 生产 ×TD 总有效购买数" },
 	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD(含 A0D) 与 Tickspeed ^1.1" },
 	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "IPgain ×dt^50（Dlt 内 ×dt^200）" },
@@ -6186,8 +6189,9 @@ function ADI_tdEffTotal() {
 
 // —— Dlt 资源与购买项 ——
 // dt（dilated time）：仅 Dlt 内累积，速率 = DP × B1.2 倍率；重置级别同 E（进出 Dlt / E 重置清，NG 清）
+// dt（dilated time）= dlt 层原生资源 player.dlt.points
 function ADI_dltDt() {
-	return (player.dlt && player.dlt.dt !== undefined) ? new Decimal(player.dlt.dt) : new Decimal(0)
+	return (player.dlt && player.dlt.points !== undefined) ? new Decimal(player.dlt.points) : new Decimal(0)
 }
 function ADI_dltPeakDt() {
 	return (player.dlt && player.dlt.peakDt !== undefined) ? new Decimal(player.dlt.peakDt) : new Decimal(0)
@@ -6218,8 +6222,8 @@ function ADI_dltTick(diff) {
 	if (!ADI_inDlt() || !player.dlt) return
 	const rate = ADI_dltDtRate()
 	if (rate.lte(0)) return
-	player.dlt.dt = ADI_dltDt().add(rate.times(diff))
-	if (player.dlt.dt.gt(ADI_dltPeakDt())) player.dlt.peakDt = player.dlt.dt
+	player.dlt.points = ADI_dltDt().add(rate.times(diff))
+	if (player.dlt.points.gt(ADI_dltPeakDt())) player.dlt.peakDt = player.dlt.points
 }
 // Dlt 指数削弱：把「10^x」变成「10^(x^0.8)」，即 v → 10^((lg v)^0.8)。
 // 统一封装在统一出口，非 Dlt 中原样返回。v≤0 或 v=1 时按原样（lg(1)=0 → 10^0=1 本就一致）。
@@ -6234,11 +6238,11 @@ function ADI_dltDpFrom(epGain) {
 	if (g.lte(0)) return new Decimal(0)
 	return new Decimal(5).pow(g.log10().div(20))
 }
-// Dlt 结算：在 Dlt 内的永恒重置时调用，覆盖写 player.dlt.points（不累积）
+// Dlt 结算：在 Dlt 内的永恒重置时调用，覆盖写 player.dlt.dp（不累积）
 function ADI_dltSettle() {
 	if (!ADI_inDlt()) return
 	const gain = ADI_eternityGain()
-	player.dlt.points = ADI_dltDpFrom(gain).times(ADI_dltDpMult())   // B1.1：DPgain ×3^effPcs
+	player.dlt.dp = ADI_dltDpFrom(gain).times(ADI_dltDpMult())   // B1.1：DPgain ×3^effPcs
 }
 const ADI_DLT_CHALLENGES = {
 	[ADI_DLT_ID]: {
@@ -6257,7 +6261,7 @@ const ADI_DLT_CHALLENGES = {
 // 每轮膨胀重置 dt 与峰值（DP 与 Buyables 保留：保留级别同 E）
 function ADI_dltResetTimer() {
 	if (!player.dlt) return
-	player.dlt.dt = new Decimal(0)
+	player.dlt.points = new Decimal(0)   // dt（层资源）
 	player.dlt.peakDt = new Decimal(0)
 }
 
@@ -9111,7 +9115,6 @@ function ADI_eternityTimesGain() {
 	let v = new Decimal(1)
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_euEffect(21))
-	if (typeof ADI_dltU12Add === "function") v = v.add(ADI_dltU12Add())   // DltU1.2：ET 获取 +lg(峰值dt)
 	return v
 }
 
@@ -9138,6 +9141,7 @@ function ADI_timeShards() {
 function ADI_eternityTheorems() {
 	let v = new Decimal(0)
 	for (let i = 11; i <= 14; i++) v = v.add(ADI_effPcs("er", i))
+	if (typeof ADI_dltU12Add === "function") v = v.add(ADI_dltU12Add())   // DltU1.2：ET 总数 +lg(峰值dt)
 	return v
 }
 // 已花费 ET 存在 player.er.points；可用 ET = 总量 − 已花费
@@ -9660,15 +9664,15 @@ function ADI_ui_text_dlt() {
 			"进入/退出均按 E 级重置 I 及以下（与 EC 同级）",
 			"膨胀中：所有维度倍率（A/ID/TD/CD+A0D）、Tickspeed、IP/CP/EP gain",
 			"　由 10^x 变 10^(x^0.8)，即 v → 10^((lg v)^0.8)",
-			"DP = 5^((lg EPgain)/20)；不累积——在 Dlt 内每次永恒重置覆盖 player.dlt.points",
+			"DP = 5^((lg EPgain)/20)；不累积——在 Dlt 内每次永恒重置覆盖 player.dlt.dp",
 			"　退出 Dlt 后 DP 保留；指数削弱只在进行中生效",
-			"dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 effPcs)，峰值 dt 存 player.dlt.peakDt",
+			"dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 effPcs)，dt 为 Dlt 层资源 player.dlt.points，峰值 dt 存 player.dlt.peakDt",
 			"DltB1.1：DPgain ×3^effPcs，cost=(25+costPcs)^pcs",
 			"DltB1.2：dt 生产 ×2^effPcs，cost=(10+costPcs)^pcs",
 			"DltB1.3：星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85，cost=10^(costPcs^1.5)",
 			"Dlt 重置/保留级别同 E；进出 Dlt 清 dt/峰值（每轮独立），DP/DltB/DltU 保留",
 			"DltU1.1：ADMult ×dt^600（Dlt 内 dt^4000），1000dt",
-			"DltU1.2：ET 获取 +lg(峰值dt)，1e6dt",
+			"DltU1.2：ET（ER 永恒定理）总数 +lg(峰值dt)，1e6dt",
 			"DltU1.3：dt 生产 ×TD 总有效购买数，1e8dt",
 			"DltU2.1：Dlt 内 AD(含A0D)与 Tickspeed ^1.1，1e13dt",
 			"DltU2.2：IPgain ×dt^50（Dlt 内 dt^200），1e19dt",
@@ -11483,9 +11487,7 @@ function ADI_dltUpgrades() {
 			title: d.title,
 			description: function () { return d.desc + "<br><i>价格 " + d.cost.toString() + " dt</i>" },
 			cost: d.cost,
-			currencyLayer: "dlt",
-			currencyInternalName: "dt",
-			currencyDisplayName: "dt",
+			currencyDisplayName: "dt",   // 花 dlt 层原生资源 points(=dt)
 		}
 	}
 	return out
@@ -11508,7 +11510,7 @@ function ADI_dltBuyables() {
 			buy() {
 				const cost = ADI_dltCost(id)
 				if (ADI_dltDt().lt(cost)) return
-				player.dlt.dt = ADI_dltDt().sub(cost)
+				player.dlt.points = ADI_dltDt().sub(cost)
 				addBuyables("dlt", id, new Decimal(1))
 				updateBuyableTemp("dlt")
 			},
@@ -11543,8 +11545,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			if (isER) return { unlocked: true, points: new Decimal(0) }
 			if (isDlt) return {
 				unlocked: true,
-				points: new Decimal(0),   // DP（不累积，每次结算覆盖）
-				dt: new Decimal(0),       // dilated time（仅 Dlt 内累积）
+				points: new Decimal(0),   // dt = Dlt 层原生资源（仅 Dlt 内累积，进出清零）
+				dp: new Decimal(0),       // DP（不累积，每次结算覆盖）
 				peakDt: new Decimal(0),   // 最高 dt（B1.3 用）
 			}
 			if (isEC) return {

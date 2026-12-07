@@ -470,9 +470,7 @@ function ADI_dltUpgrades() {
 			title: d.title,
 			description: function () { return d.desc + "<br><i>价格 " + d.cost.toString() + " dt</i>" },
 			cost: d.cost,
-			currencyLayer: "dlt",
-			currencyInternalName: "dt",
-			currencyDisplayName: "dt",
+			currencyDisplayName: "dt",   // 花 dlt 层原生资源 points(=dt)
 		}
 	}
 	return out
@@ -495,7 +493,7 @@ function ADI_dltBuyables() {
 			buy() {
 				const cost = ADI_dltCost(id)
 				if (ADI_dltDt().lt(cost)) return
-				player.dlt.dt = ADI_dltDt().sub(cost)
+				player.dlt.points = ADI_dltDt().sub(cost)
 				addBuyables("dlt", id, new Decimal(1))
 				updateBuyableTemp("dlt")
 			},
@@ -530,8 +528,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			if (isER) return { unlocked: true, points: new Decimal(0) }
 			if (isDlt) return {
 				unlocked: true,
-				points: new Decimal(0),   // DP（不累积，每次结算覆盖）
-				dt: new Decimal(0),       // dilated time（仅 Dlt 内累积）
+				points: new Decimal(0),   // dt = Dlt 层原生资源（仅 Dlt 内累积，进出清零）
+				dp: new Decimal(0),       // DP（不累积，每次结算覆盖）
 				peakDt: new Decimal(0),   // 最高 dt（B1.3 用）
 			}
 			if (isEC) return {

@@ -26,7 +26,6 @@ function ADI_eternityTimesGain() {
 	let v = new Decimal(1)
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_euEffect(21))
-	if (typeof ADI_dltU12Add === "function") v = v.add(ADI_dltU12Add())   // DltU1.2：ET 获取 +lg(峰值dt)
 	return v
 }
 
@@ -53,6 +52,7 @@ function ADI_timeShards() {
 function ADI_eternityTheorems() {
 	let v = new Decimal(0)
 	for (let i = 11; i <= 14; i++) v = v.add(ADI_effPcs("er", i))
+	if (typeof ADI_dltU12Add === "function") v = v.add(ADI_dltU12Add())   // DltU1.2：ET 总数 +lg(峰值dt)
 	return v
 }
 // 已花费 ET 存在 player.er.points；可用 ET = 总量 − 已花费
