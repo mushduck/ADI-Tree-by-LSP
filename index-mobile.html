@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.31",
+	num: "0.3.32",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.32</h3><br>
+	UI：时间膨胀开关挑战卡调成长方形（260×130、圆角8px）；DltU 六个升级从一行改为两行（U1.x 一行、U2.x 一行）。<br>
 	<h3>v0.3.31</h3><br>
 	Dlt 层资源改为 dt（player.dlt.points=dt，DP 另存 player.dlt.dp）；修正 DltU1.2：ET 指 ER 永恒定理总数（+lg 峰值dt，接 ADI_eternityTheorems，同步影响可用 ET），不再误接永恒次数。<br>
 	<h3>v0.3.30</h3><br>
@@ -6251,6 +6253,7 @@ const ADI_DLT_CHALLENGES = {
 		goalDescription: "进入膨胀（可随时退出）",
 		rewardDescription: "DP = 5^(lg(EPgain)/20)",
 		goal: new Decimal(0),
+		style: { width: "260px", height: "130px", borderRadius: "8px" },   // 长方形（覆盖默认 200×280 椭圆）
 		canComplete: () => false,   // 纯开关：永不自动完成，退出走「Exit Early」按钮触发 onExit
 		// 进入/退出按 E 级重置 I 及以下；dt/peakDt 每轮膨胀清零，DP 与 DltB 保留（保留级别同 E）
 		onEnter() { ADI_ecReset(); ADI_dltResetTimer() },
@@ -11617,7 +11620,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 					"blank",
 					["row", [11, 12, 13].map(function (i) { return ["buyable", i] })],
 					"blank",
-					["row", [11, 12, 13, 21, 22, 23].map(function (i) { return ["upgrade", i] })],
+					["row", [11, 12, 13].map(function (i) { return ["upgrade", i] })],
+					["row", [21, 22, 23].map(function (i) { return ["upgrade", i] })],
 				],
 			},
 			"说明": {

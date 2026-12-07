@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.31",
+	num: "0.3.32",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.32</h3><br>
+	UI：时间膨胀开关挑战卡调成长方形（260×130、圆角8px）；DltU 六个升级从一行改为两行（U1.x 一行、U2.x 一行）。<br>
 	<h3>v0.3.31</h3><br>
 	Dlt 层资源改为 dt（player.dlt.points=dt，DP 另存 player.dlt.dp）；修正 DltU1.2：ET 指 ER 永恒定理总数（+lg 峰值dt，接 ADI_eternityTheorems，同步影响可用 ET），不再误接永恒次数。<br>
 	<h3>v0.3.30</h3><br>

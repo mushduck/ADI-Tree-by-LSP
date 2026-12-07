@@ -519,6 +519,7 @@ const ADI_DLT_CHALLENGES = {
 		goalDescription: "进入膨胀（可随时退出）",
 		rewardDescription: "DP = 5^(lg(EPgain)/20)",
 		goal: new Decimal(0),
+		style: { width: "260px", height: "130px", borderRadius: "8px" },   // 长方形（覆盖默认 200×280 椭圆）
 		canComplete: () => false,   // 纯开关：永不自动完成，退出走「Exit Early」按钮触发 onExit
 		// 进入/退出按 E 级重置 I 及以下；dt/peakDt 每轮膨胀清零，DP 与 DltB 保留（保留级别同 E）
 		onEnter() { ADI_ecReset(); ADI_dltResetTimer() },

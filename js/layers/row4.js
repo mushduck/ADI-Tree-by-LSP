@@ -600,7 +600,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 					"blank",
 					["row", [11, 12, 13].map(function (i) { return ["buyable", i] })],
 					"blank",
-					["row", [11, 12, 13, 21, 22, 23].map(function (i) { return ["upgrade", i] })],
+					["row", [11, 12, 13].map(function (i) { return ["upgrade", i] })],
+					["row", [21, 22, 23].map(function (i) { return ["upgrade", i] })],
 				],
 			},
 			"说明": {
