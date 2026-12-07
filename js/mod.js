@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.25",
+	num: "0.3.26",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.26</h3><br>
+	EC9/10/11 实装：EC9C A/I/T 各第6–8维倍率=1；EC9B 四类维度每维 effPcs +该维挑战内最高 effPcs×0.01。EC10C RepU 价格 pcs×3 且整体^2、复制速度^0.75（间隔^(4/3)）、复制能力^0.75；EC10B RepU 每维 effPcs +峰值×0.1。EC11C 所有维度倍率=min(原, (lg原)^5×原^0.05)；EC11B 每维倍率×(该维挑战内最高倍率)^0.2。EC12/EC13 待 YG。<br>
 	<h3>v0.3.25</h3><br>
 	EC5/EC7 实装：EC5C 最终 IDMult^0.25 + IPB1.1–1.4 effPcs×0.25；EC5B ID 与 IPB effPcs +0.15×(lg(峰值IP))^0.5；EC7C TDMult^0.1；EC7B TDMult×8^((lg(峰值Tickspeed最终倍率))^0.5/100)。EC9–EC13 待 YG。<br>
 	<h3>v0.3.23</h3><br>

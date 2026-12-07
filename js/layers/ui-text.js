@@ -201,7 +201,13 @@ function ADI_ui_text_ec() {
 			"EC5B：ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5",
 			"EC7C：TDMult^0.1",
 			"EC7B：TDMult ×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)",
-			"EC9–EC13：内容待 YG 给定",
+			"EC9C：A/I/T 各第6–8维倍率=1（CD 仅4维不参与）",
+			"EC9B：四类维度每维 effPcs + 该维挑战内最高 effPcs×0.01",
+			"EC10C：RepU 价格 pcs×3 且价格^2；复制速度^0.75（间隔^(4/3)）、复制能力^0.75",
+			"EC10B：RepU 每维 effPcs + 该维挑战内最高 effPcs×0.1",
+			"EC11C：所有维度倍率 = min(原倍率, (lg原倍率)^5 × 原倍率^0.05)",
+			"EC11B：每维倍率 ×(该维挑战内最高倍率)^0.2（削弱后实际值）",
+			"EC12/EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'
 }
 

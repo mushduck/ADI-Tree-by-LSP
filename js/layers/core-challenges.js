@@ -195,9 +195,9 @@ const ADI_EC_INFO = {
 	23: { name: "EC6", desc: "TB Basescale ×10 且价格 ×3", reward: "TB 有效数量 +挑战中最高主动购买 TB 数×0.1" },
 	31: { name: "EC7", desc: "TDMult^0.1", reward: "TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)" },
 	32: { name: "EC8", desc: "G Basescale ×5 且价格 ×3", reward: "G 有效数量 +挑战中最高主动购买 G 数×0.1" },
-	33: { name: "EC9", desc: "直接列相关限制（待 YG）", reward: "待 YG" },
-	41: { name: "EC10", desc: "Rep 相关限制（待 YG）", reward: "待 YG" },
-	42: { name: "EC11", desc: "直接行相关限制（待 YG）", reward: "待 YG" },
+	33: { name: "EC9", desc: "AD/ID/TD 各第6–8维倍率=1（CD仅4维不参与）", reward: "每维各自：挑战内最高有效pcs的1%保留到挑战外（加进该维 effPcs）" },
+	41: { name: "EC10", desc: "RepU 价格 pcs×3 且价格整体^2；复制速度^0.75（间隔^(4/3)）、复制能力^0.75", reward: "每维各自：挑战内最高有效pcs的10%保留到挑战外（加进 RepU effPcs）" },
+	42: { name: "EC11", desc: "所有维度倍率 = min(原倍率, (lg(原倍率))^5 × 原倍率^0.05)", reward: "每维各自：挑战内最高维度倍率的^0.2保留到挑战外（乘进该维倍率）" },
 	43: { name: "EC12", desc: "内容待 YG", reward: "待 YG" },
 	51: { name: "EC13", desc: "内容待 YG", reward: "待 YG" },
 }
@@ -211,6 +211,32 @@ function ADI_ecDoneCount() {
 	for (const id of ADI_EC_IDS) if (hasChallenge("ec", id)) n++
 	return n
 }
+// EC9B/EC10B/EC11B 的「每维各自峰值」：key = layer + "_" + id。
+// 覆盖四类维度的 buyable id（A0D 无 effPcs/无 buyable，按惯例不参与）。
+const ADI_EC_DIM_SLOTS = [
+	["a",   [11, 12, 13, 14, 21, 22, 23, 24]],   // A1D–A8D
+	["inf", [21, 22, 23, 24, 25, 26, 27, 28]],   // ID1–ID8
+	["e",   [11, 12, 13, 14, 21, 22, 23, 24]],   // TD1–TD8
+	["ctn", [11, 12, 13, 14]],                    // CD1–CD4
+]
+function ADI_ecPeakSet(store, key, val) {
+	if (!player.ec[store]) player.ec[store] = {}
+	const cur = player.ec[store][key]
+	if (cur === undefined || val.gt(new Decimal(cur))) player.ec[store][key] = val
+}
+function ADI_ecPeakGet(store, key, fallback) {
+	const v = player.ec && player.ec[store] ? player.ec[store][key] : undefined
+	return v === undefined ? new Decimal(fallback) : new Decimal(v)
+}
+// 按 layer+id 取该维当前倍率（EC11B 峰值追踪用；各倍率函数已含 EC11C 削弱后的实际值）
+function ADI_ecDimMult(L, id) {
+	if (L === "a") return ADI_dimMult(ADI_dimIndex("a", id))
+	if (L === "inf") return ADI_idMult(id - 20)
+	if (L === "e") return ADI_tdMult(ADI_dimIndex("e", id))
+	if (L === "ctn") return ADI_cdMult(id - 10)
+	return new Decimal(1)
+}
+
 // EC 挑战内峰值追踪（EC1B 用 A1D 倍率、EC2B 用 A8D 数量）：只在对应挑战进行中更新。
 // 保留级别 = E(7)：E 重置同级保留、只有 NG 清（player.ec 由 NG 的 layerDataReset 清）。
 function ADI_ecTrackPeak() {
@@ -246,6 +272,20 @@ function ADI_ecTrackPeak() {
 	if (ADI_ec(7)) {
 		const cur = ADI_tsMult()
 		if (!player.ec.peakTsMult || cur.gt(player.ec.peakTsMult)) player.ec.peakTsMult = cur
+	}
+	// EC9B/EC10B/EC11B：每维各自的峰值（key = layer + "_" + id），只在对应挑战内更新
+	if (ADI_ec(9)) {
+		for (const [L, ids] of ADI_EC_DIM_SLOTS) {
+			for (const id of ids) ADI_ecPeakSet("peakEffPcs", L + "_" + id, ADI_effPcs(L, id))
+		}
+	}
+	if (ADI_ec(10)) {
+		for (const id of [11, 12]) ADI_ecPeakSet("peakRepEff", "rep_" + id, ADI_effPcs("rep", id))
+	}
+	if (ADI_ec(11)) {
+		for (const [L, ids] of ADI_EC_DIM_SLOTS) {
+			for (const id of ids) ADI_ecPeakSet("peakDimMult", L + "_" + id, ADI_ecDimMult(L, id))
+		}
 	}
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
@@ -295,6 +335,34 @@ function ADI_ec7Reward() {
 	if (peak.lte(0)) return new Decimal(1)
 	return new Decimal(8).pow(peak.log10().pow(0.5).div(100))
 }
+// EC9B：每维「挑战内最高 effPcs ×0.01」保留到挑战外，加进该维 effPcs（规则表 ADI_EFF_ADDS 读）
+function ADI_ec9EffAdd(L, id) {
+	if (!ADI_ecDone(9)) return new Decimal(0)
+	return ADI_ecPeakGet("peakEffPcs", L + "_" + id, 0).times(0.01)
+}
+// EC10B：RepU 每维「挑战内最高 effPcs ×0.1」保留到挑战外，加进该 RepU effPcs
+function ADI_ec10EffAdd(id) {
+	if (!ADI_ecDone(10)) return new Decimal(0)
+	return ADI_ecPeakGet("peakRepEff", "rep_" + id, 0).times(0.1)
+}
+// EC11C：所有维度倍率降低到 min(原倍率, (lg(原倍率))^5 × 原倍率^0.05)；原倍率 ≤1 时 log≤0，cap 退化为原倍率
+// EC11B：再乘该维「挑战内最高倍率（削弱后实际值）^0.2」（永久）
+function ADI_ec11DimOut(L, id, v) {
+	if (ADI_ec(11)) {
+		if (v.gt(1)) {
+			const cap = v.log10().pow(5).times(v.pow(0.05))
+			v = v.min(cap)
+		}
+	}
+	return v.times(ADI_ec11MultReward(L, id))
+}
+// EC11B：每维「挑战内最高倍率（削弱后实际值）^0.2」保留到挑战外，乘进该维倍率
+function ADI_ec11MultReward(L, id) {
+	if (!ADI_ecDone(11)) return new Decimal(1)
+	const peak = ADI_ecPeakGet("peakDimMult", L + "_" + id, 1)
+	return peak.lte(0) ? new Decimal(1) : peak.pow(0.2)
+}
+
 // EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {
 	ADI_resetInfTimer()

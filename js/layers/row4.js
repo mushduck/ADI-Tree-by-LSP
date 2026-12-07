@@ -494,6 +494,9 @@ for (const def of ADI_E_SIDE_LAYERS) {
 				peakGPcs: new Decimal(0),  // EC8B：主动购买 G 数峰值
 				peakIP: new Decimal(0),    // EC5B：IP 峰值
 				peakTsMult: new Decimal(1),// EC7B：Tickspeed 最终倍率峰值
+				peakEffPcs: {},            // EC9B：每维最高 effPcs（key = layer_id）
+				peakRepEff: {},            // EC10B：RepU 每维最高 effPcs
+				peakDimMult: {},           // EC11B：每维最高倍率（削弱后实际值）
 			}
 			return { unlocked: true }
 		},

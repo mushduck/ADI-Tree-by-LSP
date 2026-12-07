@@ -59,6 +59,11 @@ const ADI_SEL = {
 	eTd123:   (L, id) => L === "e" && id >= 11 && id <= 13,
 	eTd1:     (L, id) => L === "e" && id === 11,
 	a8d:      (L, id) => L === "a" && id === 24,
+	// EC9B：四类维度的全部 buyable（A/ID/TD 1–8、CD 1–4）
+	ec9Dims:  (L, id) => (L === "a" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24))) ||
+	                     (L === "inf" && id >= 21 && id <= 28) ||
+	                     (L === "e" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 24))) ||
+	                     (L === "ctn" && id >= 11 && id <= 14),
 	repUpg:   (L) => L === "rep",
 }
 
@@ -111,6 +116,10 @@ const ADI_EFF_ADDS = [
 	{ name: "ec8.gEff", who: "aG", op: "add", fn: () => ADI_ecBuyableReward(8, "peakGPcs") },
 	// EC5B：ID 与 IPB（1.1–1.4）的 effPcs +0.15×(lg(挑战内最高IP))^0.5
 	{ name: "ec5.idIpbEff", who: "infIpbId", op: "add", fn: () => ADI_ec5EffAdd() },
+	// EC9B：四类维度每维 effPcs + 该维挑战内最高 effPcs ×0.01（永久）
+	{ name: "ec9.dimEff", who: "ec9Dims", op: "add", fn: (c) => ADI_ec9EffAdd(c.layer, c.id) },
+	// EC10B：RepU 每维 effPcs + 该维挑战内最高 effPcs ×0.1（永久）
+	{ name: "ec10.repEff", who: "repUpg", op: "add", fn: (c) => ADI_ec10EffAdd(c.id) },
 ]
 
 const ADI_EFF_MULS = [
@@ -163,6 +172,8 @@ const ADI_COST_MULS = [
 		name: "nerf21.costAll", who: "all", op: "mul", when: () => ADI_ngMilestone2(),
 		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
 	},
+	// EC10C：RepU 价格 pcs ×3（挑战内）
+	{ name: "ec10.repCostPcs", who: "repUpg", op: "mul", when: () => typeof ADI_ec === "function" && ADI_ec(10), fn: () => new Decimal(3) },
 ]
 
 // ① 购买次数：走 TMT 原生读取（别直接摸 player[layer].buyables）

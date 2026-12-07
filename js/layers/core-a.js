@@ -404,11 +404,12 @@ function ADI_buyMaxTs(refresh = true) {
 // Nerf2.3（NG2）：AD 最终倍率 ^(1 / (1 + 0.04×NG点数))，在各维 IC4C/IC4B 之后统一做
 function ADI_dimMult(i) {
 	if (ADI_c(6) && i >= 7) return new Decimal(0)        // C6C：A7D / A8D 倍率 ×0
+	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(1)   // EC9C：A6D–A8D 倍率=1
 	if (!ADI_AD_DIMS[i - 1]) return new Decimal(1)       // 越界与旧行为一致
 	let v = ADI_dimMultBase(i)
 	v = v.pow(ADI_nerf23Exp())
 	v = v.times(ADI_cb21AdMult())   // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
-	return v
+	return ADI_ec11DimOut("a", ADI_dimBuyableId(i), v)   // EC11C 削弱 + EC11B 峰值奖励
 }
 
 // —— 产量 ——

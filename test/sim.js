@@ -2008,6 +2008,74 @@ if (gameLayers.length === 0) {
     p.inf.buyables[11] = new Decimal(0);
   }
 
+  // EC9C：AD/ID/TD 各第6–8维倍率=1（CD 仅4维不参与）
+  {
+    p.a.buyables[24] = new Decimal(1); p.inf.buyables[26] = new Decimal(1); p.e.buyables[24] = new Decimal(1);
+    p.ec.activeChallenge = null;
+    const n6 = [sandbox.ADI_dimMult(6).toNumber(), sandbox.ADI_idMult(6).toNumber(), sandbox.ADI_tdMult(6).toNumber()];
+    const n8 = [sandbox.ADI_dimMult(8).toNumber(), sandbox.ADI_idMult(8).toNumber(), sandbox.ADI_tdMult(8).toNumber()];
+    p.ec.activeChallenge = 33;   // EC9
+    if ([sandbox.ADI_dimMult(6).toNumber(), sandbox.ADI_idMult(6).toNumber(), sandbox.ADI_tdMult(6).toNumber()]
+      .some((v) => Math.abs(v - 1) > 1e-12)) fails.push("EC9C：AD/ID/TD 第6维倍率应为 1");
+    if ([sandbox.ADI_dimMult(8).toNumber(), sandbox.ADI_idMult(8).toNumber(), sandbox.ADI_tdMult(8).toNumber()]
+      .some((v) => Math.abs(v - 1) > 1e-12)) fails.push("EC9C：AD/ID/TD 第8维倍率应为 1");
+    if (Math.abs(sandbox.ADI_dimMult(5).toNumber() - (function () { p.ec.activeChallenge = null; const v = sandbox.ADI_dimMult(5).toNumber(); p.ec.activeChallenge = 33; return v })()) > 1e-12) fails.push("EC9C：第5维倍率不该被削");
+    p.ec.activeChallenge = null;
+    if (!(n6[0] > 1 || n8[0] > 1)) fails.push("EC9C：前提失效——非挑战时第6/8维倍率应 >1");
+    // EC9B：每维 effPcs + 峰值×0.01
+    p.ec.challenges[33] = 0;
+    const effN = sandbox.ADI_effPcs("a", 11).toNumber();
+    p.ec.challenges[33] = 1;
+    p.ec.peakEffPcs = { "a_11": new Decimal(100) };
+    if (Math.abs(sandbox.ADI_effPcs("a", 11).toNumber() - effN - 1) > 1e-9) fails.push("EC9B：A1D effPcs 应 +峰值×0.01");
+    const effOtherN = sandbox.ADI_effPcs("a", 12).toNumber();
+    p.ec.peakEffPcs["a_11"] = new Decimal(0);
+    if (Math.abs(sandbox.ADI_effPcs("a", 12).toNumber() - effOtherN) > 1e-9) fails.push("EC9B：其他维不该吃到 A1D 峰值");
+    p.ec.challenges[33] = 0; p.ec.peakEffPcs = {};
+    p.a.buyables[24] = new Decimal(0); p.inf.buyables[26] = new Decimal(0); p.e.buyables[24] = new Decimal(0);
+  }
+
+  // EC10C：RepU 价格 pcs×3 且整体^2；间隔^(4/3)；能力^0.75
+  {
+    p.ec.activeChallenge = null;
+    const costN = sandbox.ADI_repCost(11).toNumber();
+    const intervalN = sandbox.ADI_repInterval().toNumber();
+    const powerN = sandbox.ADI_repPower().toNumber();
+    p.ec.activeChallenge = 41;   // EC10
+    const costEc = sandbox.ADI_repCost(11).toNumber();
+    if (!(costEc > costN)) fails.push("EC10C：RepU 价格应变贵（pcs×3 且^2）");
+    if (Math.abs(sandbox.ADI_repInterval().toNumber() - Math.pow(intervalN, 4 / 3)) > 1e-6) fails.push("EC10C：间隔应 ^(4/3)（速度^0.75）");
+    if (Math.abs(sandbox.ADI_repPower().toNumber() - Math.pow(powerN, 0.75)) > 1e-6) fails.push("EC10C：复制能力应 ^0.75");
+    p.ec.activeChallenge = null;
+    // EC10B：每维 effPcs + 峰值×0.1
+    p.ec.challenges[41] = 0;
+    const repEffN = sandbox.ADI_effPcs("rep", 11).toNumber();
+    p.ec.challenges[41] = 1;
+    p.ec.peakRepEff = { "rep_11": new Decimal(10) };
+    if (Math.abs(sandbox.ADI_effPcs("rep", 11).toNumber() - repEffN - 1) > 1e-9) fails.push("EC10B：RepU1 effPcs 应 +峰值×0.1");
+    p.ec.challenges[41] = 0; p.ec.peakRepEff = {};
+  }
+
+  // EC11C：维度倍率 min(原, (lg原)^5 × 原^0.05)；EC11B：×峰值^0.2
+  {
+    p.ec.activeChallenge = null;
+    p.a.buyables[11] = new Decimal(5);
+    const raw = sandbox.ADI_dimMult(1).toNumber();
+    const wantCap = Math.min(raw, Math.pow(Math.log10(raw), 5) * Math.pow(raw, 0.05));
+    p.ec.activeChallenge = 42;   // EC11
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - wantCap) > 1e-6) fails.push("EC11C：倍率应 min(原, (lg原)^5×原^0.05)");
+    p.ec.activeChallenge = null;
+    // EC11B：完成后 ×峰值^0.2（用非 EC11 的基准 × 奖励）
+    p.ec.challenges[42] = 0;
+    const base = sandbox.ADI_dimMult(1).toNumber();
+    p.ec.challenges[42] = 1;
+    p.ec.peakDimMult = { "a_11": new Decimal(1e10) };
+    const want11 = base * Math.pow(1e10, 0.2);
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - want11) > 1e-6) fails.push("EC11B：倍率应 ×峰值^0.2");
+    p.ec.challenges[42] = 0; p.ec.peakDimMult = {};
+    p.a.buyables[11] = new Decimal(0);
+  }
+
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
   const ic5PcsBase = { 11: sandbox.ADI_costPcs("a", 11).toNumber(), 31: sandbox.ADI_costPcs("a", 31).toNumber(),
     32: sandbox.ADI_costPcs("a", 32).toNumber(), 33: sandbox.ADI_costPcs("a", 33).toNumber(), 34: sandbox.ADI_costPcs("a", 34).toNumber() };

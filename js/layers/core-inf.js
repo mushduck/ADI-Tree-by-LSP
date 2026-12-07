@@ -128,6 +128,7 @@ function ADI_ID8mult() { return ADI_idMultBase(8) }
 
 // 无限维度倍率分发：1..8 → 各自的 IDMult，再乘复制品倍率 / PU0.1 / CU3.2 / EU1.1 / IC1B
 function ADI_idMult(i) {
+	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(1)   // EC9C：I6D–I8D 倍率=1
 	if (!ADI_ID_DIMS[i - 1]) return new Decimal(1)
 	let v = ADI_idMultBase(i)
 	// IC6C：Rep 效果改为降低 IDMult（IC7C 的 ID倍率×0 已移除，改为无限力量指数×0）
@@ -138,7 +139,7 @@ function ADI_idMult(i) {
 	// IC1B：ID 倍率 × log10(Tickspeed 效果)；条件 = IC1 已完成 且 该 ID 的自动化开启
 	if (ADI_autoOwned(101) && ADI_autoActive(100 + i)) v = v.times(ADI_tsMult().log10())
 	if (typeof ADI_ec === "function" && ADI_ec(5)) v = v.pow(0.25)   // EC5C：最终 IDMult ^0.25
-	return v
+	return ADI_ec11DimOut("inf", 20 + i, v)   // EC11C 削弱 + EC11B 峰值奖励
 }
 
 // 无限维度价格分发
