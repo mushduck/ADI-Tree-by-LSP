@@ -70,8 +70,8 @@ const ADI_SEL = {
 // ===================== 有效购买数（effPcs）规则 =====================
 // 一条 = 一个效果；数组内顺序 = 应用顺序（与旧实现的 if 顺序逐一对应，改数值只改 fn 返回的东西）。
 const ADI_EFF_ADDS = [
-	// IC6C：复制品两个升级的效果购买数固定 10
-	{ name: "ic6c.set10", who: "repUpg", op: "set", when: () => ADI_ic(6), fn: () => new Decimal(10) },
+	// IC6C：复制品两个升级的效果购买数固定 50
+	{ name: "ic6c.set50", who: "repUpg", op: "set", when: () => ADI_ic(6), fn: () => new Decimal(50) },
 	// Continuum（QoL 开关）：取 max(已购, 由当前反物质反解的 pcs)
 	{ name: "continuum.max", who: "aDimsTs", op: "max", fn: (c) => ADI_continuumRealPcs(c.layer, c.id) },
 	// 时间碎片：Tickspeed 的 effPcs + (lg(10 + Time Shards))^0.85

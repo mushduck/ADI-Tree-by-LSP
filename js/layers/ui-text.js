@@ -451,7 +451,7 @@ function ADI_ui_text_rep() {
 			"复制品升级：",
 			"RepU1 间隔：cost = 10^(70 + 10×pcs + (pcs÷7)^2)",
 			"RepU2 能力：cost = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)",
-			"IC6C： effpcs 固定 = 10；进入时复制品数量回到 1",
+			"IC6C： effpcs 固定 = 50；进入时复制品数量回到 1",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -474,7 +474,7 @@ function ADI_ui_text_ic() {
 			"IC4B：自动 I4D；ADMult ^1.05",
 			"IC5C：DB/TB/G costPcs ×1.5",
 			"IC5B：自动 I5D；DB/TB/G effpcs ×1.05",
-			"IC6C：Rep 升级 effpcs = 10、Rep 倍率改除数、进入时 Rep 数量回到 1",
+			"IC6C：Rep 升级 effpcs = 50、Rep 倍率改除数、进入时 Rep 数量回到 1",
 			"IC6B：自动 I6D；复制间隔 ÷ max(1,Ts有效数^0.25)",
 			"IC7C：Power 指数 ×0、星系 effpcs ×0.3",
 			"　　　DB effpcs ×星系effpcs",
