@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.24）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.25）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -351,7 +351,7 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 - **目标**：暂用 1.79e308 反物质（`ADI_ecGoal()` = `ADI_CH_GOAL`，YG 未给 EC 专属目标）。
 - **保留/重置**：EC 保留级别 = E(7)，与永恒层级相同——E 重置同级保留，只有 NG(99) 清；进出挑战走 `ADI_ecReset()`，按 E 级清 I 及以下（`a/ctn/cc/inf/rep/ic/ch`），保留 `e/er/ec/dlt` 与侧栏。
-- **峰值追踪**（均存 `player.ec`，只在对应挑战进行中每 tick 由 `ADI_ecTrackPeak()` 取最大值；保留级别 = E，E 重置不清、NG 清）：`peakA1D`（初值 1，EC1 用 A1D 倍率）、`peakA8D`（初值 0，EC2 用 A8D 数量）、`peakCP`（初值 0，EC3 用连续点）、`peakDbPcs`/`peakTbPcs`/`peakGPcs`（初值 0，EC4/6/8 用主动购买 DB/TB/G 数）。
+- **峰值追踪**（均存 `player.ec`，只在对应挑战进行中每 tick 由 `ADI_ecTrackPeak()` 取最大值；保留级别 = E，E 重置不清、NG 清）：`peakA1D`（初值 1，EC1 用 A1D 倍率）、`peakA8D`（初值 0，EC2 用 A8D 数量）、`peakCP`（初值 0，EC3 用连续点）、`peakDbPcs`/`peakTbPcs`/`peakGPcs`（初值 0，EC4/6/8 用主动购买 DB/TB/G 数）、`peakIP`（初值 0，EC5 用 IP）、`peakTsMult`（初值 1，EC7 用 Tickspeed 最终倍率 `ADI_tsMult()`）。
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
@@ -361,7 +361,9 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | EC4 | DB Basescale `×20` 且价格 `×3`（价格 = 线性部分×3 + `(Scalebase×20×pcs)^2×3`，scale 项被平方放大） | DB 有效购买数 +挑战中最高主动购买 DB 数 `×0.1`（峰值 `player.ec.peakDbPcs`） |
 | EC6 | TB Basescale `×10` 且价格 `×3` | TB 有效购买数 +挑战中最高主动购买 TB 数 `×0.1`（峰值 `player.ec.peakTbPcs`） |
 | EC8 | G Basescale `×5` 且价格 `×3` | G 有效购买数 +挑战中最高主动购买 G 数 `×0.1`（峰值 `player.ec.peakGPcs`） |
-| EC5/EC7/EC9–EC13 | 待 YG 给定 | 待 YG 给定 |
+| EC5 | 最终 IDMult `^0.25`（接在 `ADI_idMult()` 返回值）；IPB1.1–1.4 的 effPcs `×0.25`（EFF_MULS 规则） | ID 与 IPB（1.1–1.4）的 effPcs `+0.15×(lg(挑战内最高IP))^0.5`（`ADI_ec5EffAdd()`，峰值 `player.ec.peakIP`） |
+| EC7 | TDMult `^0.1`（接在 `ADI_tdMult()` 最终） | TDMult `×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)`（`ADI_ec7Reward()`，峰值 `player.ec.peakTsMult`） |
+| EC9–EC13 | 待 YG 给定 | 待 YG 给定 |
 
 **EC2C 反转实现**：统一走三个辅助函数——`ADI_ec2FlipMul(base,x)`（×→÷）、`ADI_ec2FlipAdd(base,x)`（+→−）、`ADI_ec2FlipPow(base,x)`（`^x`→`^(1/x)`），非 EC2 时原样返回。**反转范围 = 「来源于 DSMult 的效果」（DSMult 作为来源去加强别的东西），不包括「对 DSMult 自身的加强」**：
 - 反转：A8D 自身倍率、`ADI_er22AdBoost`（DSMult^0.1→AD）、ER2.3（DS→Ctn）、ER2.4（DS→Inf）、ER2.5（DS→E）、ER1.1（T1D effPcs）。

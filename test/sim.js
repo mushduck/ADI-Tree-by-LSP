@@ -1958,6 +1958,56 @@ if (gameLayers.length === 0) {
     p.ctn.res1 = new Decimal(0);
   }
 
+  // EC5/EC7：IDMult^0.25、IPB effPcs×0.25、峰值 IP/TsMult 奖励、TDMult^0.1
+  {
+    // EC5C：IDMult 最终 ^0.25（挑战内）
+    p.inf.buyables[21] = new Decimal(1);   // ID1 买 1 级
+    p.ec.activeChallenge = null;
+    const idN = sandbox.ADI_idMult(1).toNumber();
+    p.ec.activeChallenge = 22;             // EC5
+    if (Math.abs(sandbox.ADI_idMult(1).toNumber() - Math.pow(idN, 0.25)) > 1e-6) fails.push("EC5C：最终 IDMult 应 ^0.25");
+    // EC5C：IPB effPcs ×0.25（IPB1.1–1.4）
+    p.inf.buyables[11] = new Decimal(4);
+    p.ec.activeChallenge = null;   // 先退出 EC5 再读基准
+    const ipbEffN = sandbox.ADI_effPcs("inf", 11).toNumber();
+    p.ec.activeChallenge = 22;
+    if (Math.abs(sandbox.ADI_effPcs("inf", 11).toNumber() - ipbEffN * 0.25) > 1e-9) fails.push("EC5C：IPB effPcs 应 ×0.25");
+    p.ec.activeChallenge = null;
+    // EC5B：峰值 IP 奖励
+    p.ec.challenges[22] = 0;
+    if (!sandbox.ADI_ec5EffAdd().eq(0)) fails.push("EC5B：未完成时 eff 加值应为 0");
+    p.ec.challenges[22] = 1;
+    p.ec.peakIP = new Decimal(1e6);
+    const want5 = 0.15 * Math.pow(6, 0.5);
+    if (Math.abs(sandbox.ADI_ec5EffAdd().toNumber() - want5) > 1e-9) fails.push("EC5B：eff 加值应为 0.15×lg(峰值IP)^0.5");
+    // ID 与 IPB effPcs 都吃到（对比未完成时基准）
+    p.ec.challenges[22] = 0;
+    const idEffN = sandbox.ADI_effPcs("inf", 21).toNumber();
+    const ipbEffN2 = sandbox.ADI_effPcs("inf", 11).toNumber();
+    p.ec.challenges[22] = 1;
+    if (Math.abs(sandbox.ADI_effPcs("inf", 21).toNumber() - idEffN - want5) > 1e-9) fails.push("EC5B：ID effPcs 应吃峰值加值");
+    if (Math.abs(sandbox.ADI_effPcs("inf", 11).toNumber() - ipbEffN2 - want5) > 1e-9) fails.push("EC5B：IPB effPcs 应吃峰值加值");
+    p.ec.challenges[22] = 0;
+    p.ec.peakIP = new Decimal(0);
+    // EC7C：TDMult ^0.1（挑战内）
+    p.ec.activeChallenge = null;
+    const tdN = sandbox.ADI_tdMult(1).toNumber();
+    p.ec.activeChallenge = 31;   // EC7
+    if (Math.abs(sandbox.ADI_tdMult(1).toNumber() - Math.pow(tdN, 0.1)) > 1e-6) fails.push("EC7C：TDMult 应 ^0.1");
+    p.ec.activeChallenge = null;
+    // EC7B：峰值 TsMult 奖励
+    p.ec.challenges[31] = 0;
+    if (!sandbox.ADI_ec7Reward().eq(1)) fails.push("EC7B：未完成时奖励应为 1");
+    p.ec.challenges[31] = 1;
+    p.ec.peakTsMult = new Decimal(100);
+    const want7 = Math.pow(8, Math.pow(2, 0.5) / 100);
+    if (Math.abs(sandbox.ADI_ec7Reward().toNumber() - want7) > 1e-9) fails.push("EC7B：奖励应为 8^((lg(峰值Ts))^0.5/100)");
+    p.ec.challenges[31] = 0;
+    p.ec.peakTsMult = new Decimal(1);
+    p.inf.buyables[21] = new Decimal(0);
+    p.inf.buyables[11] = new Decimal(0);
+  }
+
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
   const ic5PcsBase = { 11: sandbox.ADI_costPcs("a", 11).toNumber(), 31: sandbox.ADI_costPcs("a", 31).toNumber(),
     32: sandbox.ADI_costPcs("a", 32).toNumber(), 33: sandbox.ADI_costPcs("a", 33).toNumber(), 34: sandbox.ADI_costPcs("a", 34).toNumber() };

@@ -53,6 +53,7 @@ const ADI_SEL = {
 	aDb:      (L, id) => L === "a" && id === 32,
 	aG:       (L, id) => L === "a" && id === 33,
 	infIpb123:(L, id) => L === "inf" && id >= 11 && id <= 13,
+	infIpb:   (L, id) => L === "inf" && id >= 11 && id <= 14,   // IPB1.1–1.4（不含 ID）
 	infIpbId: (L, id) => L === "inf" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 28)), // IPB1.1–1.4 + ID1–ID8
 	infId123: (L, id) => L === "inf" && id >= 21 && id <= 23,
 	eTd123:   (L, id) => L === "e" && id >= 11 && id <= 13,
@@ -108,6 +109,8 @@ const ADI_EFF_ADDS = [
 	{ name: "ec4.dbEff", who: "aDb", op: "add", fn: () => ADI_ecBuyableReward(4, "peakDbPcs") },
 	{ name: "ec6.tbEff", who: "aTb", op: "add", fn: () => ADI_ecBuyableReward(6, "peakTbPcs") },
 	{ name: "ec8.gEff", who: "aG", op: "add", fn: () => ADI_ecBuyableReward(8, "peakGPcs") },
+	// EC5B：ID 与 IPB（1.1–1.4）的 effPcs +0.15×(lg(挑战内最高IP))^0.5
+	{ name: "ec5.idIpbEff", who: "infIpbId", op: "add", fn: () => ADI_ec5EffAdd() },
 ]
 
 const ADI_EFF_MULS = [
@@ -138,6 +141,8 @@ const ADI_EFF_MULS = [
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),
 		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
 	},
+	// EC5C：IPB（1.1–1.4）的 effPcs ×0.25（挑战内）
+	{ name: "ec5c.ipbEff", who: "infIpb", op: "mul", when: () => typeof ADI_ec === "function" && ADI_ec(5), fn: () => new Decimal(0.25) },
 ]
 
 const ADI_EFF_POWS = [

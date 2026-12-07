@@ -197,7 +197,11 @@ function ADI_ui_text_ec() {
 			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效数量 +挑战中最高主动购买 DB 数×0.1",
 			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效数量 +挑战中最高主动购买 TB 数×0.1",
 			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效数量 +挑战中最高主动购买 G 数×0.1",
-			"EC5/EC7/EC9–EC13：内容待 YG 给定",
+			"EC5C：最终 IDMult^0.25；IPB1.1–1.4 的 effPcs ×0.25",
+			"EC5B：ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5",
+			"EC7C：TDMult^0.1",
+			"EC7B：TDMult ×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)",
+			"EC9–EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'
 }
 

@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.24",
+	num: "0.3.25",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.25</h3><br>
+	EC5/EC7 实装：EC5C 最终 IDMult^0.25 + IPB1.1–1.4 effPcs×0.25；EC5B ID 与 IPB effPcs +0.15×(lg(峰值IP))^0.5；EC7C TDMult^0.1；EC7B TDMult×8^((lg(峰值Tickspeed最终倍率))^0.5/100)。EC9–EC13 待 YG。<br>
 	<h3>v0.3.23</h3><br>
 	EC3/4/6/8 实装：EC3C 连续层 5 资源计算加成时 ^0.05、连续点 root×0.75；EC3B 连续维度 Mult×(峰值CP)^0.1；EC4/6/8C DB/TB/G Basescale×20/10/20 且价格×3；EC4/6/8B 有效数量 +挑战中最高主动购买数×0.1。EC5/7/9–13 待 YG。<br>
 	<h3>v0.3.22</h3><br>
@@ -5482,6 +5484,7 @@ const ADI_SEL = {
 	aDb:      (L, id) => L === "a" && id === 32,
 	aG:       (L, id) => L === "a" && id === 33,
 	infIpb123:(L, id) => L === "inf" && id >= 11 && id <= 13,
+	infIpb:   (L, id) => L === "inf" && id >= 11 && id <= 14,   // IPB1.1–1.4（不含 ID）
 	infIpbId: (L, id) => L === "inf" && ((id >= 11 && id <= 14) || (id >= 21 && id <= 28)), // IPB1.1–1.4 + ID1–ID8
 	infId123: (L, id) => L === "inf" && id >= 21 && id <= 23,
 	eTd123:   (L, id) => L === "e" && id >= 11 && id <= 13,
@@ -5537,6 +5540,8 @@ const ADI_EFF_ADDS = [
 	{ name: "ec4.dbEff", who: "aDb", op: "add", fn: () => ADI_ecBuyableReward(4, "peakDbPcs") },
 	{ name: "ec6.tbEff", who: "aTb", op: "add", fn: () => ADI_ecBuyableReward(6, "peakTbPcs") },
 	{ name: "ec8.gEff", who: "aG", op: "add", fn: () => ADI_ecBuyableReward(8, "peakGPcs") },
+	// EC5B：ID 与 IPB（1.1–1.4）的 effPcs +0.15×(lg(挑战内最高IP))^0.5
+	{ name: "ec5.idIpbEff", who: "infIpbId", op: "add", fn: () => ADI_ec5EffAdd() },
 ]
 
 const ADI_EFF_MULS = [
@@ -5567,6 +5572,8 @@ const ADI_EFF_MULS = [
 		name: "nerf21.all", who: "all", op: "div", when: () => ADI_ngMilestone2(),
 		fn: () => new Decimal(1).add(ADI_ngPoints().times(0.025)),
 	},
+	// EC5C：IPB（1.1–1.4）的 effPcs ×0.25（挑战内）
+	{ name: "ec5c.ipbEff", who: "infIpb", op: "mul", when: () => typeof ADI_ec === "function" && ADI_ec(5), fn: () => new Decimal(0.25) },
 ]
 
 const ADI_EFF_POWS = [
@@ -5891,9 +5898,9 @@ const ADI_EC_INFO = {
 	12: { name: "EC2", desc: "强制献祭 DS；DSMult^0.25；所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)；不含对 DSMult 自身的加强）", reward: "DSMult^(1+0.003×挑战内最高A8D数量^0.5)" },
 	13: { name: "EC3", desc: "连续层 5 种资源计算加成时 ^0.05；连续点 = root^(root×0.75)", reward: "连续维度 Mult ×(挑战中最高连续点)^0.1" },
 	21: { name: "EC4", desc: "DB Basescale ×20 且价格 ×3", reward: "DB 有效数量 +挑战中最高主动购买 DB 数×0.1" },
-	22: { name: "EC5", desc: "Inf 相关限制（待 YG）", reward: "待 YG" },
+	22: { name: "EC5", desc: "IDMult^0.25；IPB effPcs ×0.25", reward: "ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5" },
 	23: { name: "EC6", desc: "TB Basescale ×10 且价格 ×3", reward: "TB 有效数量 +挑战中最高主动购买 TB 数×0.1" },
-	31: { name: "EC7", desc: "E 相关限制（待 YG）", reward: "待 YG" },
+	31: { name: "EC7", desc: "TDMult^0.1", reward: "TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)" },
 	32: { name: "EC8", desc: "G Basescale ×5 且价格 ×3", reward: "G 有效数量 +挑战中最高主动购买 G 数×0.1" },
 	33: { name: "EC9", desc: "直接列相关限制（待 YG）", reward: "待 YG" },
 	41: { name: "EC10", desc: "Rep 相关限制（待 YG）", reward: "待 YG" },
@@ -5939,6 +5946,14 @@ function ADI_ecTrackPeak() {
 		const cur = ADI_pcs("a", ADI_G_BUYABLE_ID)
 		if (!player.ec.peakGPcs || cur.gt(player.ec.peakGPcs)) player.ec.peakGPcs = cur
 	}
+	if (ADI_ec(5)) {
+		const cur = ADI_infPoints()
+		if (!player.ec.peakIP || cur.gt(player.ec.peakIP)) player.ec.peakIP = cur
+	}
+	if (ADI_ec(7)) {
+		const cur = ADI_tsMult()
+		if (!player.ec.peakTsMult || cur.gt(player.ec.peakTsMult)) player.ec.peakTsMult = cur
+	}
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
 function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(player.ec.peakA8D) : new Decimal(0) }
@@ -5972,6 +5987,20 @@ function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
 	return peak.times(0.1)
+}
+// EC5B：ID 与 IPB 的 effPcs +0.15×(lg(挑战内最高IP))^0.5
+function ADI_ec5EffAdd() {
+	if (!ADI_ecDone(5)) return new Decimal(0)
+	const peak = (player.ec && player.ec.peakIP) ? new Decimal(player.ec.peakIP) : new Decimal(0)
+	if (peak.lte(0)) return new Decimal(0)
+	return new Decimal(0.15).times(peak.log10().pow(0.5))
+}
+// EC7B：TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)
+function ADI_ec7Reward() {
+	if (!ADI_ecDone(7)) return new Decimal(1)
+	const peak = (player.ec && player.ec.peakTsMult) ? new Decimal(player.ec.peakTsMult) : new Decimal(1)
+	if (peak.lte(0)) return new Decimal(1)
+	return new Decimal(8).pow(peak.log10().pow(0.5).div(100))
 }
 // EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {
@@ -8250,6 +8279,7 @@ function ADI_idMult(i) {
 	v = v.times(ADI_euEffect(11))    // EU1.1
 	// IC1B：ID 倍率 × log10(Tickspeed 效果)；条件 = IC1 已完成 且 该 ID 的自动化开启
 	if (ADI_autoOwned(101) && ADI_autoActive(100 + i)) v = v.times(ADI_tsMult().log10())
+	if (typeof ADI_ec === "function" && ADI_ec(5)) v = v.pow(0.25)   // EC5C：最终 IDMult ^0.25
 	return v
 }
 
@@ -8932,6 +8962,8 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 function ADI_tdMult(i) {
 	let v = ADI_TD_INFO[i - 1].multpP.times(ADI_euEffect(22))
 	if (ADI_erHas(1, 25) && i <= 3) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.01)))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D；EC2C 乘→除、^x→^(1/x)
+	if (typeof ADI_ec === "function" && ADI_ec(7)) v = v.pow(0.1)   // EC7C：TDMult ^0.1
+	v = v.times(ADI_ec7Reward())   // EC7B：×(lg(挑战内最高Tickspeed))^0.5/100 的 8 次方
 	return v
 }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }
@@ -9362,7 +9394,11 @@ function ADI_ui_text_ec() {
 			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效数量 +挑战中最高主动购买 DB 数×0.1",
 			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效数量 +挑战中最高主动购买 TB 数×0.1",
 			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效数量 +挑战中最高主动购买 G 数×0.1",
-			"EC5/EC7/EC9–EC13：内容待 YG 给定",
+			"EC5C：最终 IDMult^0.25；IPB1.1–1.4 的 effPcs ×0.25",
+			"EC5B：ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5",
+			"EC7C：TDMult^0.1",
+			"EC7B：TDMult ×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)",
+			"EC9–EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'
 }
 
@@ -11200,6 +11236,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 				peakDbPcs: new Decimal(0), // EC4B：主动购买 DB 数峰值
 				peakTbPcs: new Decimal(0), // EC6B：主动购买 TB 数峰值
 				peakGPcs: new Decimal(0),  // EC8B：主动购买 G 数峰值
+				peakIP: new Decimal(0),    // EC5B：IP 峰值
+				peakTsMult: new Decimal(1),// EC7B：Tickspeed 最终倍率峰值
 			}
 			return { unlocked: true }
 		},

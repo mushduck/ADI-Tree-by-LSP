@@ -191,9 +191,9 @@ const ADI_EC_INFO = {
 	12: { name: "EC2", desc: "强制献祭 DS；DSMult^0.25；所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)；不含对 DSMult 自身的加强）", reward: "DSMult^(1+0.003×挑战内最高A8D数量^0.5)" },
 	13: { name: "EC3", desc: "连续层 5 种资源计算加成时 ^0.05；连续点 = root^(root×0.75)", reward: "连续维度 Mult ×(挑战中最高连续点)^0.1" },
 	21: { name: "EC4", desc: "DB Basescale ×20 且价格 ×3", reward: "DB 有效数量 +挑战中最高主动购买 DB 数×0.1" },
-	22: { name: "EC5", desc: "Inf 相关限制（待 YG）", reward: "待 YG" },
+	22: { name: "EC5", desc: "IDMult^0.25；IPB effPcs ×0.25", reward: "ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5" },
 	23: { name: "EC6", desc: "TB Basescale ×10 且价格 ×3", reward: "TB 有效数量 +挑战中最高主动购买 TB 数×0.1" },
-	31: { name: "EC7", desc: "E 相关限制（待 YG）", reward: "待 YG" },
+	31: { name: "EC7", desc: "TDMult^0.1", reward: "TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)" },
 	32: { name: "EC8", desc: "G Basescale ×5 且价格 ×3", reward: "G 有效数量 +挑战中最高主动购买 G 数×0.1" },
 	33: { name: "EC9", desc: "直接列相关限制（待 YG）", reward: "待 YG" },
 	41: { name: "EC10", desc: "Rep 相关限制（待 YG）", reward: "待 YG" },
@@ -239,6 +239,14 @@ function ADI_ecTrackPeak() {
 		const cur = ADI_pcs("a", ADI_G_BUYABLE_ID)
 		if (!player.ec.peakGPcs || cur.gt(player.ec.peakGPcs)) player.ec.peakGPcs = cur
 	}
+	if (ADI_ec(5)) {
+		const cur = ADI_infPoints()
+		if (!player.ec.peakIP || cur.gt(player.ec.peakIP)) player.ec.peakIP = cur
+	}
+	if (ADI_ec(7)) {
+		const cur = ADI_tsMult()
+		if (!player.ec.peakTsMult || cur.gt(player.ec.peakTsMult)) player.ec.peakTsMult = cur
+	}
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
 function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(player.ec.peakA8D) : new Decimal(0) }
@@ -272,6 +280,20 @@ function ADI_ecBuyableReward(id, peakKey) {
 	if (!ADI_ecDone(id)) return new Decimal(0)
 	const peak = (player.ec && player.ec[peakKey]) ? new Decimal(player.ec[peakKey]) : new Decimal(0)
 	return peak.times(0.1)
+}
+// EC5B：ID 与 IPB 的 effPcs +0.15×(lg(挑战内最高IP))^0.5
+function ADI_ec5EffAdd() {
+	if (!ADI_ecDone(5)) return new Decimal(0)
+	const peak = (player.ec && player.ec.peakIP) ? new Decimal(player.ec.peakIP) : new Decimal(0)
+	if (peak.lte(0)) return new Decimal(0)
+	return new Decimal(0.15).times(peak.log10().pow(0.5))
+}
+// EC7B：TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)
+function ADI_ec7Reward() {
+	if (!ADI_ecDone(7)) return new Decimal(1)
+	const peak = (player.ec && player.ec.peakTsMult) ? new Decimal(player.ec.peakTsMult) : new Decimal(1)
+	if (peak.lte(0)) return new Decimal(1)
+	return new Decimal(8).pow(peak.log10().pow(0.5).div(100))
 }
 // EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {

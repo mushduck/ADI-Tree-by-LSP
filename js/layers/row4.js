@@ -492,6 +492,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 				peakDbPcs: new Decimal(0), // EC4B：主动购买 DB 数峰值
 				peakTbPcs: new Decimal(0), // EC6B：主动购买 TB 数峰值
 				peakGPcs: new Decimal(0),  // EC8B：主动购买 G 数峰值
+				peakIP: new Decimal(0),    // EC5B：IP 峰值
+				peakTsMult: new Decimal(1),// EC7B：Tickspeed 最终倍率峰值
 			}
 			return { unlocked: true }
 		},

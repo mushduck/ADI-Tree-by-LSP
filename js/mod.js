@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.24",
+	num: "0.3.25",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.25</h3><br>
+	EC5/EC7 实装：EC5C 最终 IDMult^0.25 + IPB1.1–1.4 effPcs×0.25；EC5B ID 与 IPB effPcs +0.15×(lg(峰值IP))^0.5；EC7C TDMult^0.1；EC7B TDMult×8^((lg(峰值Tickspeed最终倍率))^0.5/100)。EC9–EC13 待 YG。<br>
 	<h3>v0.3.23</h3><br>
 	EC3/4/6/8 实装：EC3C 连续层 5 资源计算加成时 ^0.05、连续点 root×0.75；EC3B 连续维度 Mult×(峰值CP)^0.1；EC4/6/8C DB/TB/G Basescale×20/10/20 且价格×3；EC4/6/8B 有效数量 +挑战中最高主动购买数×0.1。EC5/7/9–13 待 YG。<br>
 	<h3>v0.3.22</h3><br>
