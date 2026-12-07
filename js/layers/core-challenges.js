@@ -464,7 +464,8 @@ function ADI_dltDt() {
 function ADI_dltPeakDt() {
 	return (player.dlt && player.dlt.peakDt !== undefined) ? new Decimal(player.dlt.peakDt) : new Decimal(0)
 }
-function ADI_dltEff(id) { return getBuyableAmount("dlt", id) || new Decimal(0) }
+// 效果读 effPcs（四类数量口径：效果只认有效购买数）；dlt 目前没有 effPcs 加成规则，数值与 pcs 相同
+function ADI_dltEff(id) { return ADI_effPcs("dlt", id) }
 // 三个 DltB 的 cost：costPcs = ADI_costPcs("dlt", id)
 function ADI_dltCost(id) {
 	const pcs = ADI_costPcs("dlt", id)

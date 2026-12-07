@@ -39,11 +39,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.33",
+	num: "0.3.34",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.34</h3><br>
+	DltB 效果改读 effPcs（原 getBuyableAmount=pcs，数值不变，符合四类数量口径）；sim 补 3 条 Dlt 断言（dt=0 时 U1.1/U2.2 必须 ×1、ADI_dltEff 读 effPcs）+ 自测清单补 EC/Dlt；GAME-MECHANICS §7.2 的 DP 存档字段改正（points→dp，points 现已改存 dt）。<br>
+	<br>
+	<h3>v0.3.33</h3><br>
 	<h3>v0.3.33</h3><br>
 	UI：时间膨胀挑战卡介绍移到主页显示（卡片压矮后文字被裁，卡片只留标题+Start按钮）<br>
 	<h3>v0.3.32</h3><br>

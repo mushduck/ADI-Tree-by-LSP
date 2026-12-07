@@ -2151,6 +2151,16 @@ if (gameLayers.length === 0) {
     if (Math.abs(gEffWith - gEffWithout - gWant) > Math.abs(gWant) * 1e-6) fails.push("DltB1.3：星系 effPcs 应吃到峰值 dt 加值");
     // 价格公式
     if (sandbox.ADI_dltCost(11).lte(0) || sandbox.ADI_dltCost(12).lte(0) || sandbox.ADI_dltCost(13).lte(0)) fails.push("DltB：价格应 >0");
+    // dt = 0 时 U1.1 / U2.2 必须 ×1：否则退出膨胀后 ADMult / IPgain 会被乘成 0（永久死档）
+    p.dlt.upgrades.push(11, 22);
+    p.dlt.points = new Decimal(0);
+    if (!sandbox.ADI_dltU11Mult().eq(1)) fails.push("DltU1.1：dt=0 时应 ×1（不能把 ADMult 乘成 0）");
+    if (!sandbox.ADI_dltU22Mult().eq(1)) fails.push("DltU2.2：dt=0 时应 ×1（不能把 IPgain 乘成 0）");
+    p.dlt.upgrades.length = 0;
+    // 口径：DltB 的效果读 effPcs（目前没有 dlt 的 effPcs 加成规则，两者相等）
+    p.dlt.buyables[11] = new Decimal(7);
+    if (!sandbox.ADI_dltEff(11).eq(sandbox.ADI_effPcs("dlt", 11))) fails.push("Dlt：ADI_dltEff 应读 effPcs 而不是 pcs");
+    p.dlt.buyables[11] = new Decimal(0);
     p.dlt.activeChallenge = null;
     p.dlt.buyables[11] = new Decimal(0); p.dlt.buyables[12] = new Decimal(0); p.dlt.buyables[13] = new Decimal(0);
     p.dlt.points = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.dp = new Decimal(0);
@@ -3554,7 +3564,7 @@ if (gameLayers.length === 0) {
     p.points = snapPoints; p.ctn.points = snapCtn; p.rep.points = snapRep;
   }
 
-  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 永恒 E / 普通挑战 C1–C13 / 连续挑战 CC1–CC5）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
+  console.log("机制自测（数量口径 / 维度链 / 价格 / 倍率 / Tkspd / 献祭 / 提升 / 星系 / TB / 永久升级 / 新游戏 NG / 无限 / 无限维度 ID / 无限升级 IPB / 无限升级 IU / 连续 Ctn / 永恒 E / 永恒挑战 EC1–EC11 / 时间膨胀 Dlt+DltB+DltU / 普通挑战 C1–C13 / 连续挑战 CC1–CC5）：" + (fails.length ? "失败：" + fails.join("；") : "通过"));
   // 断言失败必须让门变红：以前只打印、不设退出码，CI 全绿但测试是红的
   if (fails.length) process.exitCode = 1;
 }
