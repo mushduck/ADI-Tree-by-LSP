@@ -487,7 +487,7 @@ function ADI_ui_text_ic() {
 			"　　　DB effpcs ×星系effpcs",
 			"IC7B：自动 I7D；Power 指数 +0.5",
 			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
-			"IC8B：自动 I8D；Rep 不被无限重置",
+			"IC8B：自动 I8D；复制品的保留级别提升到无限(I6)",
 		].join("\n") +
 		'</pre></div>'
 }

@@ -22,7 +22,7 @@ const ADI_IC_INFO = {
 	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
 	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=50；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
 	31: { name: "IC7", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I7D；Infinity Power 效果 +0.5" },
-	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I8D；复制器不被无限重置" },
+	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I8D；复制品的保留级别提升到无限(I6)" },
 }
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }

@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.55",
+	num: "0.3.56",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.56</h3><br>
+	QQ: 226885014 移到顶端反物质/每秒产量下方（走引擎原生 displayThings，反物质层主页不再重复显示）；IC8B 奖励文案改为「复制品的保留级别提升到无限(I6)」（挑战卡/说明页/规则文档同步，机制不变）。<br>
 	<h3>v0.3.55</h3><br>
 	所有挑战进出直接复用所属级别的重置内容：C/IC 走 I 级（连 Rep / ID 数量 / AM 免费标记一起清）、CC 走 G 级、EC/Dlt 走 E 级（含时间碎片）；不给 IP/EP/次数。ER 预设按钮的 E 级重置同步清碎片。<br>
 	<h3>v0.3.54</h3><br>
@@ -5464,7 +5466,8 @@ function addedPlayerData() {
 	}
 }
 
-var displayThings = []
+// 引擎 overlay-head 原生钩子：渲染在顶端反物质/每秒产量下方
+var displayThings = ["QQ: 226885014"]
 
 function isEndgame() {
 	return false
@@ -5812,7 +5815,7 @@ const ADI_IC_INFO = {
 	22: { name: "IC5", desc: "DB / TB / G 的价格 pcs ×1.5", reward: "自动 I5D；DB/TB/G 的效果 pcs ×1.05" },
 	23: { name: "IC6", desc: "复制品两个升级的效果 pcs=50；Rep 效果改为降低 IDMult", reward: "自动 I6D；复制速度 ×(Tickspeed 有效数量^0.25)" },
 	31: { name: "IC7", desc: "无限力量效果指数 ×0；星系效果数量 ×0.3；DB 效果数量 ×星系效果数量", reward: "自动 I7D；Infinity Power 效果 +0.5" },
-	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I8D；复制器不被无限重置" },
+	32: { name: "IC8", desc: "Infinity Power 指数 ÷5（^0.5）；ADMult ×Replicanti^0.5", reward: "自动 I8D；复制品的保留级别提升到无限(I6)" },
 }
 function ADI_icId(n) { return ADI_IC_IDS[n - 1] }
 function ADI_ic(n) { return inChallenge("ic", ADI_icId(n)) }
@@ -10110,7 +10113,7 @@ function ADI_ui_text_ic() {
 			"　　　DB effpcs ×星系effpcs",
 			"IC7B：自动 I7D；Power 指数 +0.5",
 			"IC8C：Power 指数 ÷5、ADMult × Rep^0.5",
-			"IC8B：自动 I8D；Rep 不被无限重置",
+			"IC8B：自动 I8D；复制品的保留级别提升到无限(I6)",
 		].join("\n") +
 		'</pre></div>'
 }
@@ -10656,7 +10659,6 @@ addLayer("a", {
 					const color = layers.a.color   // 本层级颜色（#8fd97a 浅绿）
 					return '<div class="side-note">' +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + format(player.points) + "</b> 反物质<br>" +
-						"QQ: 226885014<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒" +
 						// 只有开了测试倍速才显示，平时不占地方
 						(ADI_devSpeed() !== 1 ? "<br><b>测试倍速：×" + format(ADI_devSpeed()) + "</b>" : "") +

@@ -185,7 +185,6 @@ addLayer("a", {
 					const color = layers.a.color   // 本层级颜色（#8fd97a 浅绿）
 					return '<div class="side-note">' +
 						"你拥有 <b style=\"color:" + color + ";font-size:1.6em\">" + format(player.points) + "</b> 反物质<br>" +
-						"QQ: 226885014<br>" +
 						"每秒产量：" + format(getPointGen()) + " / 秒" +
 						// 只有开了测试倍速才显示，平时不占地方
 						(ADI_devSpeed() !== 1 ? "<br><b>测试倍速：×" + format(ADI_devSpeed()) + "</b>" : "") +

@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.55",
+	num: "0.3.56",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.56</h3><br>
+	QQ: 226885014 移到顶端反物质/每秒产量下方（走引擎原生 displayThings，反物质层主页不再重复显示）；IC8B 奖励文案改为「复制品的保留级别提升到无限(I6)」（挑战卡/说明页/规则文档同步，机制不变）。<br>
 	<h3>v0.3.55</h3><br>
 	所有挑战进出直接复用所属级别的重置内容：C/IC 走 I 级（连 Rep / ID 数量 / AM 免费标记一起清）、CC 走 G 级、EC/Dlt 走 E 级（含时间碎片）；不给 IP/EP/次数。ER 预设按钮的 E 级重置同步清碎片。<br>
 	<h3>v0.3.54</h3><br>
@@ -734,7 +736,8 @@ function addedPlayerData() {
 	}
 }
 
-var displayThings = []
+// 引擎 overlay-head 原生钩子：渲染在顶端反物质/每秒产量下方
+var displayThings = ["QQ: 226885014"]
 
 function isEndgame() {
 	return false
