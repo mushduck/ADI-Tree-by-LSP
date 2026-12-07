@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.47",
+	num: "0.3.48",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.48</h3><br>
+	I6D/I7D/I8D Startcost 改为 1e90 / 1e120 / 1e180（原 1e100 / 1e150 / 1e240；公式 / UI / 文档 / sim 断言同步）。<br>
 	<h3>v0.3.47</h3><br>
 	TD 倍率口径修正：MultpP^effPcs × EU2.2（指数只取主动购买的有效购买数，链式产出不进指数；effPcs=0 时倍率=1）。<br>
 	<h3>v0.3.46</h3><br>
@@ -8585,9 +8587,9 @@ const ADI_ID_DIMS = [
 	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e16"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(30) },
 	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e25"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(100) },
 	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e40"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(400) },
-	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e100"), Basecost: new Decimal("1e16"),  Basescale: new Decimal("2.5e3") },
-	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e150"), Basecost: new Decimal("1e24"),  Basescale: new Decimal("4e4") },
-	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e240"), Basecost: new Decimal("1e30"),  Basescale: new Decimal("1e6") },
+	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal("2.5e3") },
+	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal("4e4") },
+	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal("1e6") },
 ]
 
 function ADI_idCostAt(n) {
@@ -10018,8 +10020,8 @@ function ADI_ui_text_inf() {
 			"各 ID Startcost / Basecost / Basescale：",
 			"ID1 1e8 / 1e3 / 4　　ID2 1e11 / 2e4 / 10",
 			"ID3 1e16 / 1e6 / 30　ID4 1e25 / 1e8 / 100",
-			"ID5 1e40 / 3e12 / 400　ID6 1e100 / 1e16 / 2.5e3",
-			"ID7 1e150 / 1e24 / 4e4　ID8 1e240 / 1e30 / 1e6",
+			"ID5 1e40 / 3e12 / 400　ID6 1e90 / 1e16 / 2.5e3",
+			"ID7 1e120 / 1e24 / 4e4　ID8 1e180 / 1e30 / 1e6",
 			"各 ID 原本 MultpP（Nerf2.4 前）：15 / 20 / 25 / 30 / 35 / 40 / 45 / 50（NG2 后 ÷2.5）",
 			"IDcost = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)",
 			"IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",

@@ -151,9 +151,9 @@
     { mult: 25, start: "1e16",  base: "1e6",  scale: 30 },
     { mult: 30, start: "1e25",  base: "1e8",  scale: 100 },
     { mult: 35, start: "1e40",  base: "3e12", scale: 400 },
-    { mult: 40, start: "1e100", base: "1e16", scale: "2.5e3" },
-    { mult: 45, start: "1e150", base: "1e24", scale: "4e4" },
-    { mult: 50, start: "1e240", base: "1e30", scale: "1e6" },
+    { mult: 40, start: "1e90",  base: "1e16", scale: "2.5e3" },
+    { mult: 45, start: "1e120", base: "1e24", scale: "4e4" },
+    { mult: 50, start: "1e180", base: "1e30", scale: "1e6" },
   ];
   for (let i = 1; i <= 8; i++) {
     const t = ID_TABLE[i - 1];

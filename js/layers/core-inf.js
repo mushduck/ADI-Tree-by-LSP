@@ -70,9 +70,9 @@ const ADI_ID_DIMS = [
 	{ n: 3, id: 23, MultpP: new Decimal(25), Startcost: new Decimal("1e16"),  Basecost: new Decimal("1e6"),   Basescale: new Decimal(30) },
 	{ n: 4, id: 24, MultpP: new Decimal(30), Startcost: new Decimal("1e25"),  Basecost: new Decimal("1e8"),   Basescale: new Decimal(100) },
 	{ n: 5, id: 25, MultpP: new Decimal(35), Startcost: new Decimal("1e40"),  Basecost: new Decimal("3e12"),  Basescale: new Decimal(400) },
-	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e100"), Basecost: new Decimal("1e16"),  Basescale: new Decimal("2.5e3") },
-	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e150"), Basecost: new Decimal("1e24"),  Basescale: new Decimal("4e4") },
-	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e240"), Basecost: new Decimal("1e30"),  Basescale: new Decimal("1e6") },
+	{ n: 6, id: 26, MultpP: new Decimal(40), Startcost: new Decimal("1e90"),  Basecost: new Decimal("1e16"),  Basescale: new Decimal("2.5e3") },
+	{ n: 7, id: 27, MultpP: new Decimal(45), Startcost: new Decimal("1e120"), Basecost: new Decimal("1e24"),  Basescale: new Decimal("4e4") },
+	{ n: 8, id: 28, MultpP: new Decimal(50), Startcost: new Decimal("1e180"), Basecost: new Decimal("1e30"),  Basescale: new Decimal("1e6") },
 ]
 
 function ADI_idCostAt(n) {
