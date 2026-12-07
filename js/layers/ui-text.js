@@ -174,6 +174,7 @@ function ADI_ui_text_er() {
 			"1.4 价11 TB系数+0.5/+1；1.5 价14 G Basecost−0.5；1.6 价16 复制速度×8",
 			"递增项 = 已购ER数×(0.5+0.02×已购ER数)，标价不含递增；购买时两笔合计从 ET 扣",
 			"主页「重置永恒研究」按钮：清空当前场景 ER 并返还 ET，同时执行一次无收益永恒（清 I 及以下，不给 EP / 不涨次数）",
+			"永恒时：ER 恢复到基础预设（不随永恒清空），时间碎片清零",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
 			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
 			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",

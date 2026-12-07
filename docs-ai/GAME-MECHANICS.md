@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.45）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.46）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -259,6 +259,8 @@
 - **ET 购买项**：ER 主页上方 4 buyable，各消耗 AM/IP/CP/EP 买 1 ET；价格用 `costPcs`：AM `1e((25600+1600×costPcs)×costPcs)`、IP `1e((80+4×costPcs)×costPcs)`、CP `1e((32+costPcs)×costPcs)`、EP `(4+costPcs)^(costPcs^1.5)`。主页有纵横滚动条，手机端可拖动。
 - **ER 场景预设（后台，不展示给玩家）**：`player.er.presets` 按场景 key 存一套 ER 清单 `{t1, t2, spent}`（`t1`/`t2` = 两表已购 id 数组，`spent` = 该场景已花费 ET）。场景 key 由 `ADI_erSceneKey()` 判定，**Dlt > 当前 EC(ec1..ec11) > none**，优先级固定（Dlt 与 EC 可同时存在时算 Dlt）。`player.er.curScene` 记当前场景 key。
   - **生命周期**：切场景时 `ADI_erPresetSync()`（ER 层每 tick 调）先存旧场景快照、再载新场景预设（新场景首次为空）；买 ER 时 `ADI_erBuyResearch()` 调 `ADI_erPresetSave()` 即写入当前场景；**只有玩家点重置才清空**该场景预设——引擎的 E / EC / Dlt 自动重置不改预设。首次 sync（含老存档迁移）把当前 ER 状态作为当前场景基线、不清空。NG 会随 `player.er` 一起全清。
+  - **加载时 ET 不足**（YG 2026-12-07）：`ADI_erPresetApply()` 不再直接恢复清单+花费，而是清空当前 ER 后按**节点标价（不含递增项，`ADI_erNodeBase`）从便宜到贵**依次购买；实际扣费仍用 `ADI_erNodeCost()`（标价+随已购数增长的递增项），ET 不够的跳过。因此恢复后 `spent` 可能 ≠ 预设记录的 `spent`（递增项随当前已购数变化）。
+  - **E 重置不清 ER**（YG 2026-12-07）：`ADI_onEternityPrestige()` 在重置链后把 ER 恢复到 **none 基础预设**（走 `ADI_erPresetApply()`），并设 `skipPresetSaveOnce` 防止下一 tick 把恢复的 none ER 误写进当前场景预设；其他场景预设不变。时间碎片 `player.e.shards` 在永恒时清零。
   - **重置按钮**（ER 主页 clickable id=11，「重置永恒研究」）：`ADI_erResetPreset()` 清空当前场景 ER + ET 花费（`player.er.points=0`，即返还 ET）、清空该场景预设，并执行一次 **E 级重置链**（`ADI_ecReset()`：清 I 及以下 a/ctn/cc/inf/rep/ic/ch），但**不给 EP、不涨永恒次数、不结算 Dlt DP**；其他场景预设不受影响。
 - **永恒升级 EU**（E 主页，单位 EP）：EU1.1 `CD/ID/CP/IP 倍率 ×lg(100+当前EP)^2`（2）；EU1.2 `EPgain×(1+永恒次数)^2`（8）；EU1.3 `可用IP买A8D，pcs倍率1`（1e14）；EU2.1 `永恒次数获取×lg(100+无限次数)`（32768）；EU2.2 `TD倍率×游玩时间(h)×永恒次数`（1e8）；EU2.3 `Inf Buyable pcs +(lg(100+EP))^0.75`（1e25）。
 - **永恒购买项 EB**（E 主页花 EP，效果用 effPcs、价格用 costPcs）：EB1.1 `EPgain×3^(effPcs^0.9)`，价格 `32^costPcs`；EB1.2 `IPB1.3底数+0.05×effPcs^0.5`，价格 `10^(costPcs²)`；EB1.3 `Time Shards 效果系数×(1+0.05×effPcs)`，价格 `10^(3×costPcs+2^(costPcs/10))`。

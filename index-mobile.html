@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.45",
+	num: "0.3.46",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.46</h3><br>
+	永恒(E)重置：ER 不再清空，恢复到 none 基础预设；时间碎片清零。ER 预设加载时 ET 不足则按节点标价从便宜到贵依次购买（实际扣费仍含递增项）。<br>
 	<h3>v0.3.45</h3><br>
 	TD 倍率改为 MultpP^数量 × EU2.2（数量 = ADI_tdAmt 含链式产出；数量 0 时倍率 = 1，修复原 MultpP 常数乘数导致 0 个仍有 3–10 倍）。<br>
 	<h3>v0.3.44</h3><br>
@@ -6190,9 +6192,30 @@ function ADI_erPresetSnapshot() {
 }
 function ADI_erPresetApply(snap) {
 	if (!snap) return
-	player.ert1.upgrades = snap.t1.slice()
-	player.ert2.upgrades = snap.t2.slice()
-	player.er.points = new Decimal(snap.spent)
+	// YG 2026-12-07：ET 不足时按「节点标价（不含递增项）」从便宜到贵依次购买；
+	// 实际扣费仍用 ADI_erNodeCost（标价+递增项，随已购数动态变化），买不起的跳过。
+	player.ert1.upgrades = []
+	player.ert2.upgrades = []
+	const list = []
+	for (const id of (snap.t1 || [])) {
+		const base = ADI_erNodeBase("ert1", Number(id))
+		if (base !== undefined) list.push({ t: "ert1", id: Number(id), base: new Decimal(base) })
+	}
+	for (const id of (snap.t2 || [])) {
+		const base = ADI_erNodeBase("ert2", Number(id))
+		if (base !== undefined) list.push({ t: "ert2", id: Number(id), base: new Decimal(base) })
+	}
+	list.sort(function (a, b) { return a.base.cmp(b.base) })
+	const total = ADI_eternityTheorems()
+	let spent = new Decimal(0)
+	for (const it of list) {
+		const cost = ADI_erNodeCost(it.t, it.id)
+		if (cost === null) continue
+		if (total.sub(spent).lt(cost)) continue
+		player[it.t].upgrades.push(it.id)
+		spent = spent.add(cost)
+	}
+	player.er.points = spent
 	needCanvasUpdate = true
 }
 // 买 ER 后调用：把当前 ER 状态写进当前场景预设
@@ -6215,7 +6238,11 @@ function ADI_erPresetSync() {
 		if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetSnapshot()
 		return
 	}
-	if (prev === key) { ADI_erPresetSave(); return }
+	if (prev === key) {
+		// E 重置恢复 none 预设后首次同场景 tick 跳过存档：避免把恢复的 none ER 误写进当前场景预设
+		if (player.er.skipPresetSaveOnce) { player.er.skipPresetSaveOnce = false; return }
+		ADI_erPresetSave(); return
+	}
 	// 场景切换：存旧场景 → 载新场景（新场景首次为空预设）
 	player.er.presets[prev] = ADI_erPresetSnapshot()
 	player.er.curScene = key
@@ -9492,6 +9519,14 @@ function ADI_onEternityPrestige() {
 	updateBuyableTemp("a")
 
 	player.e.times = oldTimes.add(timesGain)
+	// YG 2026-12-07：ER 不随 E 重置清空——恢复到 none 基础预设（清单+花费按当前 ET 重买）
+	if (player.er && typeof ADI_erPresetApply === "function") {
+		const base = (player.er.presets && player.er.presets["none"]) ? player.er.presets["none"] : { t1: [], t2: [], spent: new Decimal(0) }
+		ADI_erPresetApply(base)
+		player.er.skipPresetSaveOnce = true
+	}
+	// YG 2026-12-07：永恒时重置时间碎片
+	player.e.shards = new Decimal(0)
 }
 
 </script>
@@ -9729,6 +9764,7 @@ function ADI_ui_text_er() {
 			"1.4 价11 TB系数+0.5/+1；1.5 价14 G Basecost−0.5；1.6 价16 复制速度×8",
 			"递增项 = 已购ER数×(0.5+0.02×已购ER数)，标价不含递增；购买时两笔合计从 ET 扣",
 			"主页「重置永恒研究」按钮：清空当前场景 ER 并返还 ET，同时执行一次无收益永恒（清 I 及以下，不给 EP / 不涨次数）",
+			"永恒时：ER 恢复到基础预设（不随永恒清空），时间碎片清零",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
 			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
 			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",

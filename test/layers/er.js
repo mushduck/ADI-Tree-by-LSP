@@ -614,3 +614,37 @@
     p.e.times = snap.eTimes; p.e.points = snap.ePoints;
     p.a.buyables[11] = snap.aBuy11; p.timePlayed = snap.playTime;
   }
+
+  // YG 2026-12-07：E 重置 ER 恢复 none 预设 + 清碎片；ET 不足按标价从便宜买
+  {
+    var es = { presets: p.er.presets, cur: p.er.curScene, t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(),
+      spent: p.er.points, et: p.er.buyables[11], shards: p.e.shards, times: p.e.times, ep: p.e.points,
+      ec: p.ec.activeChallenge, dlt: p.dlt.activeChallenge };
+    p.er.presets = { none: { t1: [11, 12], t2: [], spent: new Decimal(5) } };
+    p.ert1.upgrades = [21]; p.ert2.upgrades = [];
+    p.er.buyables[11] = new Decimal(10); p.er.points = new Decimal(5);
+    p.e.shards = new Decimal(100);
+    p.ec.activeChallenge = null; p.dlt.activeChallenge = null;
+    sandbox.ADI_onEternityPrestige();
+    if (p.ert1.upgrades.indexOf(11) < 0 || p.ert1.upgrades.indexOf(12) < 0 || p.ert1.upgrades.indexOf(21) >= 0)
+      fails.push("E 重置：ER 应恢复 none 预设 [11,12]，实为 " + p.ert1.upgrades);
+    if (!p.e.shards.eq(0)) fails.push("E 重置：时间碎片应清零，实为 " + p.e.shards.toString());
+    if (!p.er.skipPresetSaveOnce) fails.push("E 重置：应设置 skipPresetSaveOnce 防覆盖当前场景预设");
+    p.er.presets = es.presets; p.er.curScene = es.cur; p.ert1.upgrades = es.t1; p.ert2.upgrades = es.t2;
+    p.er.points = es.spent; p.er.buyables[11] = es.et; p.e.shards = es.shards;
+    p.e.times = es.times; p.e.points = es.ep; p.ec.activeChallenge = es.ec; p.dlt.activeChallenge = es.dlt;
+  }
+  {
+    var ls = { t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(), spent: p.er.points,
+      et: p.er.buyables[11], ec: p.ec.activeChallenge, dlt: p.dlt.activeChallenge, cur: p.er.curScene, presets: p.er.presets };
+    p.er.presets = { ec1: { t1: [15, 12, 11], t2: [], spent: new Decimal(21) } };
+    p.er.buyables[11] = new Decimal(3);   // ET 总量 3，只够买标价 1 的 ER1.1
+    p.ec.activeChallenge = sandbox.ADI_ecId(1); p.dlt.activeChallenge = null;
+    p.er.curScene = "none"; p.ert1.upgrades = []; p.ert2.upgrades = [];
+    sandbox.ADI_erPresetSync();
+    if (p.ert1.upgrades.length !== 1 || p.ert1.upgrades[0] !== 11)
+      fails.push("ET=3 加载预设应只买最便宜的 11（标价1），实为 " + p.ert1.upgrades);
+    if (!p.er.points.eq(1)) fails.push("ET=3 加载预设 ET 花费应为 1，实为 " + p.er.points.toString());
+    p.ert1.upgrades = ls.t1; p.ert2.upgrades = ls.t2; p.er.points = ls.spent; p.er.buyables[11] = ls.et;
+    p.ec.activeChallenge = ls.ec; p.dlt.activeChallenge = ls.dlt; p.er.curScene = ls.cur; p.er.presets = ls.presets;
+  }

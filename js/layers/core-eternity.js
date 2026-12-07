@@ -295,4 +295,12 @@ function ADI_onEternityPrestige() {
 	updateBuyableTemp("a")
 
 	player.e.times = oldTimes.add(timesGain)
+	// YG 2026-12-07：ER 不随 E 重置清空——恢复到 none 基础预设（清单+花费按当前 ET 重买）
+	if (player.er && typeof ADI_erPresetApply === "function") {
+		const base = (player.er.presets && player.er.presets["none"]) ? player.er.presets["none"] : { t1: [], t2: [], spent: new Decimal(0) }
+		ADI_erPresetApply(base)
+		player.er.skipPresetSaveOnce = true
+	}
+	// YG 2026-12-07：永恒时重置时间碎片
+	player.e.shards = new Decimal(0)
 }

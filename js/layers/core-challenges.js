@@ -420,9 +420,30 @@ function ADI_erPresetSnapshot() {
 }
 function ADI_erPresetApply(snap) {
 	if (!snap) return
-	player.ert1.upgrades = snap.t1.slice()
-	player.ert2.upgrades = snap.t2.slice()
-	player.er.points = new Decimal(snap.spent)
+	// YG 2026-12-07：ET 不足时按「节点标价（不含递增项）」从便宜到贵依次购买；
+	// 实际扣费仍用 ADI_erNodeCost（标价+递增项，随已购数动态变化），买不起的跳过。
+	player.ert1.upgrades = []
+	player.ert2.upgrades = []
+	const list = []
+	for (const id of (snap.t1 || [])) {
+		const base = ADI_erNodeBase("ert1", Number(id))
+		if (base !== undefined) list.push({ t: "ert1", id: Number(id), base: new Decimal(base) })
+	}
+	for (const id of (snap.t2 || [])) {
+		const base = ADI_erNodeBase("ert2", Number(id))
+		if (base !== undefined) list.push({ t: "ert2", id: Number(id), base: new Decimal(base) })
+	}
+	list.sort(function (a, b) { return a.base.cmp(b.base) })
+	const total = ADI_eternityTheorems()
+	let spent = new Decimal(0)
+	for (const it of list) {
+		const cost = ADI_erNodeCost(it.t, it.id)
+		if (cost === null) continue
+		if (total.sub(spent).lt(cost)) continue
+		player[it.t].upgrades.push(it.id)
+		spent = spent.add(cost)
+	}
+	player.er.points = spent
 	needCanvasUpdate = true
 }
 // 买 ER 后调用：把当前 ER 状态写进当前场景预设
@@ -445,7 +466,11 @@ function ADI_erPresetSync() {
 		if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetSnapshot()
 		return
 	}
-	if (prev === key) { ADI_erPresetSave(); return }
+	if (prev === key) {
+		// E 重置恢复 none 预设后首次同场景 tick 跳过存档：避免把恢复的 none ER 误写进当前场景预设
+		if (player.er.skipPresetSaveOnce) { player.er.skipPresetSaveOnce = false; return }
+		ADI_erPresetSave(); return
+	}
 	// 场景切换：存旧场景 → 载新场景（新场景首次为空预设）
 	player.er.presets[prev] = ADI_erPresetSnapshot()
 	player.er.curScene = key
