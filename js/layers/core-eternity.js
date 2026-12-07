@@ -115,10 +115,11 @@ function ADI_etBuy(i) {
 }
 function ADI_tdProdAmt(i) { return (player.e && player.e["tdProd" + i]) ? new Decimal(player.e["tdProd" + i]) : new Decimal(0) }
 function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdProdAmt(i)) }
-// TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
+// TD 倍率 = MultpP^数量 × EU2.2 / 产量 = 数量 × 倍率（YG 2026-12-07：数量 0 时倍率=1）
+// 数量 = ADI_tdAmt(i)（主动购买 effPcs + 链式产出 tdProdAmt）
 function ADI_tdMult(i) {
 	if (typeof ADI_ec === "function" && ADI_ec(9) && i >= 6) return new Decimal(1)   // EC9C：T6D–T8D 倍率=1
-	let v = ADI_TD_INFO[i - 1].multpP.times(ADI_euEffect(22))
+	let v = ADI_TD_INFO[i - 1].multpP.pow(ADI_tdAmt(i)).times(ADI_euEffect(22))   // MultpP^数量 × EU2.2（数量0时 ^0=1）
 	if (ADI_erHas(1, 25) && i <= 3) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.01)))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D；EC2C 乘→除、^x→^(1/x)
 	if (typeof ADI_ec === "function" && ADI_ec(7)) v = v.pow(0.1)   // EC7C：TDMult ^0.1
 	v = v.times(ADI_ec7Reward())   // EC7B：×(lg(挑战内最高Tickspeed))^0.5/100 的 8 次方

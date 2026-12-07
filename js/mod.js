@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.44",
+	num: "0.3.45",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.45</h3><br>
+	TD 倍率改为 MultpP^数量 × EU2.2（数量 = ADI_tdAmt 含链式产出；数量 0 时倍率 = 1，修复原 MultpP 常数乘数导致 0 个仍有 3–10 倍）。<br>
 	<h3>v0.3.44</h3><br>
 	IPB1.4 价格：1e110×(1e4)^costPcs×4^(costPcs^1.25)（中间底数 1e5 → 1e4；公式 / 文档 / sim 断言同步，首价仍 1e110）。<br>
 	<h3>v0.3.43</h3><br>

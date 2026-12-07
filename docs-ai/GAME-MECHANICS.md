@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.44）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.45）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -129,7 +129,7 @@
 - **资源**：EP `player.e.points`；时间碎片 TS `player.e.shards`；永恒定理 ET `player.er.points`（ER 主页 4 种购买项获得）。
 - **EP gain** = `9^(lg(IP)/300) × EU1.2(1+永恒次数)^2 × EB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
-- **时间维度 TD1–TD8**（E 主页，8 个 buyable id 11–14/21–24，2 行×4 列文本仿 AD）：**链式生产** `TD8→…→TD1→时间碎片`。价格 = `Start×Base^costPcs×Scale^((costPcs/7)^2)` **EP**（NG2 起 Start/Base 吃 Nerf2.2）；倍率 = MultpP×EU2.2；产量 = 数量×倍率。
+- **时间维度 TD1–TD8**（E 主页，8 个 buyable id 11–14/21–24，2 行×4 列文本仿 AD）：**链式生产** `TD8→…→TD1→时间碎片`。价格 = `Start×Base^costPcs×Scale^((costPcs/7)^2)` **EP**（NG2 起 Start/Base 吃 Nerf2.2）；倍率 = `MultpP^数量 × EU2.2`（数量 = `ADI_tdAmt(i)` 含链式产出，**数量 0 时 `MultpP^0=1`**、EU2.2 未买中性值 1 → 倍率 1；YG 2026-12-07）；产量 = 数量×倍率。
 
   | 维度 | Start | Base | Scale | MultpP |
   |---|---:|---:|---:|---:|
