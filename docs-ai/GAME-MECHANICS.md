@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.26）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.27）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -125,7 +125,7 @@
 
 - **重置级别/保留级别**：`E=7`，高于 `I=6`。E 重置按 `ADI_isResetBy(id,7)` 清保留级别 <7 的层（a/ctn/cc/inf/rep/ic/ch），保留侧栏 `stat`/`pu`/`ng`/`auto`、`e` 自身与同级支线 `er`/`ec`/`dlt`（NG 点不清）。
 - **树链**：`…→I→E`（`inf.branches` 加 `"e"`）；E 在 `displayRow 3`/position 0，是层级链顶；`e.branches=["er","ec","dlt"]`（纯视觉）。**NG2 后显示**（`layerShown()` = `ADI_ngMilestone2()`）。
-- **E 右侧三层**：`displayRow 3` 的 position 1/2/3 依次 `er`(ER)/`ec`(EC)/`dlt`(Dlt)，均 `type:"none"`、NG2 显示；ER 已实装 6×6 研究表与 4 种 ET 购买项，EC 已实装 13 张挑战卡（内容见 §7），Dlt 仍为骨架占位。
+- **E 右侧三层**：`displayRow 3` 的 position 1/2/3 依次 `er`(ER)/`ec`(EC)/`dlt`(Dlt)，均 `type:"none"`、NG2 显示；ER 已实装 6×6 研究表与 4 种 ET 购买项，EC 已实装 11 张挑战卡（内容见 §7），Dlt 仍为骨架占位。
 - **资源**：EP `player.e.points`；时间碎片 TS `player.e.shards`；永恒定理 ET `player.er.points`（ER 主页 4 种购买项获得）。
 - **EP gain** = `9^(lg(IP)/300) × EU1.2(1+永恒次数)^2 × EB1.1(3^(effPcs^0.9))`；门槛 `IP≥1e308`。实现在 `core-eternity.js`/`row4.js`。
 - **永恒次数**（`player.e.times`，初值 0）：E 重置 +1（本层累加）；保留级别 = E(7)，即 Ctn/DB/TB/G/I 重置都不清，只有 NG 清回 0。
@@ -345,9 +345,9 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 **QoL**（Quality of Life，原自动化）：A1D–A8D/Ts 每帧买满；DB/TB/G、DS、ID 每 0.05s 一轮，DB/TB/G 按 **G > TB > DB** 买满。C13B 被动 IP 属 QoL，无限次数增加才是奖励。CC2B/CC3B/CC4B 完成后分别永久解锁「DB/TB/G 不重置」开关；CC5B 解锁「自动 IPB」。开关状态存 `player.auto`，不参与任何重置。
 
-### 7.1 永恒挑战 EC1–EC13
+### 7.1 永恒挑战 EC1–EC11
 
-`ec` 层（`type:"none"`、NG2 显示）含 13 张挑战卡，id `11/12/13/21/22/23/31/32/33/41/42/43/51`（`ADI_EC_IDS`），判定 `ADI_ec(n)`/`ADI_ecDone(n)`（inChallenge/hasChallenge("ec")）。**编号绑定 ER 表1 内容、不随表2 转置改变**：AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11、EC12/EC13 占位。
+`ec` 层（`type:"none"`、NG2 显示）含 11 张挑战卡，id `11/12/13/21/22/23/31/32/33/41/42`（`ADI_EC_IDS`），判定 `ADI_ec(n)`/`ADI_ecDone(n)`（inChallenge/hasChallenge("ec")）。**编号绑定 ER 表1 内容、不随表2 转置改变**：AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11。EC12/EC13 已按 YG 要求删除（2026-12-07）。
 
 - **目标**：暂用 1.79e308 反物质（`ADI_ecGoal()` = `ADI_CH_GOAL`，YG 未给 EC 专属目标）。
 - **保留/重置**：EC 保留级别 = E(7)，与永恒层级相同——E 重置同级保留，只有 NG(99) 清；进出挑战走 `ADI_ecReset()`，按 E 级清 I 及以下（`a/ctn/cc/inf/rep/ic/ch`），保留 `e/er/ec/dlt` 与侧栏。
@@ -358,15 +358,14 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | EC1 | ADMultpP **底数** `^0.1`（接在 `ADI_ch4Base`，与 C4C 同位置）；每个 Tickspeed 每级倍率**底数** `^0.1`（接在 `ADI_tsUpgEffect` 第三步） | 所有 AD 的 MultpP **底数** ×`(lg(挑战内最高 A1D 倍率))^0.2`（`ADI_ec1Reward()` 乘在 `ADI_ch4Base`，与 EC1C 同位置，随后进 `^effPcs`；A0D 无 MultpP 不参与） |
 | EC2 | **强制每 tick 献祭 DS**（`ADI_ec2ForceSacrifice()`，可献祭就献祭，无视 IC2C 间隔）；`DSMult^0.25`（接在 `ADI_dsMult()` 出口）；**所有来源于 DSMult 的效果反转**（不含对 DSMult 自身的加强）：乘→除、加→减、`^x`→`^(1/x)`——作用点含 A8D 自身倍率（`×DSMult`→`÷DSMult`）、`ADI_er22AdBoost`（DSMult^0.1）、ER2.3（DS→Ctn）、ER2.4（DS→Inf）、ER2.5（DS→E）、ER1.1（T1D effPcs，加→减）；不反转 `ADI_dsMult()` 内的 ER2.1.2（^1.15）与表2第2行（×各因子） | `DSMult^(1+0.003×挑战内最高A8D数量^0.5)`（`ADI_ec2RewardExp()`，乘在 `ADI_dsMult()` 出口的指数上） |
 | EC3 | 连续层 5 种资源（CP + res1–4）在**计算加成时** `^0.05`（`ADI_cResBonus(i)`，只用于加成公式、不改价格/门槛/扣费）；连续点 gain 的 `root=(A8DeffPcs^e)`，CP 改为 `root^(root×0.75)` | 连续维度 Mult ×(挑战中最高连续点)`^0.1`（`ADI_ec3Reward()`，峰值 `player.ec.peakCP`） |
-| EC4 | DB Basescale `×20` 且价格 `×3`（价格 = 线性部分×3 + `(Scalebase×20×pcs)^2×3`，scale 项被平方放大） | DB 有效购买数 +挑战中最高主动购买 DB 数 `×0.1`（峰值 `player.ec.peakDbPcs`） |
-| EC6 | TB Basescale `×10` 且价格 `×3` | TB 有效购买数 +挑战中最高主动购买 TB 数 `×0.1`（峰值 `player.ec.peakTbPcs`） |
-| EC8 | G Basescale `×5` 且价格 `×3` | G 有效购买数 +挑战中最高主动购买 G 数 `×0.1`（峰值 `player.ec.peakGPcs`） |
+| EC4 | DB Basescale `×20` 且价格 `×3`（价格 = 线性部分×3 + `(Scalebase×20×pcs)^2×3`，scale 项被平方放大） | DB 有效购买数 +**挑战中来源于主动购买的最高有效购买数** `×0.1`（峰值 `player.ec.peakDbPcs`，只取主动购买 pcs 本身，不含 IU3.2/ER5.4/IC7C 星系等外部加成） |
+| EC6 | TB Basescale `×10` 且价格 `×3` | TB 有效购买数 +**挑战中来源于主动购买的最高有效购买数** `×0.1`（峰值 `player.ec.peakTbPcs`，同上口径） |
+| EC8 | G Basescale `×5` 且价格 `×3` | G 有效购买数 +**挑战中来源于主动购买的最高有效购买数** `×0.1`（峰值 `player.ec.peakGPcs`，同上口径） |
 | EC5 | 最终 IDMult `^0.25`（接在 `ADI_idMult()` 返回值）；IPB1.1–1.4 的 effPcs `×0.25`（EFF_MULS 规则） | ID 与 IPB（1.1–1.4）的 effPcs `+0.15×(lg(挑战内最高IP))^0.5`（`ADI_ec5EffAdd()`，峰值 `player.ec.peakIP`） |
 | EC7 | TDMult `^0.1`（接在 `ADI_tdMult()` 最终） | TDMult `×8^((lg(挑战内最高Tickspeed 最终倍率))^0.5/100)`（`ADI_ec7Reward()`，峰值 `player.ec.peakTsMult`） |
 | EC9 | A1D–A8D / ID1–ID8 / TD1–TD8 各第 **6–8** 维倍率 `=1`（CD 仅 4 维不参与，A0D 无 buyable 不参与） | 四类维度**每维各自**：effPcs `+该维挑战内最高effPcs×0.01`（`ADI_ec9EffAdd()`，峰值 `peakEffPcs[layer_id]`） |
 | EC10 | RepU 价格 `pcs×3`（COST_MULS）且价格整体 `^2`；复制速度 `^0.75`（间隔 `^(4/3)`）、复制能力 `^0.75`（`core-rep.js`） | RepU 每维各自：effPcs `+该维挑战内最高effPcs×0.1`（`ADI_ec10EffAdd()`，峰值 `peakRepEff[rep_id]`，id 11/12） |
 | EC11 | 所有维度倍率降低到 `min(原倍率, (lg(原倍率))^5 × 原倍率^0.05)`（`ADI_ec11DimOut()`，接在 A/ID/TD/CD 四倍率出口；原倍率 ≤1 时不削，避免负数倍率） | 每维各自：倍率 `×(该维挑战内最高倍率)^0.2`（削弱后实际值，`ADI_ec11MultReward()`，峰值 `peakDimMult[layer_id]`） |
-| EC12/EC13 | 待 YG 给定 | 待 YG 给定 |
 
 **EC2C 反转实现**：统一走三个辅助函数——`ADI_ec2FlipMul(base,x)`（×→÷）、`ADI_ec2FlipAdd(base,x)`（+→−）、`ADI_ec2FlipPow(base,x)`（`^x`→`^(1/x)`），非 EC2 时原样返回。**反转范围 = 「来源于 DSMult 的效果」（DSMult 作为来源去加强别的东西），不包括「对 DSMult 自身的加强」**：
 - 反转：A8D 自身倍率、`ADI_er22AdBoost`（DSMult^0.1→AD）、ER2.3（DS→Ctn）、ER2.4（DS→Inf）、ER2.5（DS→E）、ER1.1（T1D effPcs）。

@@ -1542,6 +1542,9 @@ if (gameLayers.length === 0) {
   if (sandbox.ADI_chId(13) !== 51 || sandbox.ADI_chNum(51) !== 13 || sandbox.ADI_chId(12) !== 43) fails.push("挑战 id 表错位，c12=43 / c13=51");
   if (!sandbox.ADI_chGoal().eq(new Decimal("1.79e308"))) fails.push("挑战目标应为 1.79e308");
   if (!sandbox.layers.ch.challenges || Object.keys(sandbox.layers.ch.challenges).length !== 13) fails.push("ch 层应有 13 个挑战卡");
+  // EC12/EC13 已删：ec 层应只有 11 张卡，id 43/51 不存在
+  if (!sandbox.layers.ec.challenges || Object.keys(sandbox.layers.ec.challenges).length !== 11) fails.push("ec 层应有 11 张挑战卡（EC12/13 已删）");
+  if (sandbox.ADI_ecDoneCount() !== 0 || sandbox.ADI_ecId(12) !== undefined || sandbox.ADI_ecId(13) !== undefined) fails.push("EC12/EC13 不该还有 id 映射");
 
   // 复位到干净状态
   p.ch.challenges = {};

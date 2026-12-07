@@ -181,7 +181,7 @@ function ADI_ui_text_er() {
 function ADI_ui_text_ec() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
-			"永恒挑战（EC）：EC1–EC13；编号绑定 ER 表1 内容、不随表2 转置改变",
+			"永恒挑战（EC）：EC1–EC11；编号绑定 ER 表1 内容、不随表2 转置改变",
 			"　AM=EC1、DS=EC2、Ctn=EC3、DB=EC4、Inf=EC5、TB=EC6、E=EC7、G=EC8、直接列=EC9、Rep=EC10、直接行=EC11",
 			"　保留级别 = E（永恒）：E 重置同级保留，只有 NG 清；进出 EC 按 E 级重置 I 及以下",
 			"",
@@ -194,9 +194,10 @@ function ADI_ui_text_ec() {
 			"EC2B：DSMult^(1+0.003×挑战内最高 A8D 数量^0.5)（永久；存 player.ec.peakA8D）",
 			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 = root^(root×0.75)",
 			"EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1",
-			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效数量 +挑战中最高主动购买 DB 数×0.1",
-			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效数量 +挑战中最高主动购买 TB 数×0.1",
-			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效数量 +挑战中最高主动购买 G 数×0.1",
+			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1",
+			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1",
+			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1",
+			"　（EC4/6/8B 峰值只取主动购买 pcs 本身，不含 IU/ER/星系等外部加成）",
 			"EC5C：最终 IDMult^0.25；IPB1.1–1.4 的 effPcs ×0.25",
 			"EC5B：ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5",
 			"EC7C：TDMult^0.1",
@@ -207,7 +208,6 @@ function ADI_ui_text_ec() {
 			"EC10B：RepU 每维 effPcs + 该维挑战内最高 effPcs×0.1",
 			"EC11C：所有维度倍率 = min(原倍率, (lg原倍率)^5 × 原倍率^0.05)",
 			"EC11B：每维倍率 ×(该维挑战内最高倍率)^0.2（削弱后实际值）",
-			"EC12/EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'
 }
 

@@ -180,26 +180,24 @@ function ADI_ccReset() {
 	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)
 }
 
-// —— 永恒挑战 EC1–EC13（ec 层）——
+// —— 永恒挑战 EC1–EC11（ec 层）——
 // 编号绑定 ER 表1 内容、不随表2 转置改变（YG 2026-12-05）：
 // AM=EC1, DS=EC2, Ctn=EC3, DB=EC4, Inf=EC5, TB=EC6, E=EC7, G=EC8, 直接列=EC9, Rep=EC10, 直接行=EC11。
-// EC12/EC13 为占位（编号预留，内容待 YG）。
+// EC12/EC13 已按 YG 要求删除（2026-12-07）。
 // 保留级别 = E(7)：与永恒层级相同，E 重置同级保留（不清），只有 NG 清；进出挑战按 E 级重置 I 及以下。
-const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
+const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42]
 const ADI_EC_INFO = {
 	11: { name: "EC1", desc: "ADMultpP^0.1、Tickspeed 倍率^0.1", reward: "所有 AD 的 MultpP ×(lg(挑战内最高A1D倍率))^0.2" },
 	12: { name: "EC2", desc: "强制献祭 DS；DSMult^0.25；所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)；不含对 DSMult 自身的加强）", reward: "DSMult^(1+0.003×挑战内最高A8D数量^0.5)" },
 	13: { name: "EC3", desc: "连续层 5 种资源计算加成时 ^0.05；连续点 = root^(root×0.75)", reward: "连续维度 Mult ×(挑战中最高连续点)^0.1" },
-	21: { name: "EC4", desc: "DB Basescale ×20 且价格 ×3", reward: "DB 有效数量 +挑战中最高主动购买 DB 数×0.1" },
+	21: { name: "EC4", desc: "DB Basescale ×20 且价格 ×3", reward: "DB 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1（不含 IU/ER/星系等外部加成）" },
 	22: { name: "EC5", desc: "IDMult^0.25；IPB effPcs ×0.25", reward: "ID 和 IPB effPcs +0.15×(lg(挑战内最高IP))^0.5" },
-	23: { name: "EC6", desc: "TB Basescale ×10 且价格 ×3", reward: "TB 有效数量 +挑战中最高主动购买 TB 数×0.1" },
+	23: { name: "EC6", desc: "TB Basescale ×10 且价格 ×3", reward: "TB 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1（不含外部加成）" },
 	31: { name: "EC7", desc: "TDMult^0.1", reward: "TDMult ×8^((lg(挑战内最高Tickspeed))^0.5/100)" },
-	32: { name: "EC8", desc: "G Basescale ×5 且价格 ×3", reward: "G 有效数量 +挑战中最高主动购买 G 数×0.1" },
+	32: { name: "EC8", desc: "G Basescale ×5 且价格 ×3", reward: "G 有效购买数 +挑战中来源于主动购买的最高有效购买数×0.1（不含外部加成）" },
 	33: { name: "EC9", desc: "AD/ID/TD 各第6–8维倍率=1（CD仅4维不参与）", reward: "每维各自：挑战内最高有效pcs的1%保留到挑战外（加进该维 effPcs）" },
 	41: { name: "EC10", desc: "RepU 价格 pcs×3 且价格整体^2；复制速度^0.75（间隔^(4/3)）、复制能力^0.75", reward: "每维各自：挑战内最高有效pcs的10%保留到挑战外（加进 RepU effPcs）" },
 	42: { name: "EC11", desc: "所有维度倍率 = min(原倍率, (lg(原倍率))^5 × 原倍率^0.05)", reward: "每维各自：挑战内最高维度倍率的^0.2保留到挑战外（乘进该维倍率）" },
-	43: { name: "EC12", desc: "内容待 YG", reward: "待 YG" },
-	51: { name: "EC13", desc: "内容待 YG", reward: "待 YG" },
 }
 function ADI_ecId(n) { return ADI_EC_IDS[n - 1] }
 function ADI_ecNum(id) { return ADI_EC_IDS.indexOf(Number(id)) + 1 }
