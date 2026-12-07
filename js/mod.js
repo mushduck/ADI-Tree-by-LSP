@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.52",
+	num: "0.3.53",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.53</h3><br>
+	主界面反物质数量下方加上「QQ: 226885014」。<br>
 	<h3>v0.3.52</h3><br>
 	CtnB3.1 系数 0.003 → 0.008（Tickspeed MultpP +0.008×effPcs；公式 / 描述表 / UI / 文档 / sim 断言同步，EC2B 的 0.003 不动）。<br>
 	<h3>v0.3.51</h3><br>
