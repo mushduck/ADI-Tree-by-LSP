@@ -252,7 +252,7 @@ function ADI_eternityGain() {
 	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(1.5))   // ER3.5（DB→E）：×(1+DB)^1.5
 	if (ADI_erHas(1, 55)) v = v.times(new Decimal(2).add(ADI_gPcs()).pow(4))   // ER5.5（G→E）：×(2+星系有效数量)^4
 	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10())   // ER6.5（Rep→E）：EPgain ×lg(Rep)
-	return v
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 
 // 门槛：IP ≥ 1e308
@@ -272,6 +272,8 @@ function ADI_eResetLayers() {
 
 // 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责。
 function ADI_onEternityPrestige() {
+	// Dlt 结算：必须在重置前用当前 IP 读 EPgain，覆盖写 DP（不累积）
+	if (typeof ADI_dltSettle === "function") ADI_dltSettle()
 	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
 	const oldTimes = ADI_eternityTimes()
 	const timesGain = ADI_eternityTimesGain()

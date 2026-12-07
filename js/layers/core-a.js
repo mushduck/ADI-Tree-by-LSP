@@ -273,7 +273,7 @@ function ADI_a0Mult() {
 	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
-	return v
+	return ADI_dltExp(v)              // Dlt：10^x → 10^(x^0.8)
 }
 function ADI_a0Produce(diff) {
 	if (!ADI_a0Unlocked() || !player.a) return
@@ -308,7 +308,7 @@ function ADI_tsMult() {
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
 
-	return v
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 
 // Tkspd 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)

@@ -37,7 +37,7 @@ function ADI_ctnGain() {
 	if (ADI_erHas(1, 43)) v = v.times(new Decimal(6).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×6^TB
 	if (ADI_erHas(1, 63)) v = v.times(ADI_repBonusAmt().pow(0.33))   // ER6.3（Rep→Ctn）：CPgain ×Rep^0.33
 
-	return v
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 
 // 连续次数（player.ctn.times，初值 1）：参考无限次数，Ctn 重置累加（同级保留），DB 及以上清回初值。

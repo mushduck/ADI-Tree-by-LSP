@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.27",
+	num: "0.3.28",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.28</h3><br>
+	新机制时间膨胀（Dlt）：挑战式开关单卡进入/退出（E 级重置）；膨胀中所有维度倍率/Tickspeed/IP/CP/EP gain 由 10^x 变 10^(x^0.8)；DP=5^((lg EPgain)/20)，Dlt 内每次永恒重置覆盖（不累积），退出保留。<br>
 	<h3>v0.3.27</h3><br>
 	删除 EC12/EC13 两张占位卡（EC 从 13 张减为 11 张，EC1–EC11 编号与内容不变）；EC4/6/8B 文案明确峰值口径 = 挑战中来源于主动购买的最高有效购买数（只取主动购买 pcs 本身，不含 IU/ER/星系等外部加成，数值实现未变）。<br>
 	<h3>v0.3.26</h3><br>

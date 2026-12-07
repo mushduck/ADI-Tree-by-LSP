@@ -290,5 +290,5 @@ function ADI_infIPGain() {
 	v = v.times(ADI_euEffect(11))       // EU1.1：×lg(100+当前EP)^2
 	if (ADI_erHas(1, 34)) v = v.times(new Decimal(20).pow(ADI_effPcs("a", 32)))   // ER3.4（DB→Inf）：×20^DB
 
-	return v
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }

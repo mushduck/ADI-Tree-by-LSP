@@ -472,6 +472,7 @@ const ADI_E_SIDE_LAYERS = [
 for (const def of ADI_E_SIDE_LAYERS) {
 	const isER = def.id === "er"
 	const isEC = def.id === "ec"
+	const isDlt = def.id === "dlt"
 	addLayer(def.id, {
 		name: def.name,
 		symbol: def.symbol,
@@ -484,6 +485,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		layerShown() { return ADI_ngMilestone2() },
 		startData() {
 			if (isER) return { unlocked: true, points: new Decimal(0) }
+			if (isDlt) return { unlocked: true, points: new Decimal(0) }   // Dlt：DP（不累积，每次结算覆盖）
 			if (isEC) return {
 				unlocked: true,
 				peakA1D: new Decimal(1),   // EC1B：A1D 倍率峰值
@@ -508,7 +510,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		},
 		upgrades: undefined,
 		buyables: isER ? ADI_erEtBuyables() : undefined,
-		challenges: isEC ? ADI_EC_CHALLENGES : undefined,
+		challenges: isEC ? ADI_EC_CHALLENGES : isDlt ? ADI_DLT_CHALLENGES : undefined,
 		tabFormat: isER ? {
 			"主页": {
 				style: {
@@ -535,11 +537,26 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			"说明": {
 				content: [["display-text", function () { return def.text() }]],
 			},
+		} : isDlt ? {
+			"主页": {
+				content: [
+					["display-text", function () {
+						return '<div class="side-note">时间膨胀（Dlt）：DP <b>' + format(ADI_dltPoints()) + '</b>' +
+							(ADI_inDlt() ? '　<b style="color:#a89ad6">膨胀中</b>' : '　（未进入）') +
+							'<br>指数削弱：所有维度倍率/Ts、IP/CP/EP gain 从 10^x 变 10^(x^0.8)</div>'
+					}],
+					"blank",
+					"challenges",
+				],
+			},
+			"说明": {
+				content: [["display-text", function () { return def.text() }]],
+			},
 		} : isEC ? {
 			"主页": {
 				content: [
 					["display-text", function () {
-						return '<div class="side-note">永恒挑战（EC）：已完成 <b>' + ADI_ecDoneCount() + ' / 13</b>' +
+						return '<div class="side-note">永恒挑战（EC）：已完成 <b>' + ADI_ecDoneCount() + ' / 11</b>' +
 							(player.ec && player.ec.activeChallenge ? '　当前：EC' + ADI_ecNum(player.ec.activeChallenge) : '') +
 							'<br>挑战内最高 A1D 倍率：' + format(ADI_ec1Peak()) + '</div>'
 					}],

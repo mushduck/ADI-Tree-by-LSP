@@ -213,7 +213,14 @@ function ADI_ui_text_ec() {
 
 function ADI_ui_text_dlt() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
-		["时间膨胀（Dlt）：待定"].join("\n") + '</pre></div>'
+		[
+			"时间膨胀（Dlt）：挑战式开关（主页点卡片进入/退出；NG2 显示）",
+			"进入/退出均按 E 级重置 I 及以下（与 EC 同级）",
+			"膨胀中：所有维度倍率（A/ID/TD/CD+A0D）、Tickspeed、IP/CP/EP gain",
+			"　由 10^x 变 10^(x^0.8)，即 v → 10^((lg v)^0.8)",
+			"DP = 5^((lg EPgain)/20)；不累积——在 Dlt 内每次永恒重置覆盖 player.dlt.points",
+			"　退出 Dlt 后 DP 保留；指数削弱只在进行中生效",
+		].join("\n") + '</pre></div>'
 }
 
 function ADI_ui_text_a() {

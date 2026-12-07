@@ -352,7 +352,7 @@ function ADI_ec11DimOut(L, id, v) {
 			v = v.min(cap)
 		}
 	}
-	return v.times(ADI_ec11MultReward(L, id))
+	return ADI_dltExp(v.times(ADI_ec11MultReward(L, id)))   // Dlt：10^x → 10^(x^0.8)
 }
 // EC11B：每维「挑战内最高倍率（削弱后实际值）^0.2」保留到挑战外，乘进该维倍率
 function ADI_ec11MultReward(L, id) {
@@ -392,3 +392,43 @@ function ADI_ecChallenge(n) {
 }
 const ADI_EC_CHALLENGES = {}
 for (let n = 1; n <= ADI_EC_IDS.length; n++) ADI_EC_CHALLENGES[ADI_ecId(n)] = ADI_ecChallenge(n)
+
+// —— 时间膨胀 Dlt（挑战式开关；NG2 显示）——
+// 单张挑战卡 id=11 作为进入/退出开关：inChallenge("dlt",11) 即「在 Dlt 中」。
+// 进入/退出都按 E 级重置 I 及以下（与 EC 同级），DP 在 Dlt 内的永恒重置时结算。
+const ADI_DLT_ID = 11
+function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
+function ADI_dltPoints() {
+	return (player.dlt && player.dlt.points !== undefined) ? new Decimal(player.dlt.points) : new Decimal(0)
+}
+// Dlt 指数削弱：把「10^x」变成「10^(x^0.8)」，即 v → 10^((lg v)^0.8)。
+// 统一封装在统一出口，非 Dlt 中原样返回。v≤0 或 v=1 时按原样（lg(1)=0 → 10^0=1 本就一致）。
+function ADI_dltExp(v) {
+	if (!ADI_inDlt()) return v
+	if (v.lte(0)) return v
+	return new Decimal(10).pow(v.log10().pow(0.8))
+}
+// DP = 5^(lg(EPgain)/20)；log 按项目惯例取 log10。EPgain≤1 时 lg≤0，5^负数<1，照公式字面。
+function ADI_dltDpFrom(epGain) {
+	const g = new Decimal(epGain)
+	if (g.lte(0)) return new Decimal(0)
+	return new Decimal(5).pow(g.log10().div(20))
+}
+// Dlt 结算：在 Dlt 内的永恒重置时调用，覆盖写 player.dlt.points（不累积）
+function ADI_dltSettle() {
+	if (!ADI_inDlt()) return
+	const gain = ADI_eternityGain()
+	player.dlt.points = ADI_dltDpFrom(gain)
+}
+const ADI_DLT_CHALLENGES = {
+	[ADI_DLT_ID]: {
+		name: "时间膨胀",
+		challengeDescription: "所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)；DP 不累积，每次永恒重置覆盖",
+		goalDescription: "进入膨胀（可随时退出）",
+		rewardDescription: "DP = 5^(lg(EPgain)/20)",
+		goal: new Decimal(0),
+		canComplete: () => false,   // 纯开关：永不自动完成，退出走「Exit Early」按钮触发 onExit
+		onEnter() { ADI_ecReset() },
+		onExit() { ADI_ecReset() },
+	},
+}

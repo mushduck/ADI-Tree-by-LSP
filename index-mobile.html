@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.27",
+	num: "0.3.28",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.28</h3><br>
+	新机制时间膨胀（Dlt）：挑战式开关单卡进入/退出（E 级重置）；膨胀中所有维度倍率/Tickspeed/IP/CP/EP gain 由 10^x 变 10^(x^0.8)；DP=5^((lg EPgain)/20)，Dlt 内每次永恒重置覆盖（不累积），退出保留。<br>
 	<h3>v0.3.27</h3><br>
 	删除 EC12/EC13 两张占位卡（EC 从 13 张减为 11 张，EC1–EC11 编号与内容不变）；EC4/6/8B 文案明确峰值口径 = 挑战中来源于主动购买的最高有效购买数（只取主动购买 pcs 本身，不含 IU/ER/星系等外部加成，数值实现未变）。<br>
 	<h3>v0.3.26</h3><br>
@@ -6074,7 +6076,7 @@ function ADI_ec11DimOut(L, id, v) {
 			v = v.min(cap)
 		}
 	}
-	return v.times(ADI_ec11MultReward(L, id))
+	return ADI_dltExp(v.times(ADI_ec11MultReward(L, id)))   // Dlt：10^x → 10^(x^0.8)
 }
 // EC11B：每维「挑战内最高倍率（削弱后实际值）^0.2」保留到挑战外，乘进该维倍率
 function ADI_ec11MultReward(L, id) {
@@ -6114,6 +6116,46 @@ function ADI_ecChallenge(n) {
 }
 const ADI_EC_CHALLENGES = {}
 for (let n = 1; n <= ADI_EC_IDS.length; n++) ADI_EC_CHALLENGES[ADI_ecId(n)] = ADI_ecChallenge(n)
+
+// —— 时间膨胀 Dlt（挑战式开关；NG2 显示）——
+// 单张挑战卡 id=11 作为进入/退出开关：inChallenge("dlt",11) 即「在 Dlt 中」。
+// 进入/退出都按 E 级重置 I 及以下（与 EC 同级），DP 在 Dlt 内的永恒重置时结算。
+const ADI_DLT_ID = 11
+function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
+function ADI_dltPoints() {
+	return (player.dlt && player.dlt.points !== undefined) ? new Decimal(player.dlt.points) : new Decimal(0)
+}
+// Dlt 指数削弱：把「10^x」变成「10^(x^0.8)」，即 v → 10^((lg v)^0.8)。
+// 统一封装在统一出口，非 Dlt 中原样返回。v≤0 或 v=1 时按原样（lg(1)=0 → 10^0=1 本就一致）。
+function ADI_dltExp(v) {
+	if (!ADI_inDlt()) return v
+	if (v.lte(0)) return v
+	return new Decimal(10).pow(v.log10().pow(0.8))
+}
+// DP = 5^(lg(EPgain)/20)；log 按项目惯例取 log10。EPgain≤1 时 lg≤0，5^负数<1，照公式字面。
+function ADI_dltDpFrom(epGain) {
+	const g = new Decimal(epGain)
+	if (g.lte(0)) return new Decimal(0)
+	return new Decimal(5).pow(g.log10().div(20))
+}
+// Dlt 结算：在 Dlt 内的永恒重置时调用，覆盖写 player.dlt.points（不累积）
+function ADI_dltSettle() {
+	if (!ADI_inDlt()) return
+	const gain = ADI_eternityGain()
+	player.dlt.points = ADI_dltDpFrom(gain)
+}
+const ADI_DLT_CHALLENGES = {
+	[ADI_DLT_ID]: {
+		name: "时间膨胀",
+		challengeDescription: "所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)；DP 不累积，每次永恒重置覆盖",
+		goalDescription: "进入膨胀（可随时退出）",
+		rewardDescription: "DP = 5^(lg(EPgain)/20)",
+		goal: new Decimal(0),
+		canComplete: () => false,   // 纯开关：永不自动完成，退出走「Exit Early」按钮触发 onExit
+		onEnter() { ADI_ecReset() },
+		onExit() { ADI_ecReset() },
+	},
+}
 
 </script>
 <script>
@@ -6568,7 +6610,7 @@ function ADI_infIPGain() {
 	v = v.times(ADI_euEffect(11))       // EU1.1：×lg(100+当前EP)^2
 	if (ADI_erHas(1, 34)) v = v.times(new Decimal(20).pow(ADI_effPcs("a", 32)))   // ER3.4（DB→Inf）：×20^DB
 
-	return v
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 
 </script>
@@ -6849,7 +6891,7 @@ function ADI_a0Mult() {
 	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
-	return v
+	return ADI_dltExp(v)              // Dlt：10^x → 10^(x^0.8)
 }
 function ADI_a0Produce(diff) {
 	if (!ADI_a0Unlocked() || !player.a) return
@@ -6884,7 +6926,7 @@ function ADI_tsMult() {
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
 
-	return v
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 
 // Tkspd 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
@@ -7630,7 +7672,7 @@ function ADI_ctnGain() {
 	if (ADI_erHas(1, 43)) v = v.times(new Decimal(6).pow(ADI_tbEffPcs()))   // ER4.3（TB→Ctn）：CPgain ×6^TB
 	if (ADI_erHas(1, 63)) v = v.times(ADI_repBonusAmt().pow(0.33))   // ER6.3（Rep→Ctn）：CPgain ×Rep^0.33
 
-	return v
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 
 // 连续次数（player.ctn.times，初值 1）：参考无限次数，Ctn 重置累加（同级保留），DB 及以上清回初值。
@@ -9187,7 +9229,7 @@ function ADI_eternityGain() {
 	if (ADI_erHas(1, 35)) v = v.times(new Decimal(1).add(ADI_effPcs("a", 32)).pow(1.5))   // ER3.5（DB→E）：×(1+DB)^1.5
 	if (ADI_erHas(1, 55)) v = v.times(new Decimal(2).add(ADI_gPcs()).pow(4))   // ER5.5（G→E）：×(2+星系有效数量)^4
 	if (ADI_erHas(1, 65)) v = v.times(ADI_repBonusAmt().log10())   // ER6.5（Rep→E）：EPgain ×lg(Rep)
-	return v
+	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
 }
 
 // 门槛：IP ≥ 1e308
@@ -9207,6 +9249,8 @@ function ADI_eResetLayers() {
 
 // 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责。
 function ADI_onEternityPrestige() {
+	// Dlt 结算：必须在重置前用当前 IP 读 EPgain，覆盖写 DP（不累积）
+	if (typeof ADI_dltSettle === "function") ADI_dltSettle()
 	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
 	const oldTimes = ADI_eternityTimes()
 	const timesGain = ADI_eternityTimesGain()
@@ -9502,7 +9546,14 @@ function ADI_ui_text_ec() {
 
 function ADI_ui_text_dlt() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
-		["时间膨胀（Dlt）：待定"].join("\n") + '</pre></div>'
+		[
+			"时间膨胀（Dlt）：挑战式开关（主页点卡片进入/退出；NG2 显示）",
+			"进入/退出均按 E 级重置 I 及以下（与 EC 同级）",
+			"膨胀中：所有维度倍率（A/ID/TD/CD+A0D）、Tickspeed、IP/CP/EP gain",
+			"　由 10^x 变 10^(x^0.8)，即 v → 10^((lg v)^0.8)",
+			"DP = 5^((lg EPgain)/20)；不累积——在 Dlt 内每次永恒重置覆盖 player.dlt.points",
+			"　退出 Dlt 后 DP 保留；指数削弱只在进行中生效",
+		].join("\n") + '</pre></div>'
 }
 
 function ADI_ui_text_a() {
@@ -11314,6 +11365,7 @@ const ADI_E_SIDE_LAYERS = [
 for (const def of ADI_E_SIDE_LAYERS) {
 	const isER = def.id === "er"
 	const isEC = def.id === "ec"
+	const isDlt = def.id === "dlt"
 	addLayer(def.id, {
 		name: def.name,
 		symbol: def.symbol,
@@ -11326,6 +11378,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		layerShown() { return ADI_ngMilestone2() },
 		startData() {
 			if (isER) return { unlocked: true, points: new Decimal(0) }
+			if (isDlt) return { unlocked: true, points: new Decimal(0) }   // Dlt：DP（不累积，每次结算覆盖）
 			if (isEC) return {
 				unlocked: true,
 				peakA1D: new Decimal(1),   // EC1B：A1D 倍率峰值
@@ -11350,7 +11403,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		},
 		upgrades: undefined,
 		buyables: isER ? ADI_erEtBuyables() : undefined,
-		challenges: isEC ? ADI_EC_CHALLENGES : undefined,
+		challenges: isEC ? ADI_EC_CHALLENGES : isDlt ? ADI_DLT_CHALLENGES : undefined,
 		tabFormat: isER ? {
 			"主页": {
 				style: {
@@ -11377,11 +11430,26 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			"说明": {
 				content: [["display-text", function () { return def.text() }]],
 			},
+		} : isDlt ? {
+			"主页": {
+				content: [
+					["display-text", function () {
+						return '<div class="side-note">时间膨胀（Dlt）：DP <b>' + format(ADI_dltPoints()) + '</b>' +
+							(ADI_inDlt() ? '　<b style="color:#a89ad6">膨胀中</b>' : '　（未进入）') +
+							'<br>指数削弱：所有维度倍率/Ts、IP/CP/EP gain 从 10^x 变 10^(x^0.8)</div>'
+					}],
+					"blank",
+					"challenges",
+				],
+			},
+			"说明": {
+				content: [["display-text", function () { return def.text() }]],
+			},
 		} : isEC ? {
 			"主页": {
 				content: [
 					["display-text", function () {
-						return '<div class="side-note">永恒挑战（EC）：已完成 <b>' + ADI_ecDoneCount() + ' / 13</b>' +
+						return '<div class="side-note">永恒挑战（EC）：已完成 <b>' + ADI_ecDoneCount() + ' / 11</b>' +
 							(player.ec && player.ec.activeChallenge ? '　当前：EC' + ADI_ecNum(player.ec.activeChallenge) : '') +
 							'<br>挑战内最高 A1D 倍率：' + format(ADI_ec1Peak()) + '</div>'
 					}],

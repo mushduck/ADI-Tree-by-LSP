@@ -28,7 +28,7 @@
 | 永恒 | Eternity | E / `e` | 3 / 0 | 重置层：清 I 及以下所有游戏层，换 EP；重置/保留级别 7；门槛 IP≥1e308；NG2 后显示 |
 | 永恒研究 | Eternity Research | ER / `er` | 3 / 1 | 两张研究表（子页面 ert1/ert2）+ 4 种 ET 购买项；研究效果 = 行增强列，价格/效果待 YG；NG2 显示 |
 | 永恒挑战 | Eternity Challenge | EC / `ec` | 3 / 2 | E 右侧挑战层；EC1–EC11 共 11 张卡（编号绑定 ER 表1），保留级别 = E(7)；NG2 显示 |
-| 时间膨胀 | Dilation | Dlt / `dlt` | 3 / 3 | E 右侧骨架占位层（内容待 YG）；NG2 显示 |
+| 时间膨胀 | Dilation | Dlt / `dlt` | 3 / 3 | E 右侧挑战式开关层（单卡进入/退出）；膨胀中维度/Ts/IP/CP/EP 的 10^x→10^(x^0.8)；DP=5^(lg EPgain/20) 不累积；NG2 显示 |
 
 层写「标准名 + id」（如「反物质层（`a`）」）；顺序由 `position` 决定，连线由 `branches` 决定（纯视觉）。`a.branches` 动态：NG1 `["ch","inf"]`，NG2 后 `["ch","ctn"]`；另有 `ctn → I/CC`、`inf → Rep/E`、`rep → IC`、`e → ER/EC/Dlt`。`inf`/`rep`/`ic` 在 NG1 前、`ctn`/`cc`/`e`/`er`/`ec`/`dlt` 在 NG2 前 `layerShown()` 返回 false。
 

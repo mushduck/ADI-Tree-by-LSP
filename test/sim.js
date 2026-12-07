@@ -2079,6 +2079,53 @@ if (gameLayers.length === 0) {
     p.a.buyables[11] = new Decimal(0);
   }
 
+  // Dlt：挑战式开关 + 指数 ^0.8 + DP 覆盖
+  {
+    p.dlt.activeChallenge = null;
+    if (sandbox.ADI_inDlt()) fails.push("Dlt：初始不应在膨胀中");
+    const dltExp = (v) => Math.pow(10, Math.pow(Math.log10(v), 0.8));
+    // 五个出口：A1D 倍率 / Tickspeed / IP gain / CP gain / EP gain
+    p.a.buyables[11] = new Decimal(5);
+    p.points = new Decimal("1e400");
+    p.inf.points = new Decimal("1e200");
+    p.ctn.points = new Decimal("1e50");
+    const before = {
+      a1: sandbox.ADI_dimMult(1).toNumber(),
+      ts: sandbox.ADI_tsMult().toNumber(),
+      ip: sandbox.ADI_infIPGain().toNumber(),
+      cp: sandbox.ADI_ctnGain().toNumber(),
+      ep: sandbox.ADI_eternityGain().toNumber(),
+    };
+    p.dlt.activeChallenge = 11;
+    if (!sandbox.ADI_inDlt()) fails.push("Dlt：activeChallenge=11 应在膨胀中");
+    const after = {
+      a1: sandbox.ADI_dimMult(1).toNumber(),
+      ts: sandbox.ADI_tsMult().toNumber(),
+      ip: sandbox.ADI_infIPGain().toNumber(),
+      cp: sandbox.ADI_ctnGain().toNumber(),
+      ep: sandbox.ADI_eternityGain().toNumber(),
+    };
+    for (const k of ["a1", "ts", "ip", "cp", "ep"]) {
+      if (before[k] <= 1 || after[k] <= 1) continue;   // 值为 1 时 ^0.8 恒为 1，跳过
+      const want = dltExp(before[k]);
+      if (Math.abs(after[k] - want) > Math.abs(want) * 1e-6) fails.push("Dlt：" + k + " 应 10^(lg v^0.8)");
+    }
+    // DP = 5^(lg(EPgain)/20)，基于 Dlt 中削弱后的 EPgain
+    const wantDp = Math.pow(5, Math.log10(after.ep) / 20);
+    p.dlt.points = new Decimal(999);
+    sandbox.ADI_dltSettle();
+    if (Math.abs(p.dlt.points.toNumber() - wantDp) > Math.abs(wantDp) * 1e-6) fails.push("Dlt：DP 应 5^(lg EPgain/20)");
+    // 不累积：第二次结算覆盖，不是累加
+    const dp1 = p.dlt.points.toNumber();
+    sandbox.ADI_dltSettle();
+    if (Math.abs(p.dlt.points.toNumber() - dp1) > Math.abs(dp1) * 1e-6) fails.push("Dlt：DP 应覆盖不累积");
+    // 退出 Dlt 后不再削弱
+    p.dlt.activeChallenge = null;
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - before.a1) > 1e-6) fails.push("Dlt：退出后倍率应恢复");
+    p.dlt.points = new Decimal(0);
+    p.a.buyables[11] = new Decimal(0);
+  }
+
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
   const ic5PcsBase = { 11: sandbox.ADI_costPcs("a", 11).toNumber(), 31: sandbox.ADI_costPcs("a", 31).toNumber(),
     32: sandbox.ADI_costPcs("a", 32).toNumber(), 33: sandbox.ADI_costPcs("a", 33).toNumber(), 34: sandbox.ADI_costPcs("a", 34).toNumber() };
