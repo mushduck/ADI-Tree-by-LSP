@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.40",
+	num: "0.3.41",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.41</h3><br>
+	DB/TB/G 按钮「等级」改显示有效购买数 effPcs（原显示原始 pcs 且 formatWhole 取整），与购买数区分开（Nerf2.1 等削弱后可见差异）。<br>
 	<h3>v0.3.40</h3><br>
 	IC6C：两个 RepU 的 effPcs 固定值 10 → 50（公式 / 挑战卡描述 / UI / 文档 / sim 断言同步）。<br>
 	<h3>v0.3.39</h3><br>
