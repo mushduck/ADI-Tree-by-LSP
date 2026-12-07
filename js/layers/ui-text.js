@@ -188,7 +188,11 @@ function ADI_ui_text_ec() {
 			"EC1C：ADMultpP 底数 ^0.1；每个 Tickspeed 每级倍率（底数）^0.1",
 			"EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高 A1D 倍率))^0.2（永久；A0D 无 MultpP 不参与）",
 			"　峰值只在 EC1 内进行中记录，存 player.ec.peakA1D",
-			"EC2–EC13：内容待 YG 给定",
+			"EC2C：强制每 tick 献祭 DS（可献祭就献祭）；DSMult^0.25；所有来源于 DSMult 的效果反转：",
+			"　乘→除、加→减、乘方^x→^(1/x)（含 A8D 自身 ×DSMult→÷DSMult、ER1.1/ER2.x 各使用点）",
+			"　不包括对 DSMult 自身的加强（ER2.1.2 的 ^1.15、表2第2行的 ×各因子不反转）",
+			"EC2B：DSMult^(1+0.003×挑战内最高 A8D 数量^0.5)（永久；存 player.ec.peakA8D）",
+			"EC3–EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'
 }
 

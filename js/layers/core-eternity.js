@@ -117,7 +117,7 @@ function ADI_tdAmt(i) { return ADI_effPcs("e", ADI_tdBuyableId(i)).add(ADI_tdPro
 // TD 倍率 = MultpP × EU2.2 / 产量 = 数量 × 倍率
 function ADI_tdMult(i) {
 	let v = ADI_TD_INFO[i - 1].multpP.times(ADI_euEffect(22))
-	if (ADI_erHas(1, 25) && i <= 3) v = v.times(ADI_dsMult().pow(0.01))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D
+	if (ADI_erHas(1, 25) && i <= 3) v = ADI_ec2FlipMul(v, ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.01)))   // ER2.5（DS→E）：DSMult^0.01 对 T1D–T3D；EC2C 乘→除、^x→^(1/x)
 	return v
 }
 function ADI_tdProd(i) { return ADI_tdAmt(i).times(ADI_tdMult(i)) }

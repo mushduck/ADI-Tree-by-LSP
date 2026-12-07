@@ -188,7 +188,7 @@ function ADI_ccReset() {
 const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
 const ADI_EC_INFO = {
 	11: { name: "EC1", desc: "ADMultpP^0.1、Tickspeed 倍率^0.1", reward: "所有 AD 的 MultpP ×(lg(挑战内最高A1D倍率))^0.2" },
-	12: { name: "EC2", desc: "DS 相关限制（待 YG）", reward: "待 YG" },
+	12: { name: "EC2", desc: "强制献祭 DS；DSMult^0.25；所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)；不含对 DSMult 自身的加强）", reward: "DSMult^(1+0.003×挑战内最高A8D数量^0.5)" },
 	13: { name: "EC3", desc: "Ctn 相关限制（待 YG）", reward: "待 YG" },
 	21: { name: "EC4", desc: "DB 相关限制（待 YG）", reward: "待 YG" },
 	22: { name: "EC5", desc: "Inf 相关限制（待 YG）", reward: "待 YG" },
@@ -211,19 +211,39 @@ function ADI_ecDoneCount() {
 	for (const id of ADI_EC_IDS) if (hasChallenge("ec", id)) n++
 	return n
 }
-// EC 挑战内 A1D 倍率峰值（EC1B 用）：只在 EC1 内进行中更新，存 player.ec.peakA1D。
+// EC 挑战内峰值追踪（EC1B 用 A1D 倍率、EC2B 用 A8D 数量）：只在对应挑战进行中更新。
 // 保留级别 = E(7)：E 重置同级保留、只有 NG 清（player.ec 由 NG 的 layerDataReset 清）。
 function ADI_ecTrackPeak() {
-	if (!ADI_ec(1) || !player.ec) return
-	const cur = ADI_A1Dmult()
-	if (!player.ec.peakA1D || cur.gt(player.ec.peakA1D)) player.ec.peakA1D = cur
+	if (!player.ec) return
+	if (ADI_ec(1)) {
+		const cur = ADI_A1Dmult()
+		if (!player.ec.peakA1D || cur.gt(player.ec.peakA1D)) player.ec.peakA1D = cur
+	}
+	if (ADI_ec(2)) {
+		const cur = ADI_dimAmt(8)
+		if (!player.ec.peakA8D || cur.gt(player.ec.peakA8D)) player.ec.peakA8D = cur
+	}
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
+function ADI_ec2Peak() { return (player.ec && player.ec.peakA8D) ? new Decimal(player.ec.peakA8D) : new Decimal(0) }
 // EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2
 // 乘在 MultpP 底数上（与 EC1C 同位置），随后进 ADI_dimMultBase 的 ^effPcs；A0D 无 MultpP，不参与。
 function ADI_ec1Reward() {
 	if (!ADI_ecDone(1)) return new Decimal(1)
 	return ADI_ec1Peak().log10().pow(0.2)
+}
+// EC2 活跃标记：EC2C 的所有 DSMult 反转 + 强制献祭都走这里
+function ADI_ec2Active() { return ADI_ec(2) }
+// EC2C：每 tick 强制献祭——可献祭就立即献祭（无视 IC2C 的 0.2s 间隔）
+function ADI_ec2ForceSacrifice() {
+	if (!ADI_ec2Active()) return
+	if (typeof ADI_canSacrifice === "function" && ADI_canSacrifice()) ADI_doSacrifice()
+}
+// EC2B 完成奖励：DSMult^(1 + 0.003×挑战内最高A8D数量^0.5)
+// 乘在 DSMult 的最终出口 ADI_dsMult()（所有用到 DSMult 的效果都会吃到）。
+function ADI_ec2RewardExp() {
+	if (!ADI_ecDone(2)) return new Decimal(1)
+	return new Decimal(1).add(new Decimal(0.003).times(ADI_ec2Peak().pow(0.5)))
 }
 // EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {

@@ -15,6 +15,14 @@ function ADI_dimBuyableId(i) {
 	return i <= 4 ? 10 + i : 20 + (i - 4)
 }
 
+// EC2C：所有基于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)）的辅助函数。
+// 用 ADI_ec2FlipMul(base, x) 取代 base.times(x)：EC2 内改为 base.div(x)。
+function ADI_ec2FlipMul(base, x) { return ADI_ec2Active() ? base.div(x) : base.times(x) }
+// 用 ADI_ec2FlipAdd(base, x) 取代 base.add(x)：EC2 内改为 base.sub(x)。
+function ADI_ec2FlipAdd(base, x) { return ADI_ec2Active() ? base.sub(x) : base.add(x) }
+// 用 ADI_ec2FlipPow(base, x) 取代 base.pow(x)：EC2 内改为 base.pow(1/x)。
+function ADI_ec2FlipPow(base, x) { return ADI_ec2Active() ? base.pow(new Decimal(1).div(x)) : base.pow(x) }
+
 // C1–C13 的效果量：每个函数返回一个乘数/加数，由各计算函数按「加减→乘除→乘方」顺序取用
 function ADI_dimMultpP(n) {
 	const dim = ADI_AD_DIMS[n - 1]   // 表在下方定义；调用都发生在运行时，无 TDZ 问题
@@ -142,7 +150,7 @@ const ADI_AD_DIMS = [
 	{ n: 6, id: 22, MultpP: new Decimal(2.75),  Startcost: new Decimal("1e15"), Basecost: new Decimal("1e12"), Basescale: new Decimal(18) },
 	{ n: 7, id: 23, MultpP: new Decimal(2.875), Startcost: new Decimal("1e20"), Basecost: new Decimal("1e15"), Basescale: new Decimal(24) },
 	{ n: 8, id: 24, MultpP: new Decimal(3),     Startcost: new Decimal("1e25"), Basecost: new Decimal("1e20"), Basescale: new Decimal(31),
-	  extraMult: function () { return ADI_dsMult() } },   // A8D：DSMult 只乘第 8 维
+	  extraMult: function () { return ADI_ec2Active() ? new Decimal(1).div(ADI_dsMult()) : ADI_dsMult() } },   // A8D：DSMult 只乘第 8 维；EC2C 反转 ×→÷
 ]
 
 // 价格：Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
@@ -192,7 +200,7 @@ function ADI_dimMultBase(n) {
 		.times(ADI_ch7Reward())      // C7B
 		.times(ADI_ch13Curse(n))     // C13C
 		.times(ADI_ic(8) ? ADI_repBonusAmt().max(1).pow(0.5) : 1)   // IC8C
-	if (ADI_erHas(1, 22) && n <= 7) v = v.times(ADI_er22AdBoost())   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D
+	if (ADI_erHas(1, 22) && n <= 7) v = ADI_ec2FlipMul(v, ADI_er22AdBoost())   // ER2.2（DS→AM）：DSMult^0.1 对 A1D–A7D；EC2C 乘→除、^x→^(1/x)
 
 	// —— 第三步：乘方 ——
 	if (ADI_ic(4)) v = v.pow(0.75)       // IC4C
@@ -202,7 +210,7 @@ function ADI_dimMultBase(n) {
 }
 
 // ER2.2 的 DSMult^0.1：包成函数，避免 ADI_dimMultBase 的乘方计数超过自检上限（4）
-function ADI_er22AdBoost() { return ADI_dsMult().pow(0.1) }
+function ADI_er22AdBoost() { return ADI_ec2FlipPow(ADI_dsMult(), new Decimal(0.1)) }   // EC2C：^x→^(1/x)
 
 // 逐维公开名：一行转发（保留原名，便于按维断言/调试）
 function ADI_A1Dcost(rawPcs) { return ADI_dimCostAt(1, rawPcs) }
@@ -537,6 +545,7 @@ function ADI_dsMult() {
 	if (!player.a) return new Decimal(1)
 	const v = player.a.dsMult
 	let m = v === undefined ? new Decimal(1) : new Decimal(v)
+	// 以下 ER2.1.2 / 表2第2行都是「对 DSMult 的加强」，EC2C 反转不作用于它们（YG 2026-12-07）
 	if (ADI_erHas(2, 12)) m = m.pow(1.15)   // 表2 1.2（直接→DS）：DSMult^1.15
 	// —— 表2 第2行（AM→DS）：DSMult × 各因子；因子为 0 时不乘（否则 DSMult 归零、整局卡死）——
 	if (ADI_erHas(2, 22)) {
@@ -549,6 +558,8 @@ function ADI_dsMult() {
 	}
 	if (ADI_erHas(2, 42)) m = m.times(ADI_powerMult())
 	if (ADI_erHas(2, 52)) m = m.times(ADI_tsUpgEffect().pow(ADI_tsShardEffPcs()))
+	if (ADI_ec2Active()) m = m.pow(0.25)                 // EC2C：DSMult^0.25
+	if (typeof ADI_ec2RewardExp === "function") m = m.pow(ADI_ec2RewardExp())   // EC2B：DSMult^(1+0.003×峰值A8D^0.5)
 	return m
 }
 

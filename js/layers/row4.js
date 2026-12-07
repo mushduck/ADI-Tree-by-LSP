@@ -484,11 +484,15 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		layerShown() { return ADI_ngMilestone2() },
 		startData() {
 			if (isER) return { unlocked: true, points: new Decimal(0) }
-			if (isEC) return { unlocked: true, peakA1D: new Decimal(1) }   // EC1B：挑战内最高 A1D 倍率
+			if (isEC) return { unlocked: true, peakA1D: new Decimal(1), peakA8D: new Decimal(0) }   // EC1B：A1D 倍率峰值；EC2B：A8D 数量峰值
 			return { unlocked: true }
 		},
-		// EC 峰值追踪：每 tick 在 EC1 内取 A1D 倍率最大值；副作用函数列入 doNotCallThose 防每 tick 误调
-		update(diff) { if (isEC) ADI_ecTrackPeak() },
+		// EC 每 tick：峰值追踪（EC1 取 A1D 倍率、EC2 取 A8D 数量）+ EC2C 强制献祭
+		update(diff) {
+			if (!isEC) return
+			ADI_ecTrackPeak()
+			ADI_ec2ForceSacrifice()
+		},
 		upgrades: undefined,
 		buyables: isER ? ADI_erEtBuyables() : undefined,
 		challenges: isEC ? ADI_EC_CHALLENGES : undefined,

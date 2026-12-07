@@ -84,7 +84,12 @@ const ADI_EFF_ADDS = [
 	{ name: "pu32.id", who: "infId123", op: "add", fn: (c) => ADI_pu32IdExtraPcs(c.dim) },
 	{ name: "pu32.td", who: "eTd123", op: "add", fn: (c) => ADI_pu32TdExtraPcs(c.dim) },
 	// ER1.1（直接→直接）：T1D 的 effPcs + (lg(10 + DSMult))^0.1
-	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11), fn: () => ADI_dsMult().add(10).log10().pow(0.1) },
+	// EC2C：基于 DSMult 的效果反转——加→减（fn 返回负值）、^x→^(1/x)
+	{ name: "er11.td1", who: "eTd1", op: "add", when: () => ADI_erHas(1, 11),
+	  fn: () => {
+		const v = ADI_ec2FlipPow(ADI_dsMult().add(10).log10(), new Decimal(0.1))
+		return ADI_ec2Active() ? v.neg() : v
+	  } },
 	// ER5.3（E→DB）：DB 的有效购买数 + 永恒次数^0.5
 	{ name: "er2.53.db", who: "aDb", op: "add", when: () => ADI_erHas(2, 53), fn: () => ADI_eternityTimes().pow(0.5) },
 	// ER4.4（Inf→TB）：IU1.3/2.1/3.2 对 TB 再生效一次（IU1.3 在 ADI_tbEff1 里再加一次系数）

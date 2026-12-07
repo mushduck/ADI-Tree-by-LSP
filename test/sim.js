@@ -1863,6 +1863,40 @@ if (gameLayers.length === 0) {
     p.ec.peakA1D = new Decimal(1);
   }
 
+  // EC2C 反转辅助函数 + EC2B 峰值奖励：dsMult 基础值取自当前 player.a.dsMult
+  {
+    p.ec.challenges[12] = 0;   // 确保未完成态
+    const base = new Decimal(3), x = new Decimal(2);
+    // 非 EC2 时原样
+    if (!sandbox.ADI_ec2FlipMul(base, x).eq(6)) fails.push("EC2C：非挑战时 flipMul 应 ×");
+    if (!sandbox.ADI_ec2FlipAdd(base, x).eq(5)) fails.push("EC2C：非挑战时 flipAdd 应 +");
+    if (!sandbox.ADI_ec2FlipPow(base, new Decimal(2)).eq(9)) fails.push("EC2C：非挑战时 flipPow 应 ^x");
+    p.ec.activeChallenge = 12;
+    if (!sandbox.ADI_ec2FlipMul(base, x).eq(1.5)) fails.push("EC2C：挑战内 flipMul 应 ÷");
+    if (!sandbox.ADI_ec2FlipAdd(base, x).eq(1)) fails.push("EC2C：挑战内 flipAdd 应 −");
+    if (Math.abs(sandbox.ADI_ec2FlipPow(base, new Decimal(2)).toNumber() - Math.sqrt(3)) > 1e-9) fails.push("EC2C：挑战内 flipPow 应 ^(1/x)");
+    // DSMult^0.25：挑战内 dsMult 出口应为原值^0.25（无 ER2 加成时）
+    const rawDs = p.a.dsMult.toNumber();
+    const ec2Ds = sandbox.ADI_dsMult().toNumber();
+    if (Math.abs(ec2Ds - Math.pow(rawDs, 0.25)) > 1e-6) fails.push("EC2C：挑战内 DSMult 应 ^0.25");
+    p.ec.activeChallenge = null;
+    // EC2B：峰值追踪（A8D 数量）
+    if (!sandbox.ADI_ec2Peak().eq(0)) fails.push("EC2B：初始 A8D 峰值应为 0");
+    p.ec.activeChallenge = 12;
+    p.a.buyables[24] = new Decimal(5);   // A8D pcs=5 → 数量至少 5
+    sandbox.ADI_ecTrackPeak();
+    const peak8 = sandbox.ADI_ec2Peak().toNumber();
+    if (peak8 < 5) fails.push("EC2B：A8D 峰值应记录 ≥5");
+    p.ec.activeChallenge = null;
+    if (!sandbox.ADI_ec2RewardExp().eq(1)) fails.push("EC2B：未完成时奖励指数应为 1");
+    p.ec.challenges[12] = 1;
+    const wantExp = 1 + 0.003 * Math.pow(peak8, 0.5);
+    if (Math.abs(sandbox.ADI_ec2RewardExp().toNumber() - wantExp) > 1e-9) fails.push("EC2B：奖励指数应为 1+0.003×峰值^0.5");
+    p.ec.challenges[12] = 0;
+    p.ec.peakA8D = new Decimal(0);
+    p.a.buyables[24] = new Decimal(0);
+  }
+
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
   const ic5PcsBase = { 11: sandbox.ADI_costPcs("a", 11).toNumber(), 31: sandbox.ADI_costPcs("a", 31).toNumber(),
     32: sandbox.ADI_costPcs("a", 32).toNumber(), 33: sandbox.ADI_costPcs("a", 33).toNumber(), 34: sandbox.ADI_costPcs("a", 34).toNumber() };
