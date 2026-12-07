@@ -22,6 +22,7 @@ module.exports = {
     ["ctn", 0],
     ["e", 0],
     ["er", 0],
+    ["er", 1],
     ["cc", 0],
   ],
   meta: {

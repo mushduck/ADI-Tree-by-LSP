@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.37",
+	num: "0.3.38",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.38</h3><br>
+	ER 场景预设（后台）：每个 EC / 不在EC / Dlt 各存一套 ER 清单与 ET 花费，切场景自动切换、买 ER 即记、仅玩家重置清空；ER 主页加「重置永恒研究」按钮（清当前场景 ER 返还 ET + 无收益永恒）。<br>
 	<h3>v0.3.37</h3><br>
 	测试层文件改成可读源码（v0.3.36 里是分片字符串）：每个 test/layers/层.js 现在是正常缩进的代码，用「// ===== part N =====」标记分片，runner 读文件切分后在同一 vm 上下文执行。行为与断言不变，14 层单跑仍全绿。<br>
 	<br>
@@ -6151,6 +6153,71 @@ for (let n = 1; n <= ADI_EC_IDS.length; n++) ADI_EC_CHALLENGES[ADI_ecId(n)] = AD
 // 进入/退出都按 E 级重置 I 及以下（与 EC 同级），DP 在 Dlt 内的永恒重置时结算。
 const ADI_DLT_ID = 11
 function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
+
+// —— ER 场景预设（后台功能，不展示给玩家）——
+// 场景 key 优先级：Dlt > 当前 EC > none。每个场景各自记录 ER 购买清单（ert1/ert2 两表）与 ET 花费。
+// 生命周期：切换场景自动存旧/载新；买 ER 即写入当前场景；只有玩家点「重置永恒研究」才清空该场景预设。
+function ADI_erSceneKey() {
+	if (ADI_inDlt()) return "dlt"
+	if (player.ec && player.ec.activeChallenge !== null && player.ec.activeChallenge !== undefined) {
+		return "ec" + ADI_ecNum(player.ec.activeChallenge)
+	}
+	return "none"
+}
+function ADI_erPresetBlank() { return { t1: [], t2: [], spent: new Decimal(0) } }
+function ADI_erPresetSnapshot() {
+	return {
+		t1: (player.ert1 && player.ert1.upgrades) ? player.ert1.upgrades.slice() : [],
+		t2: (player.ert2 && player.ert2.upgrades) ? player.ert2.upgrades.slice() : [],
+		spent: ADI_etSpent(),
+	}
+}
+function ADI_erPresetApply(snap) {
+	if (!snap) return
+	player.ert1.upgrades = snap.t1.slice()
+	player.ert2.upgrades = snap.t2.slice()
+	player.er.points = new Decimal(snap.spent)
+	needCanvasUpdate = true
+}
+// 买 ER 后调用：把当前 ER 状态写进当前场景预设
+function ADI_erPresetSave() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const key = ADI_erSceneKey()
+	player.er.curScene = key
+	player.er.presets[key] = ADI_erPresetSnapshot()
+}
+// 每 tick 调用：检测场景变化并切换 ER 预设
+function ADI_erPresetSync() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const key = ADI_erSceneKey()
+	const prev = player.er.curScene
+	if (prev === undefined) {
+		// 首次（含老存档迁移）：把当前 ER 状态作为当前场景基线，不清空
+		player.er.curScene = key
+		if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetSnapshot()
+		return
+	}
+	if (prev === key) { ADI_erPresetSave(); return }
+	// 场景切换：存旧场景 → 载新场景（新场景首次为空预设）
+	player.er.presets[prev] = ADI_erPresetSnapshot()
+	player.er.curScene = key
+	if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetBlank()
+	ADI_erPresetApply(player.er.presets[key])
+}
+// ER 主页「重置永恒研究」：清空当前场景 ER + 返还 ET，并执行一次无收益的永恒重置
+function ADI_erResetPreset() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const key = ADI_erSceneKey()
+	player.er.curScene = key
+	player.er.presets[key] = ADI_erPresetBlank()
+	ADI_erPresetApply(player.er.presets[key])
+	// 相当于一次永恒但无收益：复用 E 级重置链（清 I 及以下、不给 EP / 不涨永恒次数 / 不结算 Dlt）
+	ADI_ecReset()
+}
+
 // DP（膨胀点数）：层资源 points 已改存 dt，DP 另存 player.dlt.dp
 function ADI_dltPoints() {
 	return (player.dlt && player.dlt.dp !== undefined) ? new Decimal(player.dlt.dp) : new Decimal(0)
@@ -9643,6 +9710,7 @@ function ADI_ui_text_er() {
 			"表2 第1行：1.1 价2 无限次数在所有效果公式中按^3；1.2 价5 DSMult^1.15；1.3 价8 DBMult^1.1",
 			"1.4 价11 TB系数+0.5/+1；1.5 价14 G Basecost−0.5；1.6 价16 复制速度×8",
 			"递增项 = 已购ER数×(0.5+0.02×已购ER数)，标价不含递增；购买时两笔合计从 ET 扣",
+			"主页「重置永恒研究」按钮：清空当前场景 ER 并返还 ET，同时执行一次无收益永恒（清 I 及以下，不给 EP / 不涨次数）",
 			"永恒定理（ET）：在主页通过下方 4 种购买项获得",
 			"ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
 			"ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)",
@@ -11449,7 +11517,20 @@ function ADI_erBuyResearch(tableId, id) {
 	player.er.points = ADI_etSpent().add(cost)
 	player[tableId].upgrades.push(Number(id))
 	needCanvasUpdate = true
+	if (typeof ADI_erPresetSave === "function") ADI_erPresetSave()   // 买 ER 即记入当前场景预设
 	return true
+}
+
+// ER 主页「重置永恒研究」按钮：清空当前场景 ER + 返还 ET + 无收益永恒重置（预设后台功能）
+const ADI_ER_CLICKABLES = {
+	11: {
+		title: "重置永恒研究",
+		display: "清空当前场景的 ER 并返还 ET<br>（相当于一次无收益永恒）",
+		tooltip: "清空当前场景已购 ER 并全额返还 ET；同时执行一次 E 级重置（清 I 及以下、不给 EP、不涨永恒次数、不结算 Dlt）。其他场景的 ER 预设不受影响。",
+		unlocked() { return true },
+		canClick() { return true },
+		onClick() { ADI_erResetPreset() },
+	},
 }
 
 // ET 横幅：主页与两张表上方共用；数字放大并用 ER 层色（#d59ac4）
@@ -11601,7 +11682,12 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		tooltip: def.name,
 		layerShown() { return ADI_ngMilestone2() },
 		startData() {
-			if (isER) return { unlocked: true, points: new Decimal(0) }
+			if (isER) return {
+				unlocked: true,
+				points: new Decimal(0),   // 已花费 ET（ET 总量实时导出 = 4 个 ET Buyable 之和）
+				presets: {},              // ER 场景预设：key=none/ec1..ec11/dlt，value={t1,t2,spent}
+				curScene: undefined,      // 当前场景 key（切换时自动存档/加载）
+			}
 			if (isDlt) return {
 				unlocked: true,
 				points: new Decimal(0),   // dt = Dlt 层原生资源（仅 Dlt 内累积，进出清零）
@@ -11626,6 +11712,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		},
 		// EC 每 tick：峰值追踪（EC1 取 A1D 倍率、EC2 取 A8D 数量）+ EC2C 强制献祭
 		update(diff) {
+			if (isER) ADI_erPresetSync()   // 场景切换：自动存档旧场景 / 加载新场景 ER 预设
 			if (isEC) {
 				ADI_ecTrackPeak()
 				ADI_ec2ForceSacrifice()
@@ -11635,6 +11722,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		upgrades: undefined,
 		upgrades: isDlt ? ADI_dltUpgrades() : undefined,
 		buyables: isER ? ADI_erEtBuyables() : isDlt ? ADI_dltBuyables() : undefined,
+		clickables: isER ? ADI_ER_CLICKABLES : undefined,
 		challenges: isEC ? ADI_EC_CHALLENGES : isDlt ? ADI_DLT_CHALLENGES : undefined,
 		tabFormat: isER ? {
 			"主页": {
@@ -11655,6 +11743,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 					}],
 					"blank",
 					["row", [1, 2, 3, 4].map(function (i) { return ["buyable", 10 + i] })],
+					"blank",
+					["clickable", 11],
 				],
 			},
 			"永恒研究表1": { embedLayer: "ert1" },

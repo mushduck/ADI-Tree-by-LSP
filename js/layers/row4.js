@@ -373,7 +373,20 @@ function ADI_erBuyResearch(tableId, id) {
 	player.er.points = ADI_etSpent().add(cost)
 	player[tableId].upgrades.push(Number(id))
 	needCanvasUpdate = true
+	if (typeof ADI_erPresetSave === "function") ADI_erPresetSave()   // 买 ER 即记入当前场景预设
 	return true
+}
+
+// ER 主页「重置永恒研究」按钮：清空当前场景 ER + 返还 ET + 无收益永恒重置（预设后台功能）
+const ADI_ER_CLICKABLES = {
+	11: {
+		title: "重置永恒研究",
+		display: "清空当前场景的 ER 并返还 ET<br>（相当于一次无收益永恒）",
+		tooltip: "清空当前场景已购 ER 并全额返还 ET；同时执行一次 E 级重置（清 I 及以下、不给 EP、不涨永恒次数、不结算 Dlt）。其他场景的 ER 预设不受影响。",
+		unlocked() { return true },
+		canClick() { return true },
+		onClick() { ADI_erResetPreset() },
+	},
 }
 
 // ET 横幅：主页与两张表上方共用；数字放大并用 ER 层色（#d59ac4）
@@ -525,7 +538,12 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		tooltip: def.name,
 		layerShown() { return ADI_ngMilestone2() },
 		startData() {
-			if (isER) return { unlocked: true, points: new Decimal(0) }
+			if (isER) return {
+				unlocked: true,
+				points: new Decimal(0),   // 已花费 ET（ET 总量实时导出 = 4 个 ET Buyable 之和）
+				presets: {},              // ER 场景预设：key=none/ec1..ec11/dlt，value={t1,t2,spent}
+				curScene: undefined,      // 当前场景 key（切换时自动存档/加载）
+			}
 			if (isDlt) return {
 				unlocked: true,
 				points: new Decimal(0),   // dt = Dlt 层原生资源（仅 Dlt 内累积，进出清零）
@@ -550,6 +568,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		},
 		// EC 每 tick：峰值追踪（EC1 取 A1D 倍率、EC2 取 A8D 数量）+ EC2C 强制献祭
 		update(diff) {
+			if (isER) ADI_erPresetSync()   // 场景切换：自动存档旧场景 / 加载新场景 ER 预设
 			if (isEC) {
 				ADI_ecTrackPeak()
 				ADI_ec2ForceSacrifice()
@@ -559,6 +578,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		upgrades: undefined,
 		upgrades: isDlt ? ADI_dltUpgrades() : undefined,
 		buyables: isER ? ADI_erEtBuyables() : isDlt ? ADI_dltBuyables() : undefined,
+		clickables: isER ? ADI_ER_CLICKABLES : undefined,
 		challenges: isEC ? ADI_EC_CHALLENGES : isDlt ? ADI_DLT_CHALLENGES : undefined,
 		tabFormat: isER ? {
 			"主页": {
@@ -579,6 +599,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 					}],
 					"blank",
 					["row", [1, 2, 3, 4].map(function (i) { return ["buyable", 10 + i] })],
+					"blank",
+					["clickable", 11],
 				],
 			},
 			"永恒研究表1": { embedLayer: "ert1" },

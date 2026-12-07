@@ -399,6 +399,71 @@ for (let n = 1; n <= ADI_EC_IDS.length; n++) ADI_EC_CHALLENGES[ADI_ecId(n)] = AD
 // 进入/退出都按 E 级重置 I 及以下（与 EC 同级），DP 在 Dlt 内的永恒重置时结算。
 const ADI_DLT_ID = 11
 function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
+
+// —— ER 场景预设（后台功能，不展示给玩家）——
+// 场景 key 优先级：Dlt > 当前 EC > none。每个场景各自记录 ER 购买清单（ert1/ert2 两表）与 ET 花费。
+// 生命周期：切换场景自动存旧/载新；买 ER 即写入当前场景；只有玩家点「重置永恒研究」才清空该场景预设。
+function ADI_erSceneKey() {
+	if (ADI_inDlt()) return "dlt"
+	if (player.ec && player.ec.activeChallenge !== null && player.ec.activeChallenge !== undefined) {
+		return "ec" + ADI_ecNum(player.ec.activeChallenge)
+	}
+	return "none"
+}
+function ADI_erPresetBlank() { return { t1: [], t2: [], spent: new Decimal(0) } }
+function ADI_erPresetSnapshot() {
+	return {
+		t1: (player.ert1 && player.ert1.upgrades) ? player.ert1.upgrades.slice() : [],
+		t2: (player.ert2 && player.ert2.upgrades) ? player.ert2.upgrades.slice() : [],
+		spent: ADI_etSpent(),
+	}
+}
+function ADI_erPresetApply(snap) {
+	if (!snap) return
+	player.ert1.upgrades = snap.t1.slice()
+	player.ert2.upgrades = snap.t2.slice()
+	player.er.points = new Decimal(snap.spent)
+	needCanvasUpdate = true
+}
+// 买 ER 后调用：把当前 ER 状态写进当前场景预设
+function ADI_erPresetSave() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const key = ADI_erSceneKey()
+	player.er.curScene = key
+	player.er.presets[key] = ADI_erPresetSnapshot()
+}
+// 每 tick 调用：检测场景变化并切换 ER 预设
+function ADI_erPresetSync() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const key = ADI_erSceneKey()
+	const prev = player.er.curScene
+	if (prev === undefined) {
+		// 首次（含老存档迁移）：把当前 ER 状态作为当前场景基线，不清空
+		player.er.curScene = key
+		if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetSnapshot()
+		return
+	}
+	if (prev === key) { ADI_erPresetSave(); return }
+	// 场景切换：存旧场景 → 载新场景（新场景首次为空预设）
+	player.er.presets[prev] = ADI_erPresetSnapshot()
+	player.er.curScene = key
+	if (player.er.presets[key] === undefined) player.er.presets[key] = ADI_erPresetBlank()
+	ADI_erPresetApply(player.er.presets[key])
+}
+// ER 主页「重置永恒研究」：清空当前场景 ER + 返还 ET，并执行一次无收益的永恒重置
+function ADI_erResetPreset() {
+	if (!player.er) return
+	player.er.presets = player.er.presets || {}
+	const key = ADI_erSceneKey()
+	player.er.curScene = key
+	player.er.presets[key] = ADI_erPresetBlank()
+	ADI_erPresetApply(player.er.presets[key])
+	// 相当于一次永恒但无收益：复用 E 级重置链（清 I 及以下、不给 EP / 不涨永恒次数 / 不结算 Dlt）
+	ADI_ecReset()
+}
+
 // DP（膨胀点数）：层资源 points 已改存 dt，DP 另存 player.dlt.dp
 function ADI_dltPoints() {
 	return (player.dlt && player.dlt.dp !== undefined) ? new Decimal(player.dlt.dp) : new Decimal(0)

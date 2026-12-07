@@ -541,3 +541,71 @@
     for (const k in snapEbuy) p.e.buyables[k] = snapEbuy[k];
     for (let i = 1; i <= 8; i++) p.e["tdProd" + i] = snapTdProd[i];
   }
+
+// ===== part 2 =====
+  // ㉒ ER 场景预设（后台）：场景 key / 买即记 / 切场景自动存档加载 / 重置清 ER+返 ET+无收益永恒
+  {
+    const snap = {
+      erPoints: new Decimal(p.er.points), presets: p.er.presets, curScene: p.er.curScene,
+      t1: p.ert1.upgrades.slice(), t2: p.ert2.upgrades.slice(),
+      etBuy11: new Decimal(p.er.buyables[11] || 0),
+      ecActive: p.ec.activeChallenge, dltActive: p.dlt.activeChallenge,
+      eTimes: new Decimal(p.e.times), ePoints: new Decimal(p.e.points),
+      aBuy11: new Decimal(p.a.buyables[11] || 0), playTime: p.timePlayed,
+    }
+    // 场景 key：none / ecN / dlt（Dlt 优先于 EC）
+    p.ec.activeChallenge = null; p.dlt.activeChallenge = null;
+    if (sandbox.ADI_erSceneKey() !== "none") fails.push("ER 预设：默认场景 key 应为 none");
+    p.ec.activeChallenge = sandbox.ADI_ecId(3);
+    if (sandbox.ADI_erSceneKey() !== "ec3") fails.push("ER 预设：EC3 场景 key 应为 ec3");
+    p.dlt.activeChallenge = 11;
+    if (sandbox.ADI_erSceneKey() !== "dlt") fails.push("ER 预设：Dlt 优先级应高于 EC");
+    p.dlt.activeChallenge = null; p.ec.activeChallenge = null;
+    // 给足 ET 余额（直接设 ET Buyable 的 pcs，ET 总量 = 4 项之和）
+    p.er.buyables[11] = new Decimal(100);
+    p.er.points = new Decimal(0);
+    p.ert1.upgrades = []; p.ert2.upgrades = [];
+    p.er.presets = {}; p.er.curScene = undefined;
+    // 首次 sync：把当前空 ER 作为 none 基线，不清空
+    sandbox.ADI_erPresetSync();
+    if (p.er.curScene !== "none" || !p.er.presets.none) fails.push("ER 预设：首次 sync 应建 none 场景基线");
+    // 买 ER（ert1 id=11，base=1）即记入 none 场景
+    if (!sandbox.ADI_erBuyResearch("ert1", 11)) fails.push("ER 预设：ERT1.1 应可购买");
+    if (!p.er.presets.none || p.er.presets.none.t1.indexOf(11) < 0) fails.push("ER 预设：买 ER 应即记入 none 场景预设");
+    const spentNone = new Decimal(p.er.points);
+    // 切到 EC3：自动存档 none、加载空的 ec3 预设
+    p.ec.activeChallenge = sandbox.ADI_ecId(3);
+    sandbox.ADI_erPresetSync();
+    if (p.er.curScene !== "ec3") fails.push("ER 预设：切 EC3 后 curScene 应为 ec3");
+    if (p.ert1.upgrades.length !== 0 || !p.er.points.eq(0)) fails.push("ER 预设：新场景首次应加载空预设（ER/花费清零）");
+    if (!p.er.presets.none || p.er.presets.none.t1.indexOf(11) < 0 || !p.er.presets.none.spent.eq(spentNone)) {
+      fails.push("ER 预设：切场景应自动存档旧场景 none 的 ER 与花费");
+    }
+    // 在 EC3 买另一个 ER，记入 ec3 场景
+    if (!sandbox.ADI_erBuyResearch("ert2", 11)) fails.push("ER 预设：ERT2 首节点应可购买");
+    if (!p.er.presets.ec3 || p.er.presets.ec3.t2.indexOf(11) < 0) fails.push("ER 预设：EC3 场景买 ER 应记入 ec3 预设");
+    // 切回 none：应恢复 none 的 ER（有 11）与花费，EC3 的 ER 不串场
+    p.ec.activeChallenge = null;
+    sandbox.ADI_erPresetSync();
+    if (p.ert1.upgrades.indexOf(11) < 0 || p.ert2.upgrades.indexOf(11) >= 0) fails.push("ER 预设：切回 none 应恢复 none 的 ER、不串入 ec3 的 ER");
+    if (!p.er.points.eq(spentNone)) fails.push("ER 预设：切回 none 应恢复 none 的 ET 花费");
+    // 重置当前预设（none）：清 ER + 返还 ET + 无收益永恒（清 I 及以下、不给 EP/不涨次数/不结算 DP）
+    p.e.times = new Decimal(7); p.e.points = new Decimal(500);
+    p.a.buyables[11] = new Decimal(3);
+    const dpBefore = new Decimal(p.dlt.dp || 0);
+    sandbox.ADI_erResetPreset();
+    if (p.ert1.upgrades.length !== 0 || p.ert2.upgrades.length !== 0) fails.push("ER 重置：当前场景 ER 应清空");
+    if (!p.er.points.eq(0)) fails.push("ER 重置：ET 花费应清零（返还 ET）");
+    if (!p.er.presets.none.t1.length && !p.er.presets.none.t2.length && !p.er.presets.none.spent.eq(0)) fails.push("ER 重置：当前场景预设应清空");
+    if (!p.e.times.eq(7) || !p.e.points.eq(500)) fails.push("ER 重置：不应给永恒次数/EP 收益");
+    if (!new Decimal(p.dlt.dp || 0).eq(dpBefore)) fails.push("ER 重置：不应结算 Dlt DP");
+    if (!p.a.buyables[11].eq(0)) fails.push("ER 重置：应执行 E 级重置清 I 及以下");
+    if (!p.er.presets.ec3 || p.er.presets.ec3.t2.indexOf(11) < 0) fails.push("ER 重置：不应影响其他场景预设");
+    // 恢复快照
+    p.er.points = snap.erPoints; p.er.presets = snap.presets; p.er.curScene = snap.curScene;
+    p.ert1.upgrades = snap.t1; p.ert2.upgrades = snap.t2;
+    p.er.buyables[11] = snap.etBuy11;
+    p.ec.activeChallenge = snap.ecActive; p.dlt.activeChallenge = snap.dltActive;
+    p.e.times = snap.eTimes; p.e.points = snap.ePoints;
+    p.a.buyables[11] = snap.aBuy11; p.timePlayed = snap.playTime;
+  }
