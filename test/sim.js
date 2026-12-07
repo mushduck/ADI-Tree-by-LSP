@@ -2124,6 +2124,36 @@ if (gameLayers.length === 0) {
     if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - before.a1) > 1e-6) fails.push("Dlt：退出后倍率应恢复");
     p.dlt.points = new Decimal(0);
     p.a.buyables[11] = new Decimal(0);
+
+    // DltB1.1：DP 结算 ×3^eff
+    p.dlt.activeChallenge = 11;
+    p.dlt.buyables[11] = new Decimal(2);
+    sandbox.ADI_dltSettle();
+    const wantDpB = wantDp * Math.pow(3, 2);
+    if (Math.abs(p.dlt.points.toNumber() - wantDpB) > Math.abs(wantDpB) * 1e-6) fails.push("DltB1.1：DP 结算应 ×3^effPcs");
+    // DltB1.2：dt 速率 = DP ×2^eff，每 tick 累积 + 峰值
+    p.dlt.buyables[12] = new Decimal(3);
+    p.dlt.dt = new Decimal(0); p.dlt.peakDt = new Decimal(0);
+    const rateWant = p.dlt.points.toNumber() * Math.pow(2, 3);
+    sandbox.ADI_dltTick(2);
+    if (Math.abs(p.dlt.dt.toNumber() - rateWant * 2) > Math.abs(rateWant * 2) * 1e-6) fails.push("DltB1.2：dt 应 +=DP×2^eff×diff");
+    if (Math.abs(p.dlt.peakDt.toNumber() - p.dlt.dt.toNumber()) > 1e-9) fails.push("Dlt：峰值 dt 应随累积更新");
+    // B1.3：星系 effPcs += (1+0.05×eff13)×(lg峰值dt)^0.85
+    p.dlt.buyables[13] = new Decimal(4);
+    const gAdd = sandbox.ADI_dltGalaxyPcsAdd().toNumber();
+    const gWant = (1 + 0.05 * 4) * Math.pow(Math.log10(p.dlt.peakDt.toNumber()), 0.85);
+    if (Math.abs(gAdd - gWant) > Math.abs(gWant) * 1e-6) fails.push("DltB1.3：星系 effPcs 加值公式不符");
+    const gEffWith = sandbox.ADI_effPcs("a", 33).toNumber();
+    const peakSnap = p.dlt.peakDt;
+    p.dlt.peakDt = new Decimal(0);
+    const gEffWithout = sandbox.ADI_effPcs("a", 33).toNumber();
+    p.dlt.peakDt = peakSnap;
+    if (Math.abs(gEffWith - gEffWithout - gWant) > Math.abs(gWant) * 1e-6) fails.push("DltB1.3：星系 effPcs 应吃到峰值 dt 加值");
+    // 价格公式
+    if (sandbox.ADI_dltCost(11).lte(0) || sandbox.ADI_dltCost(12).lte(0) || sandbox.ADI_dltCost(13).lte(0)) fails.push("DltB：价格应 >0");
+    p.dlt.activeChallenge = null;
+    p.dlt.buyables[11] = new Decimal(0); p.dlt.buyables[12] = new Decimal(0); p.dlt.buyables[13] = new Decimal(0);
+    p.dlt.dt = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.points = new Decimal(0);
   }
 
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05

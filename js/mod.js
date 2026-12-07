@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.28",
+	num: "0.3.29",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.29</h3><br>
+	Dlt 新增 dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 eff)，峰值存 peakDt；三个 DltB 花 dt 购买——B1.1 DPgain×3^eff（cost=(25+costPcs)^pcs）、B1.2 dt 速率×2^eff（cost=(10+costPcs)^pcs）、B1.3 星系 effPcs+(1+0.05×eff)×(lg峰值dt)^0.85（cost=10^(costPcs^1.5)）。进出 Dlt 清 dt/峰值，DP 与 DltB 保留。<br>
 	<h3>v0.3.28</h3><br>
 	新机制时间膨胀（Dlt）：挑战式开关单卡进入/退出（E 级重置）；膨胀中所有维度倍率/Tickspeed/IP/CP/EP gain 由 10^x 变 10^(x^0.8)；DP=5^((lg EPgain)/20)，Dlt 内每次永恒重置覆盖（不累积），退出保留。<br>
 	<h3>v0.3.27</h3><br>

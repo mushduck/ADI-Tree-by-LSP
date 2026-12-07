@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.28）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.29）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -377,3 +377,12 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 - **指数削弱**（YG 2026-12-07）：膨胀中，所有维度倍率（A1D–A8D、ID1–ID8、TD1–TD8、CD1–CD4、A0D）、Tickspeed（`ADI_tsMult()`）、IP gain（`ADI_infIPGain()`）、CP gain（`ADI_ctnGain()`）、EP gain（`ADI_eternityGain()`）统一由 `10^x` 变 `10^(x^0.8)`，即 `v → 10^((lg v)^0.8)`（`ADI_dltExp()`，接在各统一出口；v≤1 时原样，因 lg(1)=0→10^0=1）。退出 Dlt 即恢复。
 - **DP**（膨胀点数）：`DP = 5^((lg EPgain)/20)`，`log` 按项目惯例取 log10。**不累积**——在 Dlt 内的永恒重置时由 `ADI_dltSettle()` 基于当次（削弱后）EPgain 覆盖写 `player.dlt.points`（不 +=）；退出 Dlt 后 DP 保留。EPgain≤1 时 lg≤0 → DP<1，按公式字面不设保底。
+- **dt（dilated time）**：Dlt 内每秒累积 `dt += DP × 2^(B1.2 effPcs) × diff`（`ADI_dltTick()`）；峰值 `player.dlt.peakDt`。**重置/保留级别同 E**：进出 Dlt 按 E 级重置 I 及以下并把 dt/peakDt 清零（每轮膨胀独立），DP 与三个 DltB 保留（E 重置不清）；只有 NG 全清。
+
+**DltB 购买项**（id 11/12/13，花 dt，`ADI_dltBuyables()`；cost 里的 pcs = `ADI_costPcs("dlt", id)`）：
+
+| 购买项 | 效果 | 价格 |
+|---|---|---|
+| DltB1.1 | DPgain `×3^effPcs`（接在 `ADI_dltSettle()` 的 DP 覆盖值上） | `(25+costPcs)^pcs` |
+| DltB1.2 | dt 生产速率 `×2^effPcs`（接在 `ADI_dltDtRate()`） | `(10+costPcs)^pcs` |
+| DltB1.3 | 星系有效 pcs `+(1+0.05×effPcs)×(lg(峰值dt))^0.85`（`ADI_dltGalaxyPcsAdd()`，接 core.js EFF_ADDS 的 `aG`） | `10^(costPcs^1.5)` |

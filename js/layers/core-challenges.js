@@ -401,6 +401,43 @@ function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
 function ADI_dltPoints() {
 	return (player.dlt && player.dlt.points !== undefined) ? new Decimal(player.dlt.points) : new Decimal(0)
 }
+// —— Dlt 资源与购买项 ——
+// dt（dilated time）：仅 Dlt 内累积，速率 = DP × B1.2 倍率；重置级别同 E（进出 Dlt / E 重置清，NG 清）
+function ADI_dltDt() {
+	return (player.dlt && player.dlt.dt !== undefined) ? new Decimal(player.dlt.dt) : new Decimal(0)
+}
+function ADI_dltPeakDt() {
+	return (player.dlt && player.dlt.peakDt !== undefined) ? new Decimal(player.dlt.peakDt) : new Decimal(0)
+}
+function ADI_dltEff(id) { return getBuyableAmount("dlt", id) || new Decimal(0) }
+// 三个 DltB 的 cost：costPcs = ADI_costPcs("dlt", id)
+function ADI_dltCost(id) {
+	const pcs = ADI_costPcs("dlt", id)
+	if (id === 11) return new Decimal(25).add(pcs).pow(pcs)          // (25+costPcs)^pcs
+	if (id === 12) return new Decimal(10).add(pcs).pow(pcs)          // (10+costPcs)^pcs
+	if (id === 13) return new Decimal(10).pow(pcs.pow(1.5))          // 10^(costPcs^1.5)
+	return new Decimal(Infinity)
+}
+// B1.1：DP 结算 ×3^effPcs；B1.2：dt 速率 ×2^effPcs
+function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }
+function ADI_dltDtRate() {
+	if (!ADI_inDlt()) return new Decimal(0)
+	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12)))
+}
+// B1.3：星系 effPcs 加值 = (1+0.05×eff13)×(lg(峰值dt))^0.85
+function ADI_dltGalaxyPcsAdd() {
+	const peak = ADI_dltPeakDt()
+	if (peak.lte(1)) return new Decimal(0)
+	return new Decimal(1).add(ADI_dltEff(13).times(0.05)).times(peak.log10().pow(0.85))
+}
+// 每 tick：dt 累积 + 峰值追踪（仅 Dlt 内）
+function ADI_dltTick(diff) {
+	if (!ADI_inDlt() || !player.dlt) return
+	const rate = ADI_dltDtRate()
+	if (rate.lte(0)) return
+	player.dlt.dt = ADI_dltDt().add(rate.times(diff))
+	if (player.dlt.dt.gt(ADI_dltPeakDt())) player.dlt.peakDt = player.dlt.dt
+}
 // Dlt 指数削弱：把「10^x」变成「10^(x^0.8)」，即 v → 10^((lg v)^0.8)。
 // 统一封装在统一出口，非 Dlt 中原样返回。v≤0 或 v=1 时按原样（lg(1)=0 → 10^0=1 本就一致）。
 function ADI_dltExp(v) {
@@ -418,7 +455,7 @@ function ADI_dltDpFrom(epGain) {
 function ADI_dltSettle() {
 	if (!ADI_inDlt()) return
 	const gain = ADI_eternityGain()
-	player.dlt.points = ADI_dltDpFrom(gain)
+	player.dlt.points = ADI_dltDpFrom(gain).times(ADI_dltDpMult())   // B1.1：DPgain ×3^effPcs
 }
 const ADI_DLT_CHALLENGES = {
 	[ADI_DLT_ID]: {
@@ -428,7 +465,15 @@ const ADI_DLT_CHALLENGES = {
 		rewardDescription: "DP = 5^(lg(EPgain)/20)",
 		goal: new Decimal(0),
 		canComplete: () => false,   // 纯开关：永不自动完成，退出走「Exit Early」按钮触发 onExit
-		onEnter() { ADI_ecReset() },
-		onExit() { ADI_ecReset() },
+		// 进入/退出按 E 级重置 I 及以下；dt/peakDt 每轮膨胀清零，DP 与 DltB 保留（保留级别同 E）
+		onEnter() { ADI_ecReset(); ADI_dltResetTimer() },
+		onExit() { ADI_ecReset(); ADI_dltResetTimer() },
 	},
+}
+
+// 每轮膨胀重置 dt 与峰值（DP 与 Buyables 保留：保留级别同 E）
+function ADI_dltResetTimer() {
+	if (!player.dlt) return
+	player.dlt.dt = new Decimal(0)
+	player.dlt.peakDt = new Decimal(0)
 }

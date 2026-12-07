@@ -220,6 +220,11 @@ function ADI_ui_text_dlt() {
 			"　由 10^x 变 10^(x^0.8)，即 v → 10^((lg v)^0.8)",
 			"DP = 5^((lg EPgain)/20)；不累积——在 Dlt 内每次永恒重置覆盖 player.dlt.points",
 			"　退出 Dlt 后 DP 保留；指数削弱只在进行中生效",
+			"dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 effPcs)，峰值 dt 存 player.dlt.peakDt",
+			"DltB1.1：DPgain ×3^effPcs，cost=(25+costPcs)^pcs",
+			"DltB1.2：dt 生产 ×2^effPcs，cost=(10+costPcs)^pcs",
+			"DltB1.3：星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85，cost=10^(costPcs^1.5)",
+			"Dlt 重置/保留级别同 E；进出 Dlt 清 dt/峰值（每轮独立），DP 与 DltB 保留；三个 DltB 均花 dt",
 		].join("\n") + '</pre></div>'
 }
 

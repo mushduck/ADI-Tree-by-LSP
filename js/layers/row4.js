@@ -462,6 +462,33 @@ function ADI_erEtBuyables() {
 	return out
 }
 
+// Dlt 三个购买项：花 dt，各自效果见 core-challenges.js（B1.1 DPgain×3^eff、B1.2 dt速率×2^eff、B1.3 星系effPcs）
+function ADI_dltBuyables() {
+	const out = {}
+	const defs = [
+		[11, "DltB1.1", "DPgain ×3^effPcs"],
+		[12, "DltB1.2", "dt 生产速率 ×2^effPcs"],
+		[13, "DltB1.3", "星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85"],
+	]
+	for (const [id, title, desc] of defs) {
+		out[id] = {
+			title: title,
+			tooltip() { return desc + "；价格 " + format(ADI_dltCost(id)) + " dt" },
+			cost() { return ADI_dltCost(id) },
+			canAfford() { return ADI_dltDt().gte(ADI_dltCost(id)) },
+			buy() {
+				const cost = ADI_dltCost(id)
+				if (ADI_dltDt().lt(cost)) return
+				player.dlt.dt = ADI_dltDt().sub(cost)
+				addBuyables("dlt", id, new Decimal(1))
+				updateBuyableTemp("dlt")
+			},
+			display() { return desc + "\n等级 " + formatWhole(ADI_dltEff(id)) + "\n价格 " + format(ADI_dltCost(id)) + " dt" },
+		}
+	}
+	return out
+}
+
 // E 右侧三层的骨架占位（YG 2026-12-02 指定）
 // 三项都只搭骨架：type:"none" 自带 tooltip、NG2 显示、主页占位说明 + 说明页；公式/内容待 YG 给定。
 const ADI_E_SIDE_LAYERS = [
@@ -485,7 +512,12 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		layerShown() { return ADI_ngMilestone2() },
 		startData() {
 			if (isER) return { unlocked: true, points: new Decimal(0) }
-			if (isDlt) return { unlocked: true, points: new Decimal(0) }   // Dlt：DP（不累积，每次结算覆盖）
+			if (isDlt) return {
+				unlocked: true,
+				points: new Decimal(0),   // DP（不累积，每次结算覆盖）
+				dt: new Decimal(0),       // dilated time（仅 Dlt 内累积）
+				peakDt: new Decimal(0),   // 最高 dt（B1.3 用）
+			}
 			if (isEC) return {
 				unlocked: true,
 				peakA1D: new Decimal(1),   // EC1B：A1D 倍率峰值
@@ -504,12 +536,14 @@ for (const def of ADI_E_SIDE_LAYERS) {
 		},
 		// EC 每 tick：峰值追踪（EC1 取 A1D 倍率、EC2 取 A8D 数量）+ EC2C 强制献祭
 		update(diff) {
-			if (!isEC) return
-			ADI_ecTrackPeak()
-			ADI_ec2ForceSacrifice()
+			if (isEC) {
+				ADI_ecTrackPeak()
+				ADI_ec2ForceSacrifice()
+			}
+			if (isDlt) ADI_dltTick(diff)
 		},
 		upgrades: undefined,
-		buyables: isER ? ADI_erEtBuyables() : undefined,
+		buyables: isER ? ADI_erEtBuyables() : isDlt ? ADI_dltBuyables() : undefined,
 		challenges: isEC ? ADI_EC_CHALLENGES : isDlt ? ADI_DLT_CHALLENGES : undefined,
 		tabFormat: isER ? {
 			"主页": {
@@ -543,10 +577,13 @@ for (const def of ADI_E_SIDE_LAYERS) {
 					["display-text", function () {
 						return '<div class="side-note">时间膨胀（Dlt）：DP <b>' + format(ADI_dltPoints()) + '</b>' +
 							(ADI_inDlt() ? '　<b style="color:#a89ad6">膨胀中</b>' : '　（未进入）') +
+							'<br>dt <b>' + format(ADI_dltDt()) + '</b>　+ ' + format(ADI_dltDtRate()) + '/s　峰值 ' + format(ADI_dltPeakDt()) +
 							'<br>指数削弱：所有维度倍率/Ts、IP/CP/EP gain 从 10^x 变 10^(x^0.8)</div>'
 					}],
 					"blank",
 					"challenges",
+					"blank",
+					["row", [11, 12, 13].map(function (i) { return ["buyable", i] })],
 				],
 			},
 			"说明": {
