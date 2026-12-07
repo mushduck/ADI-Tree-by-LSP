@@ -100,8 +100,8 @@ addLayer("a", {
 			buy: function () { ADI_buyTs() },
 			buyMax: function () { ADI_buyMaxTs() },
 			display: function () {
-				return "等级 " + formatWhole(ADI_tsPcs()) +
-					"\n每个有效购买数 ×" + format(ADI_tsUpgEffect()) +
+				// YG 2026-12-07：等级/购买数行由 temp.js 统一去掉，只留「有效购买数」（直接购买 effPcs，统一追加）
+				return "每个有效购买数 ×" + format(ADI_tsUpgEffect()) +
 					"\n当前计数频率 ×" + format(ADI_tsMult()) +
 					"\n价格 " + format(ADI_displayTsCost()) + (ADI_amFreeBuy() ? "（下一级价格，免费）" : "")
 			},

@@ -180,8 +180,14 @@ function setupBuyables(layer) {
 				b._adiCountWrapped = true
 				const origTooltip = b.tooltip
 				const origDisplay = b.display
+				// YG 2026-12-07：tooltip 的「有效购买数」显示总有效数；
+				// Tickspeed(a/31) 走 ADI_tsEffPcs()（含 TB/IU3.1/C9C/CC3C/IC3C 加成），其他按钮走 ADI_effPcs。
+				const totalEffPcs = function () {
+					if (b.layer === "a" && Number(b.id) === 31 && typeof ADI_tsEffPcs === "function") return ADI_tsEffPcs()
+					return ADI_effPcs(b.layer, b.id)
+				}
 				const countLines = function () {
-					return "有效购买数：" + format(ADI_effPcs(b.layer, b.id)) +
+					return "有效购买数：" + format(totalEffPcs()) +
 						"\n价格购买数：" + format(ADI_costPcs(b.layer, b.id))
 				}
 				b.tooltip = function () {
@@ -196,9 +202,15 @@ function setupBuyables(layer) {
 					return (base ? base + "\n" : "") + countLines()
 				}
 				b.display = function () {
-					const base = typeof origDisplay === "function" ? origDisplay.call(this) :
+					let base = typeof origDisplay === "function" ? origDisplay.call(this) :
 						(origDisplay === undefined ? "" : String(origDisplay))
-					return (base ? base + "\n" : "") + "购买数 " + format(ADI_pcs(b.layer, b.id))
+					// YG 2026-12-07：删除「购买数」行，按钮只显示来源于直接购买的有效购买数；
+					// 剥掉原 display 自带的「有效购买数 X」行，统一在这里追加，避免重复。
+					if (base) {
+						base = base.replace(/(^|\n)有效购买数 [^<\n]*(\n|$)/g, "$1")
+							.replace(/(<br\s*\/?>|\n)\s*$/, "")
+					}
+					return (base ? base + "\n" : "") + "有效购买数 " + format(ADI_effPcs(b.layer, b.id))
 				}
 			}
 		}
