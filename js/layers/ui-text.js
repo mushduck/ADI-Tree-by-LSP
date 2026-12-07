@@ -186,7 +186,7 @@ function ADI_ui_text_ec() {
 			"　保留级别 = E（永恒）：E 重置同级保留，只有 NG 清；进出 EC 按 E 级重置 I 及以下",
 			"",
 			"EC1C：ADMultpP 底数 ^0.1；每个 Tickspeed 每级倍率（底数）^0.1",
-			"EC1B：最终 ADMult ×（挑战内最高 A1D 倍率）^0.003（永久）",
+			"EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高 A1D 倍率))^0.2（永久；A0D 无 MultpP 不参与）",
 			"　峰值只在 EC1 内进行中记录，存 player.ec.peakA1D",
 			"EC2–EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'

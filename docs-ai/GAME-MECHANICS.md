@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.20）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.21）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -355,5 +355,5 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 
 | 挑战 | 挑战效果 (C) | 完成奖励 (B) |
 |---|---|---|
-| EC1 | ADMultpP **底数** `^0.1`（接在 `ADI_ch4Base`，与 C4C 同位置）；每个 Tickspeed 每级倍率**底数** `^0.1`（接在 `ADI_tsUpgEffect` 第三步） | 最终 ADMult ×（挑战内最高 A1D 倍率）`^0.003`（`ADI_ec1Reward()`，乘在 `ADI_dimMult` 与 `ADI_a0Mult` 的最终返回值，不进 `effPcs` 底数） |
+| EC1 | ADMultpP **底数** `^0.1`（接在 `ADI_ch4Base`，与 C4C 同位置）；每个 Tickspeed 每级倍率**底数** `^0.1`（接在 `ADI_tsUpgEffect` 第三步） | 所有 AD 的 MultpP **底数** ×`(lg(挑战内最高 A1D 倍率))^0.2`（`ADI_ec1Reward()` 乘在 `ADI_ch4Base`，与 EC1C 同位置，随后进 `^effPcs`；A0D 无 MultpP 不参与） |
 | EC2–EC13 | 待 YG 给定 | 待 YG 给定 |

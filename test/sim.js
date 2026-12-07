@@ -1839,9 +1839,8 @@ if (gameLayers.length === 0) {
   p.ic.challenges[21] = 0;
 
   // EC1C：ADMultpP 底数 ^0.1（ch4Base）、Tickspeed 每级倍率底数 ^0.1（tsUpgEffect）
-  // EC1B：最终 ADMult ×(挑战内最高A1D倍率)^0.003
+  // EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2（ch4Base，随后进 ^effPcs）
   {
-    const ec1Base = sandbox.ADI_dimMult(1).toNumber();   // 最终 ADMult（EC1B 接在这一层）
     const ch4Normal = sandbox.ADI_ch4Base(1).toNumber();
     const tsNormal = sandbox.ADI_tsUpgEffect().toNumber();
     p.ec.activeChallenge = 11;
@@ -1855,9 +1854,11 @@ if (gameLayers.length === 0) {
     if (!sandbox.ADI_ec1Reward().eq(1)) fails.push("EC1B：未完成时奖励应为 1");
     p.ec.challenges[11] = 1;
     p.ec.peakA1D = new Decimal(peak);
-    const want = ec1Base * Math.pow(peak, 0.003);
-    // 退出 EC1C 后基准恢复 ec1Base，最终 ADMult 应 = ec1Base ×(峰值)^0.003
-    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - want) > 1e-6) fails.push("EC1B：最终 ADMult 应 ×(峰值)^0.003");
+    // EC1B 乘在 MultpP 底数 ch4Base 上（not 最终 ADMult）
+    const factor = Math.pow(Math.log10(peak), 0.2);
+    if (Math.abs(sandbox.ADI_ch4Base(1).toNumber() - ch4Normal * factor) > 1e-9) fails.push("EC1B：MultpP 底数应 ×(lg(峰值))^0.2");
+    // 确认不再是「乘在最终倍率」的旧行为：ch4Base 已含因子，最终倍率应 = 基础倍率×factor^effPcs
+    if (Math.abs(sandbox.ADI_ec1Reward().toNumber() - factor) > 1e-9) fails.push("EC1B：奖励因子应为 (lg(峰值))^0.2");
     p.ec.challenges[11] = 0;
     p.ec.peakA1D = new Decimal(1);
   }

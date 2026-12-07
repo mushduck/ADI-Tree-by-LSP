@@ -187,7 +187,7 @@ function ADI_ccReset() {
 // 保留级别 = E(7)：与永恒层级相同，E 重置同级保留（不清），只有 NG 清；进出挑战按 E 级重置 I 及以下。
 const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
 const ADI_EC_INFO = {
-	11: { name: "EC1", desc: "ADMultpP^0.1、Tickspeed 倍率^0.1", reward: "最终 ADMult ×(挑战内最高A1D倍率)^0.003" },
+	11: { name: "EC1", desc: "ADMultpP^0.1、Tickspeed 倍率^0.1", reward: "所有 AD 的 MultpP ×(lg(挑战内最高A1D倍率))^0.2" },
 	12: { name: "EC2", desc: "DS 相关限制（待 YG）", reward: "待 YG" },
 	13: { name: "EC3", desc: "Ctn 相关限制（待 YG）", reward: "待 YG" },
 	21: { name: "EC4", desc: "DB 相关限制（待 YG）", reward: "待 YG" },
@@ -219,10 +219,11 @@ function ADI_ecTrackPeak() {
 	if (!player.ec.peakA1D || cur.gt(player.ec.peakA1D)) player.ec.peakA1D = cur
 }
 function ADI_ec1Peak() { return (player.ec && player.ec.peakA1D) ? new Decimal(player.ec.peakA1D) : new Decimal(1) }
-// EC1B 完成奖励：最终 ADMult ×(峰值)^0.003（乘在最终倍率上，不进 MultpP^effPcs 的底数）
+// EC1B 完成奖励：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2
+// 乘在 MultpP 底数上（与 EC1C 同位置），随后进 ADI_dimMultBase 的 ^effPcs；A0D 无 MultpP，不参与。
 function ADI_ec1Reward() {
 	if (!ADI_ecDone(1)) return new Decimal(1)
-	return ADI_ec1Peak().pow(0.003)
+	return ADI_ec1Peak().log10().pow(0.2)
 }
 // EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {

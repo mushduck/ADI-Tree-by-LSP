@@ -37,11 +37,13 @@ function ADI_ch2Reward() {
 function ADI_ch3Reward() { return ADI_chDone(3) ? new Decimal(1).add(new Decimal(ADI_infElapsed()).times(0.1)) : new Decimal(1) }
 // C4B：MultpP +0.1；C4C：MultpP^0.75（都作用在底数上）
 // EC1C：MultpP^0.1（挑战内，与 C4C 同位置、同为底数乘方）
+// EC1B：所有 AD 的 MultpP 底数 ×(lg(挑战内最高A1D倍率))^0.2（与 EC1C 同位置，随后进 ^effPcs）
 function ADI_ch4Base(n) {
 	let b = ADI_dimMultpP(n)
 	if (ADI_chDone(4)) b = b.add(0.1)
 	if (ADI_c(4)) b = b.pow(0.75)
 	if (ADI_ec(1)) b = b.pow(0.1)
+	b = b.times(ADI_ec1Reward())   // EC1B
 	return b
 }
 // C7B：A0D–A8D 各取 log10(100 + 该维数量)，9 项叠乘后再 ^0.5
@@ -263,7 +265,6 @@ function ADI_a0Mult() {
 	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
-	v = v.times(ADI_ec1Reward())      // EC1B：最终 ADMult ×(挑战内最高A1D倍率)^0.003（A0D 同享）
 	return v
 }
 function ADI_a0Produce(diff) {
@@ -399,7 +400,6 @@ function ADI_dimMult(i) {
 	let v = ADI_dimMultBase(i)
 	v = v.pow(ADI_nerf23Exp())
 	v = v.times(ADI_cb21AdMult())   // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
-	v = v.times(ADI_ec1Reward())    // EC1B：最终 ADMult ×(挑战内最高A1D倍率)^0.003
 	return v
 }
 

@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.20",
+	num: "0.3.21",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.21</h3><br>
+	EC1B 改为「所有 AD 的 MultpP 底数 ×(lg(挑战内最高 A1D 倍率))^0.2」：落点从最终 ADMult 移到 MultpP 底数（ADI_ch4Base，与 EC1C 同位置、随后进 ^effPcs），A0D 无 MultpP 不参与。<br>
 	<h3>v0.3.20</h3><br>
 	EC 永恒挑战实装：13 张挑战卡（EC1–EC13，编号绑定 ER 表1 内容，保留级别 = E）；EC1C = ADMultpP 底数 ^0.1 与每个 Tickspeed 每级倍率底数 ^0.1；EC1B = 最终 ADMult ×(挑战内最高 A1D 倍率)^0.003（峰值只在 EC1 内记录）。EC2–EC13 内容待 YG。<br>
 	<h3>v0.3.0</h3><br>
