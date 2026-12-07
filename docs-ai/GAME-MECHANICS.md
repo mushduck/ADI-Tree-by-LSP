@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.29）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.30）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -386,3 +386,16 @@ IC1–IC8（IC7/IC8 内容与奖励及目标已对调：IC7 = `1e19712`，IC8 = 
 | DltB1.1 | DPgain `×3^effPcs`（接在 `ADI_dltSettle()` 的 DP 覆盖值上） | `(25+costPcs)^pcs` |
 | DltB1.2 | dt 生产速率 `×2^effPcs`（接在 `ADI_dltDtRate()`） | `(10+costPcs)^pcs` |
 | DltB1.3 | 星系有效 pcs `+(1+0.05×effPcs)×(lg(峰值dt))^0.85`（`ADI_dltGalaxyPcsAdd()`，接 core.js EFF_ADDS 的 `aG`） | `10^(costPcs^1.5)` |
+
+**DltU 升级**（id 11/12/13/21/22/23，引擎原生 upgrade，`currencyLayer:"dlt"`/`currencyInternalName:"dt"` 花 dt；固定价买一次永久生效）：
+
+| 升级 | 效果 | 价格 |
+|---|---|---|
+| DltU1.1 | ADMult `×dt^600`（Dlt 内 `×dt^4000`，`ADI_dltU11Mult()`，接 `ADI_dimMult()` 出口） | 1000 dt |
+| DltU1.2 | ET 获取 `+lg(峰值dt)`（`ADI_dltU12Add()`，接 `ADI_eternityTimesGain()`） | 1e6 dt |
+| DltU1.3 | dt 生产速率 `×TD 总有效购买数`（`ADI_dltU13Mult()`，接 `ADI_dltDtRate()`） | 1e8 dt |
+| DltU2.1 | Dlt 内 AD（含 A0D）与 Tickspeed `^1.1`（`ADI_dltU21Exp()`，接 dimMult/a0Mult/tsMult） | 1e13 dt |
+| DltU2.2 | IPgain `×dt^50`（Dlt 内 `×dt^200`，`ADI_dltU22Mult()`，接 `ADI_infIPGain()`） | 1e19 dt |
+| DltU2.3 | DB/TB/G Basescale `×0.9`（`ADI_dltU23Scale()`，接三价格函数的 scale 项） | 1e28 dt |
+
+U1.1/U2.2 的「Dlt 中改为」= 同一升级按 `ADI_inDlt()` 切换指数（非两个独立效果）。U2.1 只在 Dlt 内生效，Dlt 外无效果。

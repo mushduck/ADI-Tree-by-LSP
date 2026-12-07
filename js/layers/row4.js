@@ -462,6 +462,22 @@ function ADI_erEtBuyables() {
 	return out
 }
 
+// Dlt 六个升级：花 dt，固定价格买一次永久生效（currencyLayer=dlt / currencyInternalName=dt）
+function ADI_dltUpgrades() {
+	const out = {}
+	for (const d of ADI_DLTU_DEFS) {
+		out[d.id] = {
+			title: d.title,
+			description: function () { return d.desc + "<br><i>价格 " + d.cost.toString() + " dt</i>" },
+			cost: d.cost,
+			currencyLayer: "dlt",
+			currencyInternalName: "dt",
+			currencyDisplayName: "dt",
+		}
+	}
+	return out
+}
+
 // Dlt 三个购买项：花 dt，各自效果见 core-challenges.js（B1.1 DPgain×3^eff、B1.2 dt速率×2^eff、B1.3 星系effPcs）
 function ADI_dltBuyables() {
 	const out = {}
@@ -543,6 +559,7 @@ for (const def of ADI_E_SIDE_LAYERS) {
 			if (isDlt) ADI_dltTick(diff)
 		},
 		upgrades: undefined,
+		upgrades: isDlt ? ADI_dltUpgrades() : undefined,
 		buyables: isER ? ADI_erEtBuyables() : isDlt ? ADI_dltBuyables() : undefined,
 		challenges: isEC ? ADI_EC_CHALLENGES : isDlt ? ADI_DLT_CHALLENGES : undefined,
 		tabFormat: isER ? {
@@ -584,6 +601,8 @@ for (const def of ADI_E_SIDE_LAYERS) {
 					"challenges",
 					"blank",
 					["row", [11, 12, 13].map(function (i) { return ["buyable", i] })],
+					"blank",
+					["row", [11, 12, 13, 21, 22, 23].map(function (i) { return ["upgrade", i] })],
 				],
 			},
 			"说明": {

@@ -224,7 +224,13 @@ function ADI_ui_text_dlt() {
 			"DltB1.1：DPgain ×3^effPcs，cost=(25+costPcs)^pcs",
 			"DltB1.2：dt 生产 ×2^effPcs，cost=(10+costPcs)^pcs",
 			"DltB1.3：星系有效pcs +(1+0.05×effPcs)×(lg(最高dt))^0.85，cost=10^(costPcs^1.5)",
-			"Dlt 重置/保留级别同 E；进出 Dlt 清 dt/峰值（每轮独立），DP 与 DltB 保留；三个 DltB 均花 dt",
+			"Dlt 重置/保留级别同 E；进出 Dlt 清 dt/峰值（每轮独立），DP/DltB/DltU 保留",
+			"DltU1.1：ADMult ×dt^600（Dlt 内 dt^4000），1000dt",
+			"DltU1.2：ET 获取 +lg(峰值dt)，1e6dt",
+			"DltU1.3：dt 生产 ×TD 总有效购买数，1e8dt",
+			"DltU2.1：Dlt 内 AD(含A0D)与 Tickspeed ^1.1，1e13dt",
+			"DltU2.2：IPgain ×dt^50（Dlt 内 dt^200），1e19dt",
+			"DltU2.3：DB/TB/G Basescale ×0.9，1e28dt",
 		].join("\n") + '</pre></div>'
 }
 

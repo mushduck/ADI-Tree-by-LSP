@@ -401,6 +401,59 @@ function ADI_inDlt() { return inChallenge("dlt", ADI_DLT_ID) }
 function ADI_dltPoints() {
 	return (player.dlt && player.dlt.points !== undefined) ? new Decimal(player.dlt.points) : new Decimal(0)
 }
+// —— Dlt 升级 U1.1–U2.3（引擎原生 upgrade，花 dt；固定价格买一次永久生效）——
+const ADI_DLTU_DEFS = [
+	{ id: 11, title: "DltU1.1", cost: new Decimal(1000),  desc: "ADMult ×dt^600（Dlt 内 ×dt^4000）" },
+	{ id: 12, title: "DltU1.2", cost: new Decimal("1e6"),  desc: "ET 获取 +lg(峰值dt)" },
+	{ id: 13, title: "DltU1.3", cost: new Decimal("1e8"),  desc: "dt 生产 ×TD 总有效购买数" },
+	{ id: 21, title: "DltU2.1", cost: new Decimal("1e13"), desc: "Dlt 内 AD(含 A0D) 与 Tickspeed ^1.1" },
+	{ id: 22, title: "DltU2.2", cost: new Decimal("1e19"), desc: "IPgain ×dt^50（Dlt 内 ×dt^200）" },
+	{ id: 23, title: "DltU2.3", cost: new Decimal("1e28"), desc: "DB/TB/G Basescale ×0.9" },
+]
+function ADI_dltuHas(id) { return hasUpgrade("dlt", id) }
+function ADI_dltUEffect(id) {
+	const d = ADI_DLTU_DEFS.find(function (x) { return x.id === Number(id) })
+	return d && ADI_dltuHas(d.id)
+}
+function ADI_dltU() {
+	return (player && player.dlt && player.dlt.upgrades) ? player.dlt.upgrades : []
+}
+// U1.1：ADMult 乘数 = dt^600（Dlt 内 dt^4000），未买则 1
+function ADI_dltU11Mult() {
+	if (!ADI_dltUEffect(11)) return new Decimal(1)
+	const dt = ADI_dltDt()
+	if (dt.lte(0)) return new Decimal(1)
+	return dt.pow(ADI_inDlt() ? 4000 : 600)
+}
+// U1.2：ET 加值 = lg(峰值dt)，未买则 0
+function ADI_dltU12Add() {
+	if (!ADI_dltUEffect(12)) return new Decimal(0)
+	const peak = ADI_dltPeakDt()
+	return peak.lte(1) ? new Decimal(0) : peak.log10()
+}
+// U1.3：dt 速率乘数 = TD 总有效购买数（未买则 1）
+function ADI_dltU13Mult() {
+	if (!ADI_dltUEffect(13)) return new Decimal(1)
+	return ADI_tdEffTotal()
+}
+// U2.1：Dlt 内 AD/A0D/Ts 的 ^1.1 指数（未买或不在 Dlt 则 1）
+function ADI_dltU21Exp() { return (ADI_inDlt() && ADI_dltUEffect(21)) ? new Decimal(1.1) : new Decimal(1) }
+// U2.2：IPgain 乘数 = dt^50（Dlt 内 dt^200），未买则 1
+function ADI_dltU22Mult() {
+	if (!ADI_dltUEffect(22)) return new Decimal(1)
+	const dt = ADI_dltDt()
+	if (dt.lte(0)) return new Decimal(1)
+	return dt.pow(ADI_inDlt() ? 200 : 50)
+}
+// U2.3：DB/TB/G Basescale ×0.9（未买则 1）
+function ADI_dltU23Scale() { return ADI_dltUEffect(23) ? new Decimal(0.9) : new Decimal(1) }
+// TD 总有效购买数（U1.3 用）
+function ADI_tdEffTotal() {
+	let s = new Decimal(0)
+	for (let i = 1; i <= 8; i++) s = s.add(ADI_effPcs("e", ADI_tdBuyableId(i)))
+	return s
+}
+
 // —— Dlt 资源与购买项 ——
 // dt（dilated time）：仅 Dlt 内累积，速率 = DP × B1.2 倍率；重置级别同 E（进出 Dlt / E 重置清，NG 清）
 function ADI_dltDt() {
@@ -422,7 +475,7 @@ function ADI_dltCost(id) {
 function ADI_dltDpMult() { return new Decimal(3).pow(ADI_dltEff(11)) }
 function ADI_dltDtRate() {
 	if (!ADI_inDlt()) return new Decimal(0)
-	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12)))
+	return ADI_dltPoints().times(new Decimal(2).pow(ADI_dltEff(12))).times(ADI_dltU13Mult())   // U1.3：×TD 总有效购买数
 }
 // B1.3：星系 effPcs 加值 = (1+0.05×eff13)×(lg(峰值dt))^0.85
 function ADI_dltGalaxyPcsAdd() {

@@ -273,7 +273,8 @@ function ADI_a0Mult() {
 	v = v.pow(0.5)                    // 全部以 ^0.5 效果作用于 A0D
 	if (ADI_icDone(4)) v = v.pow(1.05)  // IC4B：与 A1D–A8D 同位置（^0.5 之后再 ^1.05）
 	v = v.pow(ADI_nerf23Exp())        // Nerf2.3：A0D 倍率也 ^(1/(1+0.04×NG点))（YG 2026-12-02）
-	return ADI_dltExp(v)              // Dlt：10^x → 10^(x^0.8)
+	v = ADI_dltExp(v)                 // Dlt：10^x → 10^(x^0.8)
+	return v.pow(ADI_dltU21Exp())     // DltU2.1：Dlt 内 A0D ^1.1
 }
 function ADI_a0Produce(diff) {
 	if (!ADI_a0Unlocked() || !player.a) return
@@ -308,7 +309,8 @@ function ADI_tsMult() {
 	// —— 第三步：乘方 ——
 	v = v.pow(ADI_nerf23Exp())
 
-	return ADI_dltExp(v)   // Dlt：10^x → 10^(x^0.8)
+	v = ADI_dltExp(v)      // Dlt：10^x → 10^(x^0.8)
+	return v.pow(ADI_dltU21Exp())   // DltU2.1：Dlt 内 Tickspeed ^1.1
 }
 
 // Tkspd 价格 = Startcost × Basecost^costPcs × Basescale^((costPcs/7)^2)
@@ -409,7 +411,9 @@ function ADI_dimMult(i) {
 	let v = ADI_dimMultBase(i)
 	v = v.pow(ADI_nerf23Exp())
 	v = v.times(ADI_cb21AdMult())   // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
-	return ADI_ec11DimOut("a", ADI_dimBuyableId(i), v)   // EC11C 削弱 + EC11B 峰值奖励
+	v = ADI_ec11DimOut("a", ADI_dimBuyableId(i), v)   // EC11C 削弱 + EC11B 峰值奖励
+	v = v.times(ADI_dltU11Mult())   // DltU1.1：×dt^600（Dlt 内 dt^4000）
+	return v.pow(ADI_dltU21Exp())   // DltU2.1：Dlt 内 AD ^1.1
 }
 
 // —— 产量 ——
@@ -641,7 +645,7 @@ function ADI_dbCost() {
 	let dbStart = ADI_DB_Startcost
 	if (ADI_erHas(2, 43)) dbStart = dbStart.sub(new Decimal(3).times(ADI_infTimesEff().add(100).log10().pow(2))).max(0)   // ER4.3（Inf→DB）：Startcost −3×(lg(100+无限次数))^2
 	let v = new Decimal(0).add(dbStart.add(dbBase.times(ADI_chDone(6) ? 0.95 : 1).times(dbCostPcs)))   // C6B：Basecost ×0.95
-	const dbScale = ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase   // EC4C：Basescale ×20
+	const dbScale = (ADI_ec(4) ? ADI_DB_Scalebase.times(20) : ADI_DB_Scalebase).times(ADI_dltU23Scale())   // EC4C ×20；DltU2.3 ×0.9
 	v = v.add(dbScale.times(dbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -786,7 +790,7 @@ function ADI_gCost() {
 	let gStart = ADI_G_Startcost
 	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
-	const gScale = ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase   // EC8C：Basescale ×5
+	const gScale = (ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase).times(ADI_dltU23Scale())   // EC8C ×5；DltU2.3 ×0.9
 	v = v.add(gScale.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -910,7 +914,7 @@ function ADI_tbCost() {
 	let tbStart = ADI_TB_Startcost
 	if (ADI_erHas(2, 24)) tbStart = tbStart.sub(ADI_tsEffPcs().pow(0.5)).max(0)   // ER2.24（AM→TB）：Startcost − Tickspeed effPcs^0.5
 	let v = new Decimal(0).add(tbStart.add(tbBase.times(ADI_chDone(6) ? 0.95 : 1).times(tbCostPcs)))   // C6B：Basecost ×0.95
-	const tbScale = ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase   // EC6C：Basescale ×10
+	const tbScale = (ADI_ec(6) ? ADI_TB_Scalebase.times(10) : ADI_TB_Scalebase).times(ADI_dltU23Scale())   // EC6C ×10；DltU2.3 ×0.9
 	v = v.add(tbScale.times(tbCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——

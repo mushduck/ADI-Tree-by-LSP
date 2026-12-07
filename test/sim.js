@@ -2156,6 +2156,67 @@ if (gameLayers.length === 0) {
     p.dlt.dt = new Decimal(0); p.dlt.peakDt = new Decimal(0); p.dlt.points = new Decimal(0);
   }
 
+  // DltU1.1–U2.3：六个升级效果
+  {
+    const up = p.dlt.upgrades;
+    // U1.1：ADMult ×dt^600（Dlt 内 dt^4000）
+    p.a.buyables[11] = new Decimal(3);
+    p.dlt.activeChallenge = null;
+    const adBase = sandbox.ADI_dimMult(1).toNumber();
+    up.push(11);
+    p.dlt.dt = new Decimal(1.1);
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase * Math.pow(1.1, 600)) > adBase * Math.pow(1.1, 600) * 1e-6) fails.push("DltU1.1：ADMult 应 ×dt^600");
+    p.dlt.activeChallenge = 11;
+    const adBase2 = sandbox.ADI_dimMult(1).toNumber() / Math.pow(1.1, 4000);
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adBase2 * Math.pow(1.1, 4000)) > adBase2 * Math.pow(1.1, 4000) * 1e-6) fails.push("DltU1.1：Dlt 内 ADMult 应 ×dt^4000");
+    up.splice(up.indexOf(11), 1);
+    p.dlt.dt = new Decimal(0); p.dlt.activeChallenge = null;
+    // U2.1：Dlt 内 AD/A0D/Ts ^1.1（基准取 Dlt 内、未买 U2.1 的值，避免混入 Dlt 的 ^0.8 削弱）
+    p.dlt.activeChallenge = 11;
+    const adBefore = sandbox.ADI_dimMult(1).toNumber();
+    const a0Before = sandbox.ADI_a0Mult().toNumber();
+    const tsBefore = sandbox.ADI_tsMult().toNumber();
+    up.push(21);
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - Math.pow(adBefore, 1.1)) > Math.pow(adBefore, 1.1) * 1e-6) fails.push("DltU2.1：Dlt 内 AD 应 ^1.1");
+    if (Math.abs(sandbox.ADI_a0Mult().toNumber() - Math.pow(a0Before, 1.1)) > Math.pow(a0Before, 1.1) * 1e-6) fails.push("DltU2.1：Dlt 内 A0D 应 ^1.1");
+    if (Math.abs(sandbox.ADI_tsMult().toNumber() - Math.pow(tsBefore, 1.1)) > Math.pow(tsBefore, 1.1) * 1e-6) fails.push("DltU2.1：Dlt 内 Ts 应 ^1.1");
+    p.dlt.activeChallenge = null;
+    // Dlt 外不该 ^1.1：与未买时的 Dlt 外值对比
+    const adDltOut = sandbox.ADI_dimMult(1).toNumber();
+    up.splice(up.indexOf(21), 1);
+    if (Math.abs(sandbox.ADI_dimMult(1).toNumber() - adDltOut) > 1e-6) fails.push("DltU2.1：Dlt 外 AD 不该 ^1.1");
+    // U1.2：ET 获取 +lg(峰值dt)
+    const etBefore = sandbox.ADI_eternityTimesGain().toNumber();
+    p.dlt.peakDt = new Decimal(1e6);
+    up.push(12);
+    if (Math.abs(sandbox.ADI_eternityTimesGain().toNumber() - etBefore - 6) > 1e-6) fails.push("DltU1.2：ET 获取应 +lg(峰值dt)");
+    up.splice(up.indexOf(12), 1); p.dlt.peakDt = new Decimal(0);
+    // U2.3：DB/TB/G Basescale ×0.9（价格应更便宜）
+    p.a.buyables[32] = new Decimal(5); p.a.buyables[33] = new Decimal(5); p.a.buyables[34] = new Decimal(5);
+    const dbN = sandbox.ADI_dbCost().toNumber(), tbN = sandbox.ADI_tbCost().toNumber(), gN = sandbox.ADI_gCost().toNumber();
+    up.push(23);
+    if (!(sandbox.ADI_dbCost().toNumber() < dbN && sandbox.ADI_tbCost().toNumber() < tbN && sandbox.ADI_gCost().toNumber() < gN)) fails.push("DltU2.3：DB/TB/G 价格应变便宜（Basescale×0.9）");
+    up.splice(up.indexOf(23), 1);
+    p.a.buyables[32] = new Decimal(0); p.a.buyables[33] = new Decimal(0); p.a.buyables[34] = new Decimal(0);
+    // U1.3 + U2.2：dt 速率 ×TD总eff；IPgain ×dt^50/200
+    p.inf.points = new Decimal("1e200");
+    p.dlt.points = new Decimal(2); p.dlt.activeChallenge = 11;
+    up.push(13);
+    const rateNoU13 = sandbox.ADI_dltDtRate().toNumber();
+    // 买一个 TD1 让 TD 总 eff >0
+    p.e.buyables[11] = new Decimal(7);
+    const rateWithU13 = sandbox.ADI_dltDtRate().toNumber();
+    if (!(rateWithU13 > rateNoU13)) fails.push("DltU1.3：dt 速率应 ×TD 总有效购买数");
+    up.splice(up.indexOf(13), 1); p.e.buyables[11] = new Decimal(0);
+    p.dlt.dt = new Decimal(0); p.dlt.activeChallenge = null;
+    const ipBase = sandbox.ADI_infIPGain().toNumber();
+    p.dlt.dt = new Decimal(1.1); up.push(22);
+    if (Math.abs(sandbox.ADI_infIPGain().toNumber() - ipBase * Math.pow(1.1, 50)) > ipBase * Math.pow(1.1, 50) * 1e-6) fails.push("DltU2.2：IPgain 应 ×dt^50");
+    up.splice(up.indexOf(22), 1);
+    p.dlt.dt = new Decimal(0); p.dlt.points = new Decimal(0); p.inf.points = new Decimal(0);
+    p.a.buyables[11] = new Decimal(0);
+  }
+
   // IC5C：仅 DB/TB/G 价格 pcs ×1.5（AD/Ts 不再吃）；IC5B：DB/TB/G 效果 pcs ×1.05
   const ic5PcsBase = { 11: sandbox.ADI_costPcs("a", 11).toNumber(), 31: sandbox.ADI_costPcs("a", 31).toNumber(),
     32: sandbox.ADI_costPcs("a", 32).toNumber(), 33: sandbox.ADI_costPcs("a", 33).toNumber(), 34: sandbox.ADI_costPcs("a", 34).toNumber() };

@@ -26,6 +26,7 @@ function ADI_eternityTimesGain() {
 	let v = new Decimal(1)
 	// —— 第二步：乘除 ——
 	v = v.times(ADI_euEffect(21))
+	if (typeof ADI_dltU12Add === "function") v = v.add(ADI_dltU12Add())   // DltU1.2：ET 获取 +lg(峰值dt)
 	return v
 }
 

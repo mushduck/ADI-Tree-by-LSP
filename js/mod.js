@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.29",
+	num: "0.3.30",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.30</h3><br>
+	DltU 六个升级（花 dt、固定价格）：U1.1 ADMult×dt^600（Dlt内^4000）；U1.2 ET+lg峰值dt；U1.3 dt速率×TD总eff；U2.1 Dlt内 AD(含A0D)/Ts ^1.1；U2.2 IPgain×dt^50（Dlt内^200）；U2.3 DB/TB/G Basescale×0.9。<br>
 	<h3>v0.3.29</h3><br>
 	Dlt 新增 dt（dilated time）：Dlt 内每秒 += DP×2^(B1.2 eff)，峰值存 peakDt；三个 DltB 花 dt 购买——B1.1 DPgain×3^eff（cost=(25+costPcs)^pcs）、B1.2 dt 速率×2^eff（cost=(10+costPcs)^pcs）、B1.3 星系 effPcs+(1+0.05×eff)×(lg峰值dt)^0.85（cost=10^(costPcs^1.5)）。进出 Dlt 清 dt/峰值，DP 与 DltB 保留。<br>
 	<h3>v0.3.28</h3><br>
