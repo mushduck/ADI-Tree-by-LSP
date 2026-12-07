@@ -4769,7 +4769,7 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.23",
+	num: "0.3.24",
 	name: "ADI-Tree-by-LSP",
 }
 
@@ -5889,12 +5889,12 @@ const ADI_EC_IDS = [11, 12, 13, 21, 22, 23, 31, 32, 33, 41, 42, 43, 51]
 const ADI_EC_INFO = {
 	11: { name: "EC1", desc: "ADMultpP^0.1、Tickspeed 倍率^0.1", reward: "所有 AD 的 MultpP ×(lg(挑战内最高A1D倍率))^0.2" },
 	12: { name: "EC2", desc: "强制献祭 DS；DSMult^0.25；所有来源于 DSMult 的效果反转（乘→除、加→减、^x→^(1/x)；不含对 DSMult 自身的加强）", reward: "DSMult^(1+0.003×挑战内最高A8D数量^0.5)" },
-	13: { name: "EC3", desc: "连续层 5 种资源计算加成时 ^0.05；连续点 root=(A8DeffPcs^e)×0.75", reward: "连续维度 Mult ×(挑战中最高连续点)^0.1" },
+	13: { name: "EC3", desc: "连续层 5 种资源计算加成时 ^0.05；连续点 = root^(root×0.75)", reward: "连续维度 Mult ×(挑战中最高连续点)^0.1" },
 	21: { name: "EC4", desc: "DB Basescale ×20 且价格 ×3", reward: "DB 有效数量 +挑战中最高主动购买 DB 数×0.1" },
 	22: { name: "EC5", desc: "Inf 相关限制（待 YG）", reward: "待 YG" },
 	23: { name: "EC6", desc: "TB Basescale ×10 且价格 ×3", reward: "TB 有效数量 +挑战中最高主动购买 TB 数×0.1" },
 	31: { name: "EC7", desc: "E 相关限制（待 YG）", reward: "待 YG" },
-	32: { name: "EC8", desc: "G Basescale ×20 且价格 ×3", reward: "G 有效数量 +挑战中最高主动购买 G 数×0.1" },
+	32: { name: "EC8", desc: "G Basescale ×5 且价格 ×3", reward: "G 有效数量 +挑战中最高主动购买 G 数×0.1" },
 	33: { name: "EC9", desc: "直接列相关限制（待 YG）", reward: "待 YG" },
 	41: { name: "EC10", desc: "Rep 相关限制（待 YG）", reward: "待 YG" },
 	42: { name: "EC11", desc: "直接行相关限制（待 YG）", reward: "待 YG" },
@@ -7251,7 +7251,7 @@ function ADI_gCost() {
 	let gStart = ADI_G_Startcost
 	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
-	const gScale = ADI_ec(8) ? ADI_G_Scalebase.times(20) : ADI_G_Scalebase   // EC8C：Basescale ×20
+	const gScale = ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase   // EC8C：Basescale ×5
 	v = v.add(gScale.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——
@@ -7508,10 +7508,11 @@ function ADI_ctnGain() {
 
 	// —— 第一步：加减 ——
 	let root = a8.pow(ADI_cu51A8Exp())
-	if (typeof ADI_ec === "function" && ADI_ec(3)) root = root.times(0.75)   // EC3C：(A8DeffPcs^e)×0.75
+	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
+	const cpExp = ec3On ? root.times(0.75) : root   // EC3C：CP = root^(root×0.75)
 
 	// —— 第二步：乘除 ——
-	let v = new Decimal(1).times(root.pow(root))
+	let v = new Decimal(1).times(root.pow(cpExp))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2
@@ -9356,11 +9357,11 @@ function ADI_ui_text_ec() {
 			"　乘→除、加→减、乘方^x→^(1/x)（含 A8D 自身 ×DSMult→÷DSMult、ER1.1/ER2.x 各使用点）",
 			"　不包括对 DSMult 自身的加强（ER2.1.2 的 ^1.15、表2第2行的 ×各因子不反转）",
 			"EC2B：DSMult^(1+0.003×挑战内最高 A8D 数量^0.5)（永久；存 player.ec.peakA8D）",
-			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 root=(A8DeffPcs^e)×0.75",
+			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 = root^(root×0.75)",
 			"EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1",
 			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效数量 +挑战中最高主动购买 DB 数×0.1",
 			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效数量 +挑战中最高主动购买 TB 数×0.1",
-			"EC8C：G Basescale×20 且价格×3；EC8B：G 有效数量 +挑战中最高主动购买 G 数×0.1",
+			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效数量 +挑战中最高主动购买 G 数×0.1",
 			"EC5/EC7/EC9–EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'
 }

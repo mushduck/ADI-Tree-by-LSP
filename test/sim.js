@@ -1897,7 +1897,7 @@ if (gameLayers.length === 0) {
     p.a.buyables[24] = new Decimal(0);
   }
 
-  // EC3/4/6/8：资源加成 ^0.05、CP root×0.75、峰值奖励、DB/TB/G 价格乘数
+  // EC3/4/6/8：资源加成 ^0.05、CP=root^(root×0.75)、峰值奖励、DB/TB/G 价格乘数
   {
     // EC3C 资源加成：cResBonus 在 EC3 内 CP/res ^0.05
     p.ctn.points = new Decimal(100);
@@ -1908,7 +1908,20 @@ if (gameLayers.length === 0) {
     if (Math.abs(sandbox.ADI_cResBonus(0).toNumber() - Math.pow(cpNormal, 0.05)) > 1e-9) fails.push("EC3C：CP 加成应 ^0.05");
     if (Math.abs(sandbox.ADI_cResBonus(1).toNumber() - Math.pow(r1Normal, 0.05)) > 1e-9) fails.push("EC3C：res 加成应 ^0.05");
     p.ec.activeChallenge = null;
-    // EC3C CP root×0.75：ADI_ctnGain 在 EC3 内 root 乘 0.75（A8D effPcs ≤1 时 gain=0，这里只验证进入逻辑不崩）
+    // EC3C：CP = root^(root×0.75)（对比 root^root）
+    {
+      const snapA8Ec3 = p.a.buyables[24];
+      p.a.buyables[24] = new Decimal(5);
+      p.ec.activeChallenge = null;
+      const cpNorm = sandbox.ADI_ctnGain();
+      p.ec.activeChallenge = 13;
+      const cpEC3 = sandbox.ADI_ctnGain();
+      p.ec.activeChallenge = null;
+      p.a.buyables[24] = snapA8Ec3;
+      const rootV = new Decimal(5).pow(sandbox.ADI_cu51A8Exp());
+      const wantRatio = rootV.pow(rootV.times(0.75)).div(rootV.pow(rootV));
+      if (!cpEC3.div(cpNorm).sub(wantRatio).abs().div(wantRatio).lt(1e-9)) fails.push("EC3C：CP 应为 root^(root×0.75)");
+    }
     // EC3B：连续维度 Mult ×(峰值CP)^0.1
     p.ec.challenges[13] = 0;
     const cdNormal = sandbox.ADI_cdMult(1).toNumber();
@@ -1928,7 +1941,7 @@ if (gameLayers.length === 0) {
     p.ec.activeChallenge = 23;
     if (sandbox.ADI_tbCost().lte(tbCostN)) fails.push("EC6C：TB 价格应变贵（Basescale×10 且价格×3）");
     p.ec.activeChallenge = 32;
-    if (sandbox.ADI_gCost().lte(gCostN)) fails.push("EC8C：G 价格应变贵（Basescale×20 且价格×3）");
+    if (sandbox.ADI_gCost().lte(gCostN)) fails.push("EC8C：G 价格应变贵（Basescale×5 且价格×3）");
     p.ec.activeChallenge = null;
     // EC4/6/8B：effPcs +峰值×0.1
     for (const [ch, key, id, num] of [[21,"peakDbPcs",32,4],[23,"peakTbPcs",34,6],[32,"peakGPcs",33,8]]) {

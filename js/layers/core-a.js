@@ -785,7 +785,7 @@ function ADI_gCost() {
 	let gStart = ADI_G_Startcost
 	if (ADI_erHas(2, 35)) gStart = gStart.sub(new Decimal(2).times(ADI_cdOnlySum())).max(0)   // ER2.35（E→G）：Startcost −2×所有CD有效购买数总和
 	let v = new Decimal(0).add(gStart.add(gBase.times(ADI_chDone(6) ? 0.95 : 1).times(gCostPcs)))   // C6B：Basecost ×0.95
-	const gScale = ADI_ec(8) ? ADI_G_Scalebase.times(20) : ADI_G_Scalebase   // EC8C：Basescale ×20
+	const gScale = ADI_ec(8) ? ADI_G_Scalebase.times(5) : ADI_G_Scalebase   // EC8C：Basescale ×5
 	v = v.add(gScale.times(gCostPcs).pow(2))
 
 	// —— 第二步：乘除 ——

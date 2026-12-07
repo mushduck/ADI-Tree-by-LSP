@@ -26,10 +26,11 @@ function ADI_ctnGain() {
 
 	// —— 第一步：加减 ——
 	let root = a8.pow(ADI_cu51A8Exp())
-	if (typeof ADI_ec === "function" && ADI_ec(3)) root = root.times(0.75)   // EC3C：(A8DeffPcs^e)×0.75
+	const ec3On = (typeof ADI_ec === "function" && ADI_ec(3))
+	const cpExp = ec3On ? root.times(0.75) : root   // EC3C：CP = root^(root×0.75)
 
 	// —— 第二步：乘除 ——
-	let v = new Decimal(1).times(root.pow(root))
+	let v = new Decimal(1).times(root.pow(cpExp))
 	v = v.times(ADI_cu11Mult())   // CU1.1：×(1+连续次数)^2
 	v = v.times(ADI_cu12Mult())   // CU1.2：×1.2^(5 个 CBuyable + 4 个 CD 的 effPcs 总和)
 	v = v.times(ADI_euEffect(11)) // EU1.1：×lg(100+当前EP)^2

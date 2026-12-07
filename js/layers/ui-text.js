@@ -192,11 +192,11 @@ function ADI_ui_text_ec() {
 			"　乘→除、加→减、乘方^x→^(1/x)（含 A8D 自身 ×DSMult→÷DSMult、ER1.1/ER2.x 各使用点）",
 			"　不包括对 DSMult 自身的加强（ER2.1.2 的 ^1.15、表2第2行的 ×各因子不反转）",
 			"EC2B：DSMult^(1+0.003×挑战内最高 A8D 数量^0.5)（永久；存 player.ec.peakA8D）",
-			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 root=(A8DeffPcs^e)×0.75",
+			"EC3C：连续层 5 种资源（CP + res1–4）计算加成时 ^0.05；连续点 = root^(root×0.75)",
 			"EC3B：连续维度 Mult ×(挑战中最高连续点)^0.1",
 			"EC4C：DB Basescale×20 且价格×3；EC4B：DB 有效数量 +挑战中最高主动购买 DB 数×0.1",
 			"EC6C：TB Basescale×10 且价格×3；EC6B：TB 有效数量 +挑战中最高主动购买 TB 数×0.1",
-			"EC8C：G Basescale×20 且价格×3；EC8B：G 有效数量 +挑战中最高主动购买 G 数×0.1",
+			"EC8C：G Basescale×5 且价格×3；EC8B：G 有效数量 +挑战中最高主动购买 G 数×0.1",
 			"EC5/EC7/EC9–EC13：内容待 YG 给定",
 		].join("\n") + '</pre></div>'
 }
