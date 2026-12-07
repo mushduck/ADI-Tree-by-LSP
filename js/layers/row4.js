@@ -593,7 +593,10 @@ for (const def of ADI_E_SIDE_LAYERS) {
 						return '<div class="side-note">时间膨胀（Dlt）：DP <b>' + format(ADI_dltPoints()) + '</b>' +
 							(ADI_inDlt() ? '　<b style="color:#a89ad6">膨胀中</b>' : '　（未进入）') +
 							'<br>dt <b>' + format(ADI_dltDt()) + '</b>　+ ' + format(ADI_dltDtRate()) + '/s　峰值 ' + format(ADI_dltPeakDt()) +
-							'<br>指数削弱：所有维度倍率/Ts、IP/CP/EP gain 从 10^x 变 10^(x^0.8)</div>'
+							'<br>—— 挑战卡说明（点下方卡片进入/退出，可随时退出）——' +
+							'<br>限制：所有维度倍率/Tickspeed、IP/CP/EP gain 从 10^x 变 10^(x^0.8)' +
+							'<br>目标：进入膨胀（可随时退出）' +
+							'<br>结算：DP = 5^((lg EPgain)/20)，不累积，每次永恒重置覆盖</div>'
 					}],
 					"blank",
 					"challenges",

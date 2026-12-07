@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.32",
+	num: "0.3.33",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.33</h3><br>
+	UI：时间膨胀挑战卡介绍移到主页显示（卡片压矮后文字被裁，卡片只留标题+Start按钮）<br>
 	<h3>v0.3.32</h3><br>
 	UI：时间膨胀开关挑战卡调成长方形（260×130、圆角8px）；DltU 六个升级从一行改为两行（U1.x 一行、U2.x 一行）。<br>
 	<h3>v0.3.31</h3><br>
