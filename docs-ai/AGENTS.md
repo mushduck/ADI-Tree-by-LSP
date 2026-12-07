@@ -1,4 +1,4 @@
-# AGENTS.md · 常驻速览（v0.3.35）
+# AGENTS.md · 常驻速览（v0.3.36）
 
 > 仓库 `D:\wbdworkspace\ADI-Tree-by-LSP`（无撇号）。本文件是**唯一常驻上下文**，新对话读它即可。
 > AI 文档 6 份，全在 `docs-ai/`；下文不带路径的 `.md` 均指本目录，**只在 §6 场景读对应文件，不要整批塞进上下文**。
@@ -16,7 +16,7 @@
 | # | 命令 | 判据 |
 |---|---|---|
 | 1 | `node --check <改过的 js>` | 语法（引号/反引号写错在这抓） |
-| 2 | 项目根 `node test/sim.js` | 退出码 0、无 NaN、机制断言过、静态防坑自检过、体检项过 |
+| 2 | 项目根 `node test/sim.js`（改哪层可先 `node test/sim.js <层>` 快验） | 退出码 0、无 NaN、机制断言过、静态防坑自检过、体检项过 |
 | 3 | `python tools/build_mobile.py` | 单文件版重灌；与源码不同步时 gates 会红并提示重跑 |
 | 4 | `node tools/verify.mjs` | `readyState=complete`、版本号一致、JS 异常 0 |
 
@@ -54,7 +54,7 @@
 | `row1`–`row4.js` | 树 displayRow 0 `a`(AM)/`ch`(C)；1 `ctn`(Ctn)/`cc`(CC，Ctn 右连续挑战)；2 `inf`(I)/`rep`(Rep)/`ic`(IC)；3 `e`(E)/`er`(ER)/`ec`(EC，11 张挑战卡)/`dlt`(Dlt 膨胀开关)（均 NG2 显示） |
 | `tree.js` | `layoutInfo` + `tree-tab` |
 | `mod.js` | `modInfo`/`modFiles`/版本号/`getPointGen`/`addedPlayerData` |
-| `test/sim.js`、`tools/build_mobile.py`、`tools/verify.mjs` | 无头模拟/单文件构建/浏览器冒烟 |
+| `test/sim.js`（runner）、`test/harness.js`（shim+静态自检）、`test/layers/*.js`（每层一个）、`test/longrun.js`（长跑+体检） | 无头模拟：全量 `node test/sim.js`，单层 `node test/sim.js ec` |
 
 7 个层是 `type:"none"`（引擎 `doReset` 直接 return，重置写在 `ADI_doXNxx`）；**`ng` 为 `type:"static"`**（NG 点 = 原生 `player.ng.points`，`resetsNothing:true`，范围重置挂 `ng.onPrestige`）；**`inf` 为 `type:"normal"`**（原生 prestige-button → `doReset("inf")`，范围在 `ADI_onInfPrestige()`，IP 由引擎 `addPoints` 入账）。
 
