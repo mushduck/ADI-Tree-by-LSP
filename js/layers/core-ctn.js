@@ -275,8 +275,8 @@ function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new 
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
 function ADI_cb21AdMult() { return ADI_cLog10(ADI_cResBonus(1).add(20)).pow(ADI_cbEffPcs(2)) }
-// CtnB3.1：Tickspeed MultpP + 0.003×effPcs
-function ADI_cb31TsMultpPAdd() { return new Decimal(0.003).times(ADI_cbEffPcs(3)) }
+// CtnB3.1：Tickspeed MultpP + 0.008×effPcs
+function ADI_cb31TsMultpPAdd() { return new Decimal(0.008).times(ADI_cbEffPcs(3)) }
 // CtnB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
 function ADI_cb41CdMult() {
 	let prod = ADI_cLog10(ADI_cResBonus(0).add(100))
@@ -303,7 +303,7 @@ function ADI_cbCost(i) {
 const ADI_CB_SHORT_DESC = {
 	1: "所有CD MultpP +0.25×等级^0.5",
 	2: "ADMult ×lg(20+Continum)^等级",
-	3: "Tickspeed MultpP +0.003×等级",
+	3: "Tickspeed MultpP +0.008×等级",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
 	5: "IP gain ×circle^(0.25×等级^0.5)",
 }

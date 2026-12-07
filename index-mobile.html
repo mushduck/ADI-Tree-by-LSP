@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.51",
+	num: "0.3.52",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.52</h3><br>
+	CtnB3.1 系数 0.003 → 0.008（Tickspeed MultpP +0.008×effPcs；公式 / 描述表 / UI / 文档 / sim 断言同步，EC2B 的 0.003 不动）。<br>
 	<h3>v0.3.51</h3><br>
 	级别登记：InfPWR/IDamt 保留级别=G(5)（星系不清、无限清）；复制品数量/计时=G(5)、IC8B 后 I(6)，RepU 等级恒 I(6)；C/IC 重置+保留级别=无限、CC 重置=星系/保留=无限（固化断言）。<br>
 	<h3>v0.3.50</h3><br>
@@ -8173,8 +8175,8 @@ function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new 
 function ADI_cb11MultpPAdd() { return new Decimal(0.25).times(ADI_cbEffPcs(1).pow(0.5)) }
 // CtnB2.1：ADMult ×(lg(20+Continum))^effPcs
 function ADI_cb21AdMult() { return ADI_cLog10(ADI_cResBonus(1).add(20)).pow(ADI_cbEffPcs(2)) }
-// CtnB3.1：Tickspeed MultpP + 0.003×effPcs
-function ADI_cb31TsMultpPAdd() { return new Decimal(0.003).times(ADI_cbEffPcs(3)) }
+// CtnB3.1：Tickspeed MultpP + 0.008×effPcs
+function ADI_cb31TsMultpPAdd() { return new Decimal(0.008).times(ADI_cbEffPcs(3)) }
 // CtnB4.1：所有 CD 产物的 lg(100+res) 再连乘 lg(100+CP)，整体 ^(0.5×effPcs)
 function ADI_cb41CdMult() {
 	let prod = ADI_cLog10(ADI_cResBonus(0).add(100))
@@ -8201,7 +8203,7 @@ function ADI_cbCost(i) {
 const ADI_CB_SHORT_DESC = {
 	1: "所有CD MultpP +0.25×等级^0.5",
 	2: "ADMult ×lg(20+Continum)^等级",
-	3: "Tickspeed MultpP +0.003×等级",
+	3: "Tickspeed MultpP +0.008×等级",
 	4: "所有CD倍率 ×[lg(100+CP)×∏lg(100+res)]^(0.5×等级)",
 	5: "IP gain ×circle^(0.25×等级^0.5)",
 }
@@ -9706,7 +9708,7 @@ function ADI_ui_text_ctn() {
 			"Ctn 购买项 / 升级（组1 消耗 CP / 组2 Continum / 组3 Square / 组4 exponent / 组5 circle）：",
 			"　CtnB1.1 效果：所有CD MultpP +0.25×effPcs^0.5；价格：100^(costPcs^1.25) CP",
 			"　CtnB2.1 效果：ADMult×(lg(20+Continum))^effPcs；价格：10^costPcs × 5^((costPcs/4)²) Continum",
-			"　CtnB3.1 效果：TsMultpP +0.003effPcs；价格：125^(costPcs^1.25) Square",
+			"　CtnB3.1 效果：TsMultpP +0.008effPcs；价格：125^(costPcs^1.25) Square",
 			"　CtnB4.1 效果：所有CD倍率=[lg(100+CP)×∏lg(100+resi)]^(0.5effPcs)；价格：1e4^costPcs × 343^(costPcs^1.5) exponent",
 			"　CtnB5.1 效果：IPgain×circle^(0.25×effPcs^0.5)；价格：125^costPcs × 36^(costPcs^1.5) circle",
 			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.2^(ΣCBuyable effPcs + ΣCD effPcs)（1e6 CP）",

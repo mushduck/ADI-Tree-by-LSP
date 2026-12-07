@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.51",
+	num: "0.3.52",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.52</h3><br>
+	CtnB3.1 系数 0.003 → 0.008（Tickspeed MultpP +0.008×effPcs；公式 / 描述表 / UI / 文档 / sim 断言同步，EC2B 的 0.003 不动）。<br>
 	<h3>v0.3.51</h3><br>
 	级别登记：InfPWR/IDamt 保留级别=G(5)（星系不清、无限清）；复制品数量/计时=G(5)、IC8B 后 I(6)，RepU 等级恒 I(6)；C/IC 重置+保留级别=无限、CC 重置=星系/保留=无限（固化断言）。<br>
 	<h3>v0.3.50</h3><br>

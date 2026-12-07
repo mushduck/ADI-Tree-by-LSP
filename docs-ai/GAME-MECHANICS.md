@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.51）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.52）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -91,7 +91,7 @@
   | CtnB2.1 | ADMult `×(lg(20+Continum))^effPcs` | `10^costPcs × 5^((costPcs/4)²)` |
   | CU2.1 | 连续次数获取 `×A8DeffPcs^0.75` | 100 Continum |
   | CU2.2 | TB 第二效果系数 `+3` | 1e24 Continum |
-  | CtnB3.1 | Tickspeed MultpP `+0.003×effPcs` | `125^(costPcs^1.25)` |
+  | CtnB3.1 | Tickspeed MultpP `+0.008×effPcs` | `125^(costPcs^1.25)` |
   | CU3.1 | Tickspeed Basecost `÷9` | 141 Square |
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.02×星系)` | 1.414e21 Square |
   | CtnB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e4^costPcs × 343^(costPcs^1.5)` |

@@ -265,7 +265,7 @@
     if (!sandbox.ADI_cb11MultpPAdd().sub(cb11Want).abs().div(cb11Want).lt(1e-9)) fails.push("CtnB1.1 应为 0.25×effPcs^0.5");
   }
   if (!sandbox.ADI_cb21AdMult().gt(1)) fails.push("CtnB2.1 效果应 >1");
-  if (!sandbox.ADI_cb31TsMultpPAdd().sub(new Decimal(2).times(0.003)).abs().lt(1e-9)) fails.push("CtnB3.1 效果应为 0.003×effPcs");
+  if (!sandbox.ADI_cb31TsMultpPAdd().sub(new Decimal(2).times(0.008)).abs().lt(1e-9)) fails.push("CtnB3.1 效果应为 0.008×effPcs");
   {
     let prod = sandbox.ADI_ctnPoints().add(100).log10();
     for (let i = 1; i <= 4; i++) prod = prod.times(sandbox.ADI_cdRes(i).add(100).log10());
