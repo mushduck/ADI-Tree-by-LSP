@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.41",
+	num: "0.3.42",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.42</h3><br>
+	CU4.2 复制能力加值 0.01 → 0.03×lg(100+Exponent)^0.75；RepU2 复制能力系数 0.015 → 0.04（公式 / UI / 文档 / sim 断言同步）。<br>
 	<h3>v0.3.41</h3><br>
 	DB/TB/G 按钮「等级」改显示有效购买数 effPcs（原显示原始 pcs 且 formatWhole 取整），与购买数区分开（Nerf2.1 等削弱后可见差异）。<br>
 	<h3>v0.3.40</h3><br>

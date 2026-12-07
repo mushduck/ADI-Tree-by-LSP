@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.41）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.42）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -93,7 +93,7 @@
   | CU3.2 | IDMult `×(Ts有效数量)^(0.5+0.02×星系)` | 1.414e21 Square |
   | CtnB4.1 | 所有 CD 倍率 `=[lg(100+CP)×∏lg(100+resᵢ)]^(0.5×effPcs)`（与 5.1 交换） | `1e4^costPcs × 343^(costPcs^1.5)` |
   | CU4.1 | ADcost 最终值 `^0.98` | 271 exponent |
-  | CU4.2 | 复制能力 `+0.01×(lg(100+Exponent))^0.75` | 2.718e28 exponent |
+  | CU4.2 | 复制能力 `+0.03×(lg(100+Exponent))^0.75` | 2.718e28 exponent |
   | CtnB5.1 | IP gain `×circle^(0.25×effPcs^0.5)`（circle = CD4） | `125^costPcs × 36^(costPcs^1.5)` |
   | CU5.1 | CP 公式中 A8D 的指数 `0.5→0.65`（底数与指数都加） | 314 circle |
   | CU5.2 | 星系第二效果底数 `+0.005` | 3.14e31 circle |
@@ -311,7 +311,7 @@
 
   按钮显示口径：效果一律以「当前：」开头；小于 1 的价格系数（IU1.2）显示倒数（实际除数）；加项类（IU2.1/IU3.1/IU3.2）显示 `+[n]`；IU3.3 显示 `+[n]/s`。
 
-- **复制品 Rep**：资源初值 1（重置后按 1 计），计时按秒累加；两条升级花 IP。**间隔** = `1.2×(1+0.01×lg(Rep)^0.5)×2^(lg(Rep)/600)×0.9^effPcs` 秒；**能力** = `1+0.015×effPcs`；每间隔秒 Rep 数量 × 能力。价格：RepU1 = `10^(70+10×costPcs+(costPcs÷7)^2)`；RepU2 = `10^(70+5×costPcs+0.2×(costPcs÷7)^1.5)`。**Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。无限重置清数量与计时、等级保留（IC8B 后不清）；NG 清。
+- **复制品 Rep**：资源初值 1（重置后按 1 计），计时按秒累加；两条升级花 IP。**间隔** = `1.2×(1+0.01×lg(Rep)^0.5)×2^(lg(Rep)/600)×0.9^effPcs` 秒；**能力** = `1+0.04×effPcs`；每间隔秒 Rep 数量 × 能力。价格：RepU1 = `10^(70+10×costPcs+(costPcs÷7)^2)`；RepU2 = `10^(70+5×costPcs+0.2×(costPcs÷7)^1.5)`。**Rep 倍率** = `(lg(10+Rep))^3`，乘进每个 ID 倍率。无限重置清数量与计时、等级保留（IC8B 后不清）；NG 清。
 
 ## 7. 挑战
 

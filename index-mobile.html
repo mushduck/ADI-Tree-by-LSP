@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.41",
+	num: "0.3.42",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.42</h3><br>
+	CU4.2 复制能力加值 0.01 → 0.03×lg(100+Exponent)^0.75；RepU2 复制能力系数 0.015 → 0.04（公式 / UI / 文档 / sim 断言同步）。<br>
 	<h3>v0.3.41</h3><br>
 	DB/TB/G 按钮「等级」改显示有效购买数 effPcs（原显示原始 pcs 且 formatWhole 取整），与购买数区分开（Nerf2.1 等削弱后可见差异）。<br>
 	<h3>v0.3.40</h3><br>
@@ -8111,7 +8113,7 @@ function ADI_cu32IdMult() {
 	return ADI_tsEffPcs().pow(new Decimal(0.5).add(g.times(0.02)))
 }
 function ADI_cu41AdCostPow() { return ADI_cuHas(4, 1) ? new Decimal(0.98) : new Decimal(1) }
-function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cResBonus(3).add(100)).pow(0.75).times(0.01) : new Decimal(0) }
+function ADI_cu42RepPowerAdd() { return ADI_cuHas(4, 2) ? ADI_cLog10(ADI_cResBonus(3).add(100)).pow(0.75).times(0.03) : new Decimal(0) }
 function ADI_cu51A8Exp() { return ADI_cuHas(5, 1) ? new Decimal(0.65) : new Decimal(0.5) }
 function ADI_cu52GBaseAdd() { return ADI_cuHas(5, 2) ? new Decimal(0.005) : new Decimal(0) }
 
@@ -8219,7 +8221,7 @@ const ADI_CU_DESCS = {
 	15: "Tickspeed Basecost ÷9",
 	16: "IDMult ×(Tickspeed有效数量)^(0.5+0.02×星系)",
 	17: "ADcost 最终值 ^0.98",
-	18: "复制能力 +0.01×(lg(100+Exponent))^0.75",
+	18: "复制能力 +0.03×(lg(100+Exponent))^0.75",
 	19: "CP 公式中 A8D 的指数 0.5→0.65（底数与指数都加）",
 	20: "星系第二效果的底数 +0.005",
 }
@@ -9112,10 +9114,10 @@ function ADI_repInterval() {
 	return v
 }
 
-// 复制能力 = 1 + 0.015×effPcs
+// 复制能力 = 1 + 0.04×effPcs
 function ADI_repPower() {
 	// —— 第一步：加减 ——
-	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.015)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.01×(lg(100+Exponent))^0.75
+	let v = new Decimal(1).add(ADI_effPcs("rep", ADI_REP_POWER_ID).times(0.04)).add(ADI_cu42RepPowerAdd())   // CU4.2：+0.03×(lg(100+Exponent))^0.75
 	if (ADI_erHas(1, 61)) v = v.pow(3)   // ER6.1（Rep→直接）：复制能力 ^3
 	if (ADI_erHas(2, 46)) v = v.pow(ADI_powerExp())   // ER2.46（Inf→Rep）：复制能力 ^(Inf PWR 的指数)
 	if (typeof ADI_ec === "function" && ADI_ec(10)) v = v.pow(0.75)   // EC10C：复制能力 ^0.75
@@ -9646,7 +9648,7 @@ function ADI_ui_text_ctn() {
 			"　CU1.1 CP×(1+0.2×次数)^4（100 CP）；CU1.2 CP×1.2^(ΣCBuyable effPcs + ΣCD effPcs)（1e6 CP）",
 			"　CU2.1 次数×A8D effPcs^0.75（100 Continum）；CU2.2 TB效果2系数+3（1e24 Continum）",
 			"　CU3.1 TsBase÷9（141 Square）；CU3.2 IDMult×TsEffPcs^(0.5+0.02星系)（1.414e21 Square）",
-			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+0.01×(lg(100+Exponent))^0.75（2.718e28 exponent）",
+			"　CU4.1 ADcost^0.98（271 exponent）；CU4.2 复制能力+0.03×(lg(100+Exponent))^0.75（2.718e28 exponent）",
 			"　CU5.1 CP公式A8D指数0.5→0.65（底数与指数都加，314 circle）；CU5.2 星系效果2底数+0.005（3.14e31 circle）",
 			"",
 			"连续维度 CD1–CD4（buyable，互相独立，都花 CP 买）：",
@@ -9988,7 +9990,7 @@ function ADI_ui_text_rep() {
 			"复制品数量不低于1；每次无限重置清数量",
 			"复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 2^(lg(Rep)÷600) × 0.9^effpcs",
 			"　× IC6B",
-			"复制能力 = 1 + effpcs×0.015",
+			"复制能力 = 1 + effpcs×0.04",
 			"每 interval 秒：Rep = Rep × 复制能力",
 			"Rep倍率 = (lg(10+Rep))^3",
 			"",

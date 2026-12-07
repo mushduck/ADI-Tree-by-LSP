@@ -267,8 +267,8 @@
     if (!sandbox.ADI_cu32IdMult().sub(cu32Want).abs().div(cu32Want).lt(1e-9)) fails.push("CU3.2 应为 TsEffPcs^(0.5+0.02×星系)");
   }
   {
-    const cu42Want = sandbox.ADI_cdRes(3).add(100).log10().pow(0.75).times(0.01);
-    if (!sandbox.ADI_cu42RepPowerAdd().sub(cu42Want).abs().div(cu42Want).lt(1e-9)) fails.push("CU4.2 应为 0.01×(lg(100+Exponent))^0.75");
+    const cu42Want = sandbox.ADI_cdRes(3).add(100).log10().pow(0.75).times(0.03);
+    if (!sandbox.ADI_cu42RepPowerAdd().sub(cu42Want).abs().div(cu42Want).lt(1e-9)) fails.push("CU4.2 应为 0.03×(lg(100+Exponent))^0.75");
   }
   if (!sandbox.ADI_cu52GBaseAdd().eq(0.005)) fails.push("CU5.2 应给星系底数 +0.005");
   // 还原
