@@ -272,14 +272,9 @@ function ADI_eResetLayers() {
 	return out
 }
 
-// 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责。
-function ADI_onEternityPrestige() {
-	// Dlt 结算：必须在重置前用当前 IP 读 EPgain，覆盖写 DP（不累积）
-	if (typeof ADI_dltSettle === "function") ADI_dltSettle()
-	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
-	const oldTimes = ADI_eternityTimes()
-	const timesGain = ADI_eternityTimesGain()
-
+// E 级重置内容（永恒重置 / EC、Dlt 挑战进出 / ER 重置预设共用）：
+// 清 I 及以下全部层，清锁存标记与时间碎片；不含 EP 入账、永恒次数、DP 结算与 ER 预设恢复。
+function ADI_eResetContent() {
 	const ids = ADI_eResetLayers()
 	for (let i = 0; i < ids.length; i++) {
 		layerDataReset(ids[i])
@@ -293,6 +288,19 @@ function ADI_onEternityPrestige() {
 	player.adiDbKeepG = false
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
+	// YG 2026-12-07：时间碎片属于 E 级内容，任何 E 级重置都清
+	if (player.e) player.e.shards = new Decimal(0)
+}
+
+// 引擎原生 onPrestige：调 E 级重置内容；EP 入账由引擎 addPoints 负责。
+function ADI_onEternityPrestige() {
+	// Dlt 结算：必须在重置前用当前 IP 读 EPgain，覆盖写 DP（不累积）
+	if (typeof ADI_dltSettle === "function") ADI_dltSettle()
+	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
+	const oldTimes = ADI_eternityTimes()
+	const timesGain = ADI_eternityTimesGain()
+
+	ADI_eResetContent()
 
 	player.e.times = oldTimes.add(timesGain)
 	// YG 2026-12-07：ER 不随 E 重置清空——恢复到 none 基础预设（清单+花费按当前 ET 重买）
@@ -301,6 +309,4 @@ function ADI_onEternityPrestige() {
 		ADI_erPresetApply(base)
 		player.er.skipPresetSaveOnce = true
 	}
-	// YG 2026-12-07：永恒时重置时间碎片
-	player.e.shards = new Decimal(0)
 }

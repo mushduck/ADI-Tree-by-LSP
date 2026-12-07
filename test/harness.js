@@ -320,8 +320,8 @@ if (gameLayers.length === 0) {
     "CD效果 = (MultpP + CtnB1.1加值)^effPcs × CtnB4.1倍率 × EU1.1倍率",
     "　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
     "IDmult = MultpP^effPcs × RepMult × PU0.1 × CU3.2 × EU1.1 × IC1B",
-    "RepU1 间隔：cost = 10^(70 + 10×pcs + (pcs÷7)^2)",
-    "RepU2 能力：cost = 10^(70 + 5×pcs + 0.2×(pcs÷7)^1.5)",
+    "RepU1 间隔：cost = 10^(60 + 10×pcs + (pcs÷7)^2)",
+    "RepU2 能力：cost = 10^(60 + 5×pcs + 0.2×(pcs÷7)^1.5)",
     "ET←AM：1e((25600+1600×costPcs)×costPcs)；ET←IP：1e((80+4×costPcs)×costPcs)",
     "ET←CP：1e((32+costPcs)×costPcs)；ET←EP：(4+costPcs)^(costPcs^1.5)"
   ]) {

@@ -45,7 +45,9 @@
   p.rep.points = new Decimal("1e50");
   p.a.buyables[11] = new Decimal(3);
   p.points = new Decimal("1e50");
+  p.e.shards = new Decimal(7);
   sandbox.ADI_onEternityPrestige();
+  if (!p.e.shards.eq(0)) fails.push("E 级重置内容应清时间碎片，实为 " + p.e.shards.toString());
   // Rep 的 startData 初值是 1（复制品数量初值），重置后回到 1 即为清干净
   if (!p.points.eq(0) || !p.ctn.points.eq(0) || !p.ctn.buyables[11].eq(0) ||
       !p.inf.points.eq(0) || !p.inf.times.eq(0) || !p.rep.points.eq(1) || !p.a.buyables[11].eq(0)) {

@@ -164,22 +164,15 @@ function ADI_challenge(n) {
 const ADI_CHALLENGES = {}
 for (let n = 1; n <= ADI_CH_IDS.length; n++) ADI_CHALLENGES[ADI_chId(n)] = ADI_challenge(n)
 
-// 挑战进出的完整重置（不给 IP / 无限次数，只重置计时）
+// C / IC 进出：直接走 I 级重置内容（不给 IP / 无限次数）；只额外保留 a.milestones 防重复弹窗。
 function ADI_fullReset() {
-	ADI_resetInfTimer()   // 先记录本次时长/峰值，再清 a 层（否则读到的是 startData 的 0）
-	// keep milestones：本层重置不清里程碑（标记锁存在 player.adiAmFree），避免下 tick done() 仍为真而重复弹「达成」窗
-	layerDataReset("a", ["milestones"])
-	player.points = new Decimal(0)
-	updateBuyableTemp("a")
-	ADI_resetCtnContent(ADI_RESET_LEVELS.i)   // 挑战重置级别 = I(6)：高于 Ctn 星系级保留(5) 时连带清 Ctn
-	// YG 2026-12-07：进入 C / IC 重置 InfPWR（保留级别 G=5 < I=6，按级别框架判定该清）
-	if (player.inf && ADI_isResetBy("infPower", ADI_RESET_LEVELS.i)) player.inf.power = new Decimal(0)
+	ADI_iResetContent(true)
 }
 
-// CC 进出：重置级别与星系相同（G=5），同级保留 Ctn（保留级别 G(5) 时不清）。
+// CC 进出：重置级别与星系相同（G=5），直接走 G 级重置内容（同级保留 Ctn）。
 function ADI_ccReset() {
 	ADI_resetInfTimer()
-	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)
+	ADI_gResetContent()
 }
 
 // —— 永恒挑战 EC1–EC11（ec 层）——
@@ -364,19 +357,11 @@ function ADI_ec11MultReward(L, id) {
 	return peak.lte(0) ? new Decimal(1) : peak.pow(0.2)
 }
 
-// EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
+// EC / Dlt 进出、ER 重置预设：直接走 E 级重置内容（不给 EP / 永恒次数 / DP，不恢复 ER 预设）。
+// 清 I 及以下（a/ctn/cc/inf/rep/ic/ch）与时间碎片，保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {
 	ADI_resetInfTimer()
-	const ids = (typeof ADI_eResetLayers === "function") ? ADI_eResetLayers() : []
-	for (const id of ids) {
-		layerDataReset(id)
-		if (player[id] && player[id].activeChallenge !== undefined) player[id].activeChallenge = null
-	}
-	player.adiAmFree = false
-	player.adiIdFree = false
-	player.adiDbKeepG = false
-	player.points = new Decimal(0)
-	updateBuyableTemp("a")
+	if (typeof ADI_eResetContent === "function") ADI_eResetContent()
 }
 // EC 目标：沿用普通挑战目标 1.79e308（YG 2026-12-07：EC 不需要专属目标）
 function ADI_ecGoal() { return ADI_CH_GOAL }

@@ -242,3 +242,14 @@
     p.ec.challenges[42] = 0; p.ec.peakDimMult = {};
     p.a.buyables[11] = new Decimal(0);
   }
+
+  // EC 进出直接复用 E 级重置内容（不再自带一份手工清单）；只额外重置本次计时
+  {
+    var realEContent = sandbox.ADI_eResetContent, eCalls = 0;
+    var infTimerSnap = p.a.infTimer, lastDurSnap = p.inf.lastDuration;
+    sandbox.ADI_eResetContent = function () { eCalls++ };
+    sandbox.ADI_ecReset();
+    sandbox.ADI_eResetContent = realEContent;
+    p.a.infTimer = infTimerSnap; p.inf.lastDuration = lastDurSnap;
+    if (eCalls !== 1) fails.push("EC 进出应调用一次 ADI_eResetContent，实为 " + eCalls);
+  }

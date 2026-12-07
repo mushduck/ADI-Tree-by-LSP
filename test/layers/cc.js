@@ -130,6 +130,19 @@
     if (!sandbox.ADI_iu22Effect().eq(16)) fails.push("IU2.2 应按完成数 4 给 2^4=16");
     p.ch.challenges = snapCh; p.ic.challenges = snapIC; p.inf.upgrades = snapIU;
 
+    // CC 进出直接走 G 级重置内容：DB/TB 按级别清、G 保留、Ctn/InfPWR/Rep 不动
+    var ccResetSnap = { power: p.inf.power, ctn: p.ctn.points, rep: p.rep.points, g: p.a.buyables[33] };
+    p.a.buyables[32] = new Decimal(4); p.a.buyables[34] = new Decimal(3); p.a.buyables[33] = new Decimal(2);
+    p.inf.power = new Decimal(16);
+    sandbox.ADI_ccReset();
+    if (sandbox.ADI_isResetBy("db", 5) && !p.a.buyables[32].eq(0)) fails.push("G 级挑战重置应清 DB");
+    if (sandbox.ADI_isResetBy("tb", 5) && !p.a.buyables[34].eq(0)) fails.push("G 级挑战重置应清 TB");
+    if (!p.a.buyables[33].eq(2)) fails.push("G 级挑战重置应保留星系次数");
+    if (!p.inf.power.eq(16) || !p.rep.points.eq(ccResetSnap.rep)) fails.push("G 级挑战重置不应清 InfPWR / Rep");
+    if (!sandbox.ADI_isResetBy("ctn", 5) && !p.ctn.points.eq(ccResetSnap.ctn))
+      fails.push("G 级挑战重置不应清未达清理条件的 Ctn");
+    p.inf.power = ccResetSnap.power; p.a.buyables[33] = ccResetSnap.g;
+
     p.cc.activeChallenge = snapCCActive;
     p.cc.challenges = {};
     for (const k in snapCC) p.cc.challenges[k] = snapCC[k];

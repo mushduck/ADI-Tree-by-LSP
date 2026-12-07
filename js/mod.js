@@ -39,11 +39,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.54",
+	num: "0.3.55",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.55</h3><br>
+	所有挑战进出直接复用所属级别的重置内容：C/IC 走 I 级（连 Rep / ID 数量 / AM 免费标记一起清）、CC 走 G 级、EC/Dlt 走 E 级（含时间碎片）；不给 IP/EP/次数。ER 预设按钮的 E 级重置同步清碎片。<br>
 	<h3>v0.3.54</h3><br>
 	进入 C / IC 挑战重置 Infinity Power（InfPWR 保留级别 G5 < 挑战重置 I6，ADI_fullReset 按级别框架清）；CC 进出(G5)不清，ID 数量不重置。<br>
 	<h3>v0.3.53</h3><br>

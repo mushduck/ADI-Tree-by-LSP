@@ -4769,11 +4769,13 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.54",
+	num: "0.3.55",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.55</h3><br>
+	所有挑战进出直接复用所属级别的重置内容：C/IC 走 I 级（连 Rep / ID 数量 / AM 免费标记一起清）、CC 走 G 级、EC/Dlt 走 E 级（含时间碎片）；不给 IP/EP/次数。ER 预设按钮的 E 级重置同步清碎片。<br>
 	<h3>v0.3.54</h3><br>
 	进入 C / IC 挑战重置 Infinity Power（InfPWR 保留级别 G5 < 挑战重置 I6，ADI_fullReset 按级别框架清）；CC 进出(G5)不清，ID 数量不重置。<br>
 	<h3>v0.3.53</h3><br>
@@ -5952,22 +5954,15 @@ function ADI_challenge(n) {
 const ADI_CHALLENGES = {}
 for (let n = 1; n <= ADI_CH_IDS.length; n++) ADI_CHALLENGES[ADI_chId(n)] = ADI_challenge(n)
 
-// 挑战进出的完整重置（不给 IP / 无限次数，只重置计时）
+// C / IC 进出：直接走 I 级重置内容（不给 IP / 无限次数）；只额外保留 a.milestones 防重复弹窗。
 function ADI_fullReset() {
-	ADI_resetInfTimer()   // 先记录本次时长/峰值，再清 a 层（否则读到的是 startData 的 0）
-	// keep milestones：本层重置不清里程碑（标记锁存在 player.adiAmFree），避免下 tick done() 仍为真而重复弹「达成」窗
-	layerDataReset("a", ["milestones"])
-	player.points = new Decimal(0)
-	updateBuyableTemp("a")
-	ADI_resetCtnContent(ADI_RESET_LEVELS.i)   // 挑战重置级别 = I(6)：高于 Ctn 星系级保留(5) 时连带清 Ctn
-	// YG 2026-12-07：进入 C / IC 重置 InfPWR（保留级别 G=5 < I=6，按级别框架判定该清）
-	if (player.inf && ADI_isResetBy("infPower", ADI_RESET_LEVELS.i)) player.inf.power = new Decimal(0)
+	ADI_iResetContent(true)
 }
 
-// CC 进出：重置级别与星系相同（G=5），同级保留 Ctn（保留级别 G(5) 时不清）。
+// CC 进出：重置级别与星系相同（G=5），直接走 G 级重置内容（同级保留 Ctn）。
 function ADI_ccReset() {
 	ADI_resetInfTimer()
-	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)
+	ADI_gResetContent()
 }
 
 // —— 永恒挑战 EC1–EC11（ec 层）——
@@ -6152,19 +6147,11 @@ function ADI_ec11MultReward(L, id) {
 	return peak.lte(0) ? new Decimal(1) : peak.pow(0.2)
 }
 
-// EC 进出：重置级别 = E(7)，清 I 及以下（a/ctn/cc/inf/rep/ic/ch），保留 e/er/ec/dlt 与侧栏。
+// EC / Dlt 进出、ER 重置预设：直接走 E 级重置内容（不给 EP / 永恒次数 / DP，不恢复 ER 预设）。
+// 清 I 及以下（a/ctn/cc/inf/rep/ic/ch）与时间碎片，保留 e/er/ec/dlt 与侧栏。
 function ADI_ecReset() {
 	ADI_resetInfTimer()
-	const ids = (typeof ADI_eResetLayers === "function") ? ADI_eResetLayers() : []
-	for (const id of ids) {
-		layerDataReset(id)
-		if (player[id] && player[id].activeChallenge !== undefined) player[id].activeChallenge = null
-	}
-	player.adiAmFree = false
-	player.adiIdFree = false
-	player.adiDbKeepG = false
-	player.points = new Decimal(0)
-	updateBuyableTemp("a")
+	if (typeof ADI_eResetContent === "function") ADI_eResetContent()
 }
 // EC 目标：沿用普通挑战目标 1.79e308（YG 2026-12-07：EC 不需要专属目标）
 function ADI_ecGoal() { return ADI_CH_GOAL }
@@ -7741,11 +7728,16 @@ function ADI_canBuyG() {
 	return ADI_dimAmt(need).gte(ADI_gCost())
 }
 
-// 星系的重置范围：所有维度 + Tkspd + DS + DB + 反物质
-// 保留：星系自己的次数（33）、献祭次数（dsCount）
+// G 级重置内容（星系购买 / CC 挑战进出共用；不含星系购买本身的 QoL 早退）
+// 范围：所有维度 + Tkspd + DS + DB + 反物质；保留星系次数（33）、献祭次数（dsCount）。
+function ADI_gResetContent() {
+	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)   // 重置级别 G=5
+}
+
+// 星系购买触发的 G 级重置：QoL「G 不重置」开启时跳过（挑战进出不走这个早退）
 function ADI_doGalaxyReset() {
 	if (ADI_autoActive(19)) return   // QoL「G 不重置」（CC4B 完成后解锁）
-	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)   // 重置级别 G=5
+	ADI_gResetContent()
 }
 
 // 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB / **TB**（反物质与星系次数保留）
@@ -8562,18 +8554,16 @@ function ADI_canInf() {
 	return new Decimal(player.points).gte(ADI_INF_THRESHOLD)
 }
 
-// 引擎原生重置的 onPrestige 钩子：只做「重置范围」，IP 入账由引擎 addPoints 负责。
-// 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）；
-//       inf 层自身不在这里复原，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
-function ADI_onInfPrestige(gain) {
+// I 级重置内容（无限重置 / C、IC 挑战进出共用；不含 IP 入账与无限次数收益）。
+// keepMilestones 只给挑战进出用：里程碑锁存标记已在 player.adiAmFree，保留 a.milestones 避免下 tick 重复弹窗。
+function ADI_iResetContent(keepMilestones) {
 	if (!player.inf) return
 
-	// 更高层重置：清除 a 层「AM 免费」里程碑的锁存标记（inf 是本层，adiIdFree 保留）
+	// 更高层重置：清除 a 层「AM 免费」里程碑的锁存标记（adiIdFree 只在 NG 清）
 	player.adiAmFree = false
 
-	player.inf.times = ADI_infTimes().add(ADI_infTimesGain())   // 本次无限获得的次数（C13B 可放大）
 	ADI_resetInfTimer()   // 先记录本次时长/峰值，再清 a 层
-	layerDataReset("a")                    // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
+	layerDataReset("a", keepMilestones ? ["milestones"] : [])   // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 	// 重置链 I 在最高级：连带清 Ctn 全部（CP+CD+res）；core-ctn.js 在 core-inf.js 之前加载，函数已定义
@@ -8593,6 +8583,15 @@ function ADI_onInfPrestige(gain) {
 		player.rep.timer = 0
 	}
 	if (player.a) { player.a.lastBuy = 0 }   // C3C：下次购买从 0.1% 起算
+}
+
+// 引擎原生重置的 onPrestige 钩子：只调 I 级重置内容，IP 入账由引擎 addPoints 负责。
+// 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）；
+//       inf 层自身不在这里复原，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
+function ADI_onInfPrestige(gain) {
+	if (!player.inf) return
+	player.inf.times = ADI_infTimes().add(ADI_infTimesGain())   // 本次无限获得的次数（C13B 可放大）
+	ADI_iResetContent(false)
 }
 
 // 兼容入口：sim 里的 ADI_doInfReset() 转发到引擎原生 doReset("inf")，
@@ -9524,14 +9523,9 @@ function ADI_eResetLayers() {
 	return out
 }
 
-// 引擎原生 onPrestige：清 I 及以下全部；EP 入账由引擎 addPoints 负责。
-function ADI_onEternityPrestige() {
-	// Dlt 结算：必须在重置前用当前 IP 读 EPgain，覆盖写 DP（不累积）
-	if (typeof ADI_dltSettle === "function") ADI_dltSettle()
-	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
-	const oldTimes = ADI_eternityTimes()
-	const timesGain = ADI_eternityTimesGain()
-
+// E 级重置内容（永恒重置 / EC、Dlt 挑战进出 / ER 重置预设共用）：
+// 清 I 及以下全部层，清锁存标记与时间碎片；不含 EP 入账、永恒次数、DP 结算与 ER 预设恢复。
+function ADI_eResetContent() {
 	const ids = ADI_eResetLayers()
 	for (let i = 0; i < ids.length; i++) {
 		layerDataReset(ids[i])
@@ -9545,6 +9539,19 @@ function ADI_onEternityPrestige() {
 	player.adiDbKeepG = false
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
+	// YG 2026-12-07：时间碎片属于 E 级内容，任何 E 级重置都清
+	if (player.e) player.e.shards = new Decimal(0)
+}
+
+// 引擎原生 onPrestige：调 E 级重置内容；EP 入账由引擎 addPoints 负责。
+function ADI_onEternityPrestige() {
+	// Dlt 结算：必须在重置前用当前 IP 读 EPgain，覆盖写 DP（不累积）
+	if (typeof ADI_dltSettle === "function") ADI_dltSettle()
+	// 永恒次数：本层重置累加（resetsNothing:true，引擎不清 e 层，这里直接写 old+1；只有 NG 的 layerDataReset 会清回初值 0）
+	const oldTimes = ADI_eternityTimes()
+	const timesGain = ADI_eternityTimesGain()
+
+	ADI_eResetContent()
 
 	player.e.times = oldTimes.add(timesGain)
 	// YG 2026-12-07：ER 不随 E 重置清空——恢复到 none 基础预设（清单+花费按当前 ET 重买）
@@ -9553,8 +9560,6 @@ function ADI_onEternityPrestige() {
 		ADI_erPresetApply(base)
 		player.er.skipPresetSaveOnce = true
 	}
-	// YG 2026-12-07：永恒时重置时间碎片
-	player.e.shards = new Decimal(0)
 }
 
 </script>

@@ -199,6 +199,23 @@
   if (Number(p.inf.lastDuration) !== 12) fails.push("fullReset 应先记本次时长 12s");
   if (p.a.infTimer !== 0) fails.push("fullReset 应清本次计时");
 
+  // C/IC 进出直接走 I 级重置内容：AM 免费标记 / Rep 数量计时 / ID 数量 / InfPWR / Ctn 全按级别清，挑战完成状态保留
+  var iSnap = { amFree: p.adiAmFree, rep: p.rep.points, repTimer: p.rep.timer, power: p.inf.power,
+    idAmt: p.inf.idAmt1, idPcs: p.inf.buyables[21], chDone: p.ch.challenges[11], ctn: p.ctn.points };
+  p.adiAmFree = true; p.rep.points = new Decimal(50); p.rep.timer = 7;
+  p.inf.power = new Decimal(16); p.inf.buyables[21] = new Decimal(3);
+  p.inf.idAmt1 = new Decimal(9); p.ctn.points = new Decimal(5); p.ch.challenges[11] = 1;
+  sandbox.ADI_fullReset();
+  if (p.adiAmFree) fails.push("I 级挑战重置应清 AM 免费标记");
+  if (!p.rep.points.eq(0) || p.rep.timer !== 0) fails.push("I 级挑战重置应清复制品数量/计时");
+  if (!p.inf.power.eq(0)) fails.push("I 级挑战重置应清 InfPWR");
+  if (!p.inf.idAmt1.eq(3)) fails.push("I 级挑战重置应把 ID 数量回价格购买数");
+  if (!p.ctn.points.eq(0)) fails.push("I 级挑战重置应清 Ctn");
+  if (!p.ch.challenges[11]) fails.push("I 级挑战重置不应清挑战完成状态");
+  p.adiAmFree = iSnap.amFree; p.rep.points = iSnap.rep; p.rep.timer = iSnap.repTimer;
+  p.inf.power = iSnap.power; p.inf.idAmt1 = iSnap.idAmt; p.inf.buyables[21] = iSnap.idPcs;
+  p.ch.challenges[11] = iSnap.chDone; p.ctn.points = iSnap.ctn;
+
   // QoL（原自动化，层 id / 函数 / 存档字段仍为 auto）：完成挑战永久解锁开关；NG 清 ch 不清 auto；倍率奖励仍随 NG 失效
   if (layers.auto.name !== "QoL" || layers.auto.symbol !== "QoL") fails.push("auto 层显示名应为 QoL（层 id 不变）");
   if (sandbox.ADI_ngResetLayers().indexOf("auto") >= 0) fails.push("auto 层不该被 NG 重置");

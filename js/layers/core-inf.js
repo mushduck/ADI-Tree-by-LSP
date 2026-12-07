@@ -25,18 +25,16 @@ function ADI_canInf() {
 	return new Decimal(player.points).gte(ADI_INF_THRESHOLD)
 }
 
-// 引擎原生重置的 onPrestige 钩子：只做「重置范围」，IP 入账由引擎 addPoints 负责。
-// 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）；
-//       inf 层自身不在这里复原，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
-function ADI_onInfPrestige(gain) {
+// I 级重置内容（无限重置 / C、IC 挑战进出共用；不含 IP 入账与无限次数收益）。
+// keepMilestones 只给挑战进出用：里程碑锁存标记已在 player.adiAmFree，保留 a.milestones 避免下 tick 重复弹窗。
+function ADI_iResetContent(keepMilestones) {
 	if (!player.inf) return
 
-	// 更高层重置：清除 a 层「AM 免费」里程碑的锁存标记（inf 是本层，adiIdFree 保留）
+	// 更高层重置：清除 a 层「AM 免费」里程碑的锁存标记（adiIdFree 只在 NG 清）
 	player.adiAmFree = false
 
-	player.inf.times = ADI_infTimes().add(ADI_infTimesGain())   // 本次无限获得的次数（C13B 可放大）
 	ADI_resetInfTimer()   // 先记录本次时长/峰值，再清 a 层
-	layerDataReset("a")                    // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
+	layerDataReset("a", keepMilestones ? ["milestones"] : [])   // 维度次数 / 生产累积 / dsMult / dsCount / Tkspd / DB / 星系 全部回 startData
 	player.points = new Decimal(0)
 	updateBuyableTemp("a")
 	// 重置链 I 在最高级：连带清 Ctn 全部（CP+CD+res）；core-ctn.js 在 core-inf.js 之前加载，函数已定义
@@ -56,6 +54,15 @@ function ADI_onInfPrestige(gain) {
 		player.rep.timer = 0
 	}
 	if (player.a) { player.a.lastBuy = 0 }   // C3C：下次购买从 0.1% 起算
+}
+
+// 引擎原生重置的 onPrestige 钩子：只调 I 级重置内容，IP 入账由引擎 addPoints 负责。
+// 注意：不动 activeChallenge（挑战层不重置，进行中的挑战不该被打断）；
+//       inf 层自身不在这里复原，否则会抹掉本次要入账的 IP 与已买的 IU / IPB / ID。
+function ADI_onInfPrestige(gain) {
+	if (!player.inf) return
+	player.inf.times = ADI_infTimes().add(ADI_infTimesGain())   // 本次无限获得的次数（C13B 可放大）
+	ADI_iResetContent(false)
 }
 
 // 兼容入口：sim 里的 ADI_doInfReset() 转发到引擎原生 doReset("inf")，

@@ -856,11 +856,16 @@ function ADI_canBuyG() {
 	return ADI_dimAmt(need).gte(ADI_gCost())
 }
 
-// 星系的重置范围：所有维度 + Tkspd + DS + DB + 反物质
-// 保留：星系自己的次数（33）、献祭次数（dsCount）
+// G 级重置内容（星系购买 / CC 挑战进出共用；不含星系购买本身的 QoL 早退）
+// 范围：所有维度 + Tkspd + DS + DB + 反物质；保留星系次数（33）、献祭次数（dsCount）。
+function ADI_gResetContent() {
+	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)   // 重置级别 G=5
+}
+
+// 星系购买触发的 G 级重置：QoL「G 不重置」开启时跳过（挑战进出不走这个早退）
 function ADI_doGalaxyReset() {
 	if (ADI_autoActive(19)) return   // QoL「G 不重置」（CC4B 完成后解锁）
-	ADI_resetLayerA(ADI_aKeepBuyables(ADI_RESET_LEVELS.g), false, ADI_RESET_LEVELS.g)   // 重置级别 G=5
+	ADI_gResetContent()
 }
 
 // 买一次星系：扣 A8D → 星系次数 +1 → 重置维度 / Tkspd / DS / DB / **TB**（反物质与星系次数保留）

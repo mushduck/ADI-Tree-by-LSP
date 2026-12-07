@@ -122,11 +122,13 @@
 
   // 里程碑的失效时机（放在末尾：这些重置会清层数据，避免污染前面的测试）
   p.adiAmFree = true; p.adiIdFree = true; p.adiDbKeepG = true;
-  // 本层（a 层）重置不清除：DB / 星系 / 挑战进出走 ADI_resetLayerA / ADI_fullReset
+  // 本层（a 层）重置不清除：DB / 星系走 ADI_resetLayerA
   sandbox.ADI_resetLayerA([], false);
   if (!p.adiAmFree || !p.adiIdFree || !p.adiDbKeepG) fails.push("a 层重置不该清除里程碑标记");
+  // C/IC 挑战进出走 I 级重置内容：清 a 层 AM 免费标记，inf 层两个标记保留
   sandbox.ADI_fullReset();
-  if (!p.adiAmFree || !p.adiIdFree || !p.adiDbKeepG) fails.push("挑战重置不该清除里程碑标记");
+  if (p.adiAmFree) fails.push("I 级挑战重置应清 AM 免费标记");
+  if (!p.adiIdFree || !p.adiDbKeepG) fails.push("I 级挑战重置不该清 inf 层里程碑标记");
   // inf 无限重置：清 a 层标记，保留 inf 层标记（本层，含 DB 保留 G）
   sandbox.ADI_onInfPrestige(new Decimal(0));
   if (p.adiAmFree) fails.push("inf 无限重置后 a 层免费标记应清除");
