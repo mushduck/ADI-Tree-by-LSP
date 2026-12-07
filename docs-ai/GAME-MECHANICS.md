@@ -1,4 +1,4 @@
-# GAME-MECHANICS.md · 游戏规则与公式（v0.3.50）
+# GAME-MECHANICS.md · 游戏规则与公式（v0.3.51）
 
 > 只讲**游戏怎么算**。实现真相在 `js/layers/core*.js`（按层拆分，段号映射见 `core.js` 文件头）；改数值/公式后同步 `ui-text.js` 说明页与本文件。
 > 命名见 `GLOSSARY.md`；工程约定见 `AGENTS.md`；引擎能力见 `TMT-functions.md`。函数位置/接入点 Ctrl+F core 文件即可。
@@ -75,6 +75,9 @@
 - **重置级别/保留级别框架**：级别 `AD/Tkspd=0 — DS=1 — Ctn=2 — DB=3 — TB=4 — G=5 — I=6 — E=7`；侧栏 `ng`/`pu`/`auto`(QoL)/`stat` 均为 **99**，不参与层级链。各层级初始保留级别 = 自己的重置级别；保留级别 R 表示不会被重置级别 ≤ R 的重置清除（**同级保留**）。判定 `ADI_isResetBy(id,resetLevel)=resetLevel>ADI_keepLevel(id)`；表 `ADI_RESET_LEVELS`，读 `ADI_baseKeepLevel`/`ADI_keepLevel`（core-ng.js）。
   - **Ctn 重置**：清 DS 及之前（维度/Tkspd/DS/反物质），保留 DB/TB/G；Ctn 自身按框架判定（初始 Ctn(2) 同级不清——CP/CD/res/升级全保留）。CP gain 由引擎 `addPoints` 在 onPrestige 后累加到保留的 CP 上。
   - **DB/TB/G/I 重置**：经 `ADI_resetLayerA`（或 I 的 `ADI_onInfPrestige`）按各自级别（3/4/5/6）判定是否清 Ctn；三类挑战 `ch`/`ic`/`cc` 保留级别均 I(6)，故 I 及以下不清、E(7)/NG 仍清。普通/IC 挑战进出按 I(6) 处理 Ctn（`ADI_fullReset()` 末尾 `ADI_resetCtnContent(6)`）；CC 进出按 G(5)（`ADI_ccReset()` 用 `ADI_resetLayerA(...,5)`，Ctn 保留 G(5) 时同级不清，CC4B 提到 I(6) 后同样不清）。NG 遍历所有层含 Ctn/CC。
+  - **挑战级别明确**（YG 2026-12-07）：C/IC 重置级别=无限 I(6)、保留级别=I(6)；CC 重置级别=星系 G(5)、保留级别=I(6)。`ch`/`ic`/`cc` 三项 `ADI_baseKeepLevel=6`，sim 已固化断言。
+  - **InfPWR / IDamt**（YG 2026-12-07）：`ADI_RESET_LEVELS` 登记 `infPower:"g"`/`idAmt:"g"`，保留级别 G(5)——星系(G5)同级不清、无限(I6)及以上才清。无限重置时 `ADI_onInfPrestige()` 按 `ADI_isResetBy` 判定：清 power 回 0、ID 数量回价格购买数（pcs）。星系重置不碰这两个字段。
+  - **复制品 Rep**（YG 2026-12-07）：数量/计时保留级别 G(5)，`ADI_KEEP_BOOSTS` 加 `{who:"rep",to:"i",when:IC8B}` → IC8B 后升到 I(6)，无限重置不清数量（IC8B 前清）。升级等级 `repBuyables` 保留级别恒 I(6)（无限重置同级不清、始终保留），只有 E/NG 清。
   - **引擎原生链不生效**：所有玩法层设 `resetsNothing:true`（或 `type:"none"`），引擎 `doReset` 在 `addPoints` 后提前 return，原生收尾链不走；范围全靠各层 `onPrestige` 手写。原生 `rowReset` 判定是严格 `>`（同级不清），与 `ADI_isResetBy` 一致；`row:"side"` 层在原生链里因 `isNaN("side")` 不被清。
 - **Ctn 保留级别里程碑**：当前 CP **实时判定**，掉回门槛以下回退。100 CP → 提到 **TB(4)**（Ctn/DB/TB 都不清，G 及以上才清）；1e10 CP → 提到 **G(5)**（Ctn/DB/TB/G 都不清，只有 I 及以上清）。保护范围整个 Ctn 层（CP+CD 购买数+4 资源+5 CBuyable+10 CU+连续次数）。
 - **连续次数**（`player.ctn.times`，初值 1）：连续重置时获得，本次 = `1×CU2.1效果`；**保留级别 = Ctn(2)**：本层重置旧次数+本次累加，DB/TB/G/I/E/NG 清回初值 1。三种次数保留级别 = 所属层级（`ADI_RESET_LEVELS` 的 `ctnTimes:2`/`infTimes:6`/`eTimes:7`）。

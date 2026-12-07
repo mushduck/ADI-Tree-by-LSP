@@ -103,6 +103,31 @@
   if (eResetIds.indexOf("a") < 0 || eResetIds.indexOf("ctn") < 0 || eResetIds.indexOf("cc") < 0) {
     fails.push("E 重置应清 a/ctn/cc（保留级别低于 7）");
   }
+  // YG 2026-12-07 新增级别登记：
+  // C/IC 重置级别=无限、保留级别=无限；CC 重置级别=星系、保留级别=无限（ch/ic/cc 保留级别均 6）
+  if (sandbox.ADI_baseKeepLevel("ch") !== 6 || sandbox.ADI_baseKeepLevel("ic") !== 6 ||
+      sandbox.ADI_baseKeepLevel("cc") !== 6) fails.push("C/IC/CC 保留级别应为 I(6)");
+  // InfPWR/IDamt 保留级别 = G(5)：星系(G=5)同级不清、无限(I=6)才清
+  if (sandbox.ADI_baseKeepLevel("infPower") !== 5 || sandbox.ADI_baseKeepLevel("idAmt") !== 5) {
+    fails.push("InfPWR/IDamt 保留级别应为 G(5)");
+  }
+  if (sandbox.ADI_isResetBy("infPower", 5) !== false || sandbox.ADI_isResetBy("infPower", 6) !== true ||
+      sandbox.ADI_isResetBy("idAmt", 5) !== false || sandbox.ADI_isResetBy("idAmt", 6) !== true) {
+    fails.push("InfPWR/IDamt 应星系(G5)不清、无限(I6)清");
+  }
+  // 复制品：数量/计时保留级别 G(5)，IC8B 后 I(6)；升级等级始终 I(6)
+  if (sandbox.ADI_baseKeepLevel("rep") !== 5) fails.push("复制品基础保留级别应为 G(5)");
+  if (sandbox.ADI_keepLevel("repBuyables") !== 6) fails.push("RepU 等级保留级别应始终 I(6)");
+  {
+    const snapDone8 = p.ic.challenges[sandbox.ADI_icId(8)];
+    p.ic.challenges[sandbox.ADI_icId(8)] = 0;
+    if (sandbox.ADI_keepLevel("rep") !== 5) fails.push("IC8 未完成时复制品保留级别应为 G(5)");
+    if (sandbox.ADI_isResetBy("rep", 6) !== true) fails.push("IC8 未完成：无限重置应清复制品数量");
+    p.ic.challenges[sandbox.ADI_icId(8)] = 1;
+    if (sandbox.ADI_keepLevel("rep") !== 6) fails.push("IC8B 后复制品保留级别应升到 I(6)");
+    if (sandbox.ADI_isResetBy("rep", 6) !== false) fails.push("IC8B 后无限重置应保留复制品数量");
+    p.ic.challenges[sandbox.ADI_icId(8)] = snapDone8;
+  }
   // 未达成里程碑（CP<100）：Ctn 保留级别=2，Ctn/DB/TB/G/I 都清
   var seedCtn = function (cp) {
     p.ctn.points = new Decimal(cp);

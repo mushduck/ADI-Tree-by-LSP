@@ -160,6 +160,10 @@ const ADI_RESET_LEVELS = {
 	ctn: "ctn", db: "db", tb: "tb", g: "g", i: "i", e: "e",
 	// 次数（资源）：保留级别 = 所属层级
 	ctnTimes: "ctn", infTimes: "i", eTimes: "e",
+	// 无限层资源（YG 2026-12-07）：InfPWR / IDamt 保留级别 = G(5)，星系重置不清、无限(I=6)及以上才清
+	infPower: "g", idAmt: "g",
+	// 复制品数量/计时保留级别 = G(5)，IC8B 后提升到 I(6)；升级等级(repBuyables)始终 I(6) 保留
+	rep: "g", repBuyables: "i",
 	// 侧栏四层：链外（99），任何层级重置都碰不到；NG 点只有 NG 自己改
 	ng: "off", pu: "off", auto: "off", stat: "off",
 	// 三类挑战：保留级别 = I
@@ -185,6 +189,8 @@ const ADI_KEEP_BOOSTS = [
 	{ who: "db", to: "g", when: () => typeof ADI_dbKeepGMilestone === "function" && ADI_dbKeepGMilestone() },
 	{ who: "db", to: "tb", when: () => typeof ADI_chDone === "function" && ADI_chDone(10) },
 	{ who: "tb", to: "g", when: () => typeof ADI_chDone === "function" && ADI_chDone(12) },
+	// 复制品数量/计时：IC8B 后保留级别从 G(5) 提到 I(6)（无限重置不清）
+	{ who: "rep", to: "i", when: () => typeof ADI_icDone === "function" && ADI_icDone(8) },
 ]
 
 // 当前保留级别（数字）= 初始值 + 动态提升里的最高值

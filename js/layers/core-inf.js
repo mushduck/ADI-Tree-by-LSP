@@ -42,12 +42,16 @@ function ADI_onInfPrestige(gain) {
 	// 重置链 I 在最高级：连带清 Ctn 全部（CP+CD+res）；core-ctn.js 在 core-inf.js 之前加载，函数已定义
 	if (typeof ADI_resetCtnContent === "function") ADI_resetCtnContent(ADI_RESET_LEVELS.i)   // 重置级别 I=6
 
-	// ID 等级保留（layerDataReset("a") 不动 inf 层）；数量回到价格次数、Infinity Power 清零
-	player.inf.power = new Decimal(0)
-	for (let i = 1; i <= 8; i++) ADI_idSetAmt(i, ADI_pcs("inf", 20 + i))
+	// ID 等级保留（layerDataReset("a") 不动 inf 层）；
+	// 数量/Infinity Power 保留级别 G(5)：无限重置(I=6)清（回价格次数 / 清零），星系重置(G=5)不清。
+	// 用级别框架判定，避免把「清」写死；YG 2026-12-07。
+	if (ADI_isResetBy("infPower", ADI_RESET_LEVELS.i)) player.inf.power = new Decimal(0)
+	const clearIdAmt = ADI_isResetBy("idAmt", ADI_RESET_LEVELS.i)
+	for (let i = 1; i <= 8; i++) ADI_idSetAmt(i, clearIdAmt ? ADI_pcs("inf", 20 + i) : ADI_idAmt(i))
 
-	// 复制品：默认在无限重置时清数量与计时（升级等级保留）；IC8B 完成后保留
-	if (player.rep && !ADI_icDone(8)) {
+	// 复制品数量/计时保留级别 G(5)，IC8B 后 I(6)：按 ADI_keepLevel("rep") 判定是否清。
+	// 升级等级(repBuyables=I)始终保留——无限重置同级不清，只有 E/NG 清。
+	if (player.rep && ADI_isResetBy("rep", ADI_RESET_LEVELS.i)) {
 		player.rep.points = new Decimal(0)
 		player.rep.timer = 0
 	}

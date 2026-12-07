@@ -413,6 +413,7 @@ function ADI_ui_text_inf() {
 			"无限（I）：",
 			"当前反物质 ≥ 1.79e308可重置",
 			"重置 AM 层、ID 数量、Infinity Power、复制品",
+			"ID 数量 / Infinity Power 保留级别=星系(G5)：星系重置不清；复制品保留级别=G5、IC8B 后 I6",
 			"",
 			"IP gain = 10^(log10(重置前反物质) ÷ (300 + 20 × NG点^2))",
 			"　× IPB1.3 × IPB1.4 × CtnB5.1 × EU1.1",
@@ -445,7 +446,8 @@ function ADI_ui_text_rep() {
 	return '<div class="side-note"><pre style="' + ADI_NOTE_PRE_STYLE + '">' +
 		[
 			"复制品（Rep）：",
-			"复制品数量不低于1；每次无限重置清数量",
+			"复制品数量不低于1；保留级别=星系(G5)：星系重置不清、无限重置清；IC8B 后升到无限(I6)不清",
+			"复制品升级等级保留级别=I(6)：无限重置不清，始终保留",
 			"复制间隔 = 1.2 × (1 + 0.01×lg(Rep)^0.5) × 2^(lg(Rep)÷600) × 0.9^effpcs",
 			"　× IC6B",
 			"复制能力 = 1 + effpcs×0.04",
