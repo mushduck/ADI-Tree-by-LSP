@@ -510,7 +510,8 @@ function ADI_dltBuyables() {
 				addBuyables("dlt", id, new Decimal(1))
 				updateBuyableTemp("dlt")
 			},
-			display() { return desc + "\n等级 " + formatWhole(ADI_dltEff(id)) + "\n价格 " + format(ADI_dltCost(id)) + " dt" },
+			// 等级 = 购买次数（整数）；有效购买数 = 真实值（可被 Nerf2.1 等削弱成小数）
+			display() { return desc + "\n等级 " + formatWhole(ADI_pcs("dlt", id)) + "\n有效购买数 " + format(ADI_dltEff(id)) + "\n价格 " + format(ADI_dltCost(id)) + " dt" },
 		}
 	}
 	return out

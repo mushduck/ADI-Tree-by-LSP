@@ -275,6 +275,7 @@ function ADI_ui_text_a() {
 		"反物质（AM）：",
 		"ADMult = A0D~A8D 倍率；A1D–A8D = MultpP^effPcs；A0D = 专属 ^0.5 公式",
 		"pcs = 购买数；costPcs = 价格购买数；effpcs = 有效购买数；amt = 数量",
+		"按钮上「等级」= 购买数 pcs（整数）；「有效购买数」= effPcs 真实值（可含小数）",
 		"Nerf2.1（2 NG 点）：所有 effpcs ÷ (1 + 0.025 × NG点)、costPcs × (1 + 0.025 × NG点)",
 		"",
 		"AD effpcs =（0 + ADpcs + IU2.1）",

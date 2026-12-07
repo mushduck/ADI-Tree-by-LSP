@@ -346,3 +346,70 @@
     p.a.buyables[31] = new Decimal(0);
     p.pu.upgrades = [];
   }
+
+// ===== part 4 =====
+  // DB(32)/TB(34)/G(33) 显示口径（YG 2026-12-07）：等级 = 购买次数（整数）；有效购买数 = 真实值（Nerf2.1 等会削弱成小数）
+  // 顺带锁住 Nerf2.1 / IC2C / IC5B / IC5C 对三者是否真的生效
+  {
+    var D = Decimal;
+    var ids = [32, 34, 33];
+    var nm = { 32: "DB", 33: "G", 34: "TB" };
+    var ngSnap = p.ng.points;
+    var icChSnap = Object.assign({}, p.ic.challenges);
+    var icActSnap = p.ic.activeChallenge;
+    var buySnap = { 32: p.a.buyables[32], 33: p.a.buyables[33], 34: p.a.buyables[34] };
+
+    // 基线：NG0、pcs=2 → 等级 2（整数）/ 有效购买数 2
+    p.ng.points = new D(0);
+    p.ic.activeChallenge = null;
+    for (var id of ids) p.a.buyables[id] = new D(2);
+    for (var id of ids) {
+      var disp = layers.a.buyables[id].display();
+      var wantLevel = "等级 " + formatWhole(sandbox.ADI_pcs("a", id));
+      var wantEff = "有效购买数 " + format(sandbox.ADI_effPcs("a", id));
+      if (disp.indexOf(wantLevel) !== 0) fails.push(nm[id] + "：等级应显示购买次数（整数），实为 " + disp.split("\n")[0]);
+      if (disp.indexOf(wantEff) < 0) fails.push(nm[id] + "：按钮上应显示有效购买数真实值");
+      if (!sandbox.ADI_pcs("a", id).eq(2)) fails.push(nm[id] + "：购买次数应为 2");
+      if (!sandbox.ADI_effPcs("a", id).eq(2)) fails.push(nm[id] + "：NG0 时有效购买数应 = pcs = 2");
+    }
+
+    // Nerf2.1（NG2）：有效购买数 ÷(1+0.025×NG点)=÷1.05；价格购买数 ×1.05
+    p.ng.points = new D(2);
+    for (var id of ids) {
+      if (!sandbox.ADI_effPcs("a", id).eq(new D(2).div(1.05))) fails.push("Nerf2.1：" + nm[id] + " 有效购买数应 ÷1.05");
+      if (!sandbox.ADI_costPcs("a", id).eq(new D(2).times(1.05))) fails.push("Nerf2.1：" + nm[id] + " 价格购买数应 ×1.05");
+    }
+    p.ng.points = new D(0);
+
+    // IC5B（IC5 已完成，真实 id 22）：有效购买数 ×1.05
+    p.ic.challenges[22] = 1;
+    for (var id of ids) {
+      if (!sandbox.ADI_effPcs("a", id).eq(new D(2).times(1.05))) fails.push("IC5B：" + nm[id] + " 有效购买数应 ×1.05");
+    }
+
+    // IC5C（IC5 进行中）：价格购买数 ×1.5，有效购买数不变
+    p.ic.activeChallenge = 22;
+    for (var id of ids) {
+      if (!sandbox.ADI_costPcs("a", id).eq(new D(3))) fails.push("IC5C：" + nm[id] + " 价格购买数应 ×1.5（2→3）");
+      if (!sandbox.ADI_effPcs("a", id).eq(new D(2).times(1.05))) fails.push("IC5C：" + nm[id] + " 有效购买数不该被价格规则影响");
+    }
+
+    // IC2C（IC2 进行中，真实 id 12）：有效购买数 ×0.25
+    p.ic.activeChallenge = 12;
+    for (var id of ids) {
+      if (!sandbox.ADI_effPcs("a", id).eq(new D(2).times(1.05).times(0.25))) fails.push("IC2C：" + nm[id] + " 有效购买数应 ×0.25");
+    }
+
+    // Dlt 三个购买项：等级 = pcs（整数），有效购买数 = 真实值
+    p.dlt.buyables[11] = new D(3);
+    var ddisp = layers.dlt.buyables[11].display();
+    if (ddisp.indexOf("等级 3") < 0) fails.push("DltB：等级应显示购买次数 3，实为 " + ddisp.split("\n")[1]);
+    if (ddisp.indexOf("有效购买数 " + format(sandbox.ADI_dltEff(11))) < 0) fails.push("DltB：应显示有效购买数真实值");
+    p.dlt.buyables[11] = new D(0);
+
+    // 恢复
+    p.ic.challenges = icChSnap;
+    p.ic.activeChallenge = icActSnap;
+    p.ng.points = ngSnap;
+    for (var id of ids) p.a.buyables[id] = buySnap[id];
+  }

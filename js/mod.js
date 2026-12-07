@@ -39,11 +39,15 @@ const modInfo = {
 
 let VERSION = {
 	// 与 git tag 同步；YG 未指定版本号时每次对话只递增最后一位
-	num: "0.3.42",
+	num: "0.3.43",
 	name: "ADI-Tree-by-LSP",
 }
 
 let changelog = `<h1>更新日志</h1><br>
+	<h3>v0.3.43</h3><br>
+	显示口径统一（YG 2026-12-07）：按钮「等级」一律 = 购买数 pcs（整数），新增一行「有效购买数」= effPcs 真实值（可为小数）；DB/TB/G 与 DltB 都按此改。已核对并加断言：Nerf2.1（effPcs÷1.05、costPcs×1.05）、IC2C（effPcs×0.25）、IC5B（effPcs×1.05）、IC5C（costPcs×1.5）对 DB/TB/G 三者全部生效。数值零改动。<br>
+	<br>
+	<h3>v0.3.42</h3><br>
 	<h3>v0.3.42</h3><br>
 	CU4.2 复制能力加值 0.01 → 0.03×lg(100+Exponent)^0.75；RepU2 复制能力系数 0.015 → 0.04（公式 / UI / 文档 / sim 断言同步）。<br>
 	<h3>v0.3.41</h3><br>
